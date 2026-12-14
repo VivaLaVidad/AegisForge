@@ -382,7 +382,7 @@ class CopilotToolRegistry:
         # 3. Strict Pydantic argument validation (extra="forbid")
         try:
             validated = spec.args_model.model_validate(arguments)
-            clean_args = validated.model_dump(mode="json")
+            clean_args = validated.model_dump(mode="json", exclude_none=True)
         except ValidationError as exc:
             reason = f"Invalid arguments for tool '{tool_name}': {exc.errors()[0]['msg']}"
             await self._record_denied(
