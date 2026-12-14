@@ -40,6 +40,16 @@ _SECRET_VALUE_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 
+_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
+def validate_or_generate_request_id(raw: str | None) -> str:
+    """Accept only 1..64 safe ASCII identifier chars; replace missing/malformed/overlong values."""
+    if isinstance(raw, str) and _REQUEST_ID_RE.fullmatch(raw):
+        return raw
+    return f"req_{uuid.uuid4().hex[:16]}"
+
+
 def redact_string(text: str) -> str:
     out = text
     for pat in _SECRET_VALUE_PATTERNS:

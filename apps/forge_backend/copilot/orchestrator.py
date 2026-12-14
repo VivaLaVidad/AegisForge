@@ -44,7 +44,12 @@ from apps.forge_backend.copilot.state_machine import (
     validate_task_transition,
 )
 from apps.forge_backend.copilot.tools import CopilotToolRegistry
-from apps.forge_backend.copilot.trace import CopilotTraceService, redact_sensitive, redact_string
+from apps.forge_backend.copilot.trace import (
+    CopilotTraceService,
+    redact_sensitive,
+    redact_string,
+    validate_or_generate_request_id,
+)
 from apps.forge_backend.core.security import AuthenticatedUser, Role
 from apps.forge_backend.models.entities import CopilotApprovalRecord, CopilotTaskRun
 
@@ -657,6 +662,7 @@ class CopilotOrchestrator:
                 ) from exc
 
         idem = idempotency_key or f"auto-{uuid.uuid4().hex}"
+        safe_request_id = validate_or_generate_request_id(request_id)
         req_hash = compute_canonical_hash(
             scope="task",
             name=task_type,
@@ -703,7 +709,7 @@ class CopilotOrchestrator:
                     status=TaskStatus.PENDING.value,
                     idempotency_key=idem,
                     request_hash=req_hash,
-                    request_id=request_id,
+                    request_id=safe_request_id,
                     created_by=user.username,
                     input_summary_json=redact_sensitive(input_payload),
                     status_history_json=[{

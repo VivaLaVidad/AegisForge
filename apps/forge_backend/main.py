@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
@@ -16,7 +16,7 @@ from apps.forge_backend.copilot.orchestrator import CopilotOrchestrator
 from apps.forge_backend.copilot.policy import PolicyEngine
 from apps.forge_backend.copilot.state_machine import CopilotError
 from apps.forge_backend.copilot.tools import CopilotToolRegistry
-from apps.forge_backend.copilot.trace import CopilotTraceService
+from apps.forge_backend.copilot.trace import CopilotTraceService, validate_or_generate_request_id
 from apps.forge_backend.agents.config_validator import ConfigValidator
 from apps.forge_backend.agents.mystery_arena import (
     CombatTruthGraphInterrogator,
@@ -305,11 +305,20 @@ def create_app(
 
     @app.middleware("http")
     async def attach_request_id(request: Request, call_next):
-        import uuid as _uuid
-
-        req_id = request.headers.get("X-Request-ID") or f"req_{_uuid.uuid4().hex[:16]}"
+        req_id = validate_or_generate_request_id(request.headers.get("X-Request-ID"))
         request.state.request_id = req_id
-        resp = await call_next(request)
+        try:
+            resp = await call_next(request)
+        except Exception:
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "error_code": "INTERNAL_SERVER_ERROR",
+                    "message": "Internal server error",
+                    "request_id": req_id,
+                },
+                headers={"X-Request-ID": req_id},
+            )
         resp.headers["X-Request-ID"] = req_id
         return resp
 
