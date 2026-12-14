@@ -267,22 +267,23 @@ class CopilotApprovalService:
                 )
                 if rec is None:
                     raise ApprovalNotFoundError(approval_id)
+                rec_task_id = rec.task_id
                 self._assert_can_review(reviewer, rec)
                 if await self._expire_if_needed(session, rec):
                     raise ApprovalValidationError(
                         f"Approval '{approval_id}' has expired and cannot be approved.",
                         error_code="APPROVAL_EXPIRED",
-                        task_id=rec.task_id,
+                        task_id=rec_task_id,
                     )
-                validate_approval_transition(rec.status, ApprovalStatus.APPROVED, task_id=rec.task_id)
+                validate_approval_transition(rec.status, ApprovalStatus.APPROVED, task_id=rec_task_id)
 
                 # Verify bound task is still waiting for approval
-                task = await session.get(CopilotTaskRun, rec.task_id)
+                task = await session.get(CopilotTaskRun, rec_task_id)
                 if task is None or task.status != TaskStatus.WAITING_APPROVAL.value:
                     raise ApprovalValidationError(
-                        f"Bound task '{rec.task_id}' is in status '{task.status if task else 'MISSING'}', not WAITING_APPROVAL.",
+                        f"Bound task '{rec_task_id}' is in status '{task.status if task else 'MISSING'}', not WAITING_APPROVAL.",
                         error_code="APPROVAL_TASK_STATE_MISMATCH",
-                        task_id=rec.task_id,
+                        task_id=rec_task_id,
                     )
 
                 now = utc_now()
@@ -307,7 +308,7 @@ class CopilotApprovalService:
                     raise ApprovalValidationError(
                         "Concurrent CAS conflict while approving request.",
                         error_code="APPROVAL_CAS_CONFLICT",
-                        task_id=rec.task_id,
+                        task_id=rec_task_id,
                     )
                 await session.commit()
                 await session.refresh(rec)
@@ -331,6 +332,7 @@ class CopilotApprovalService:
         )
         if rec is None:
             raise ApprovalNotFoundError(approval_id)
+        rec_task_id = rec.task_id
         self._assert_can_review(reviewer, rec)
         now = utc_now()
         exp = as_utc(rec.expires_at)
@@ -349,9 +351,9 @@ class CopilotApprovalService:
             raise ApprovalValidationError(
                 f"Approval '{approval_id}' has already expired.",
                 error_code="APPROVAL_EXPIRED",
-                task_id=rec.task_id,
+                task_id=rec_task_id,
             )
-        validate_approval_transition(rec.status, ApprovalStatus.REJECTED, task_id=rec.task_id)
+        validate_approval_transition(rec.status, ApprovalStatus.REJECTED, task_id=rec_task_id)
 
         res = await session.execute(
             update(CopilotApprovalRecord)

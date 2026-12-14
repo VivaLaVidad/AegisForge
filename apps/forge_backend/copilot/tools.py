@@ -745,12 +745,13 @@ class CopilotToolRegistry:
                     message=f"ToolCall '{tool_call_id}' not found in tenant.",
                     http_status=404,
                 )
+            row_task_id = row.task_id
             if row.execution_status != ToolExecutionStatus.UNKNOWN_OUTCOME.value:
                 raise CopilotError(
                     error_code="INVALID_RECONCILIATION_STATE",
                     message=f"ToolCall '{tool_call_id}' is in status '{row.execution_status}', expected UNKNOWN_OUTCOME.",
                     http_status=409,
-                    task_id=row.task_id,
+                    task_id=row_task_id,
                 )
             audit_payload = {
                 "reconciled": True,
@@ -778,7 +779,7 @@ class CopilotToolRegistry:
                     error_code="RECONCILIATION_CAS_CONFLICT",
                     message=f"Concurrent reconciliation conflict for ToolCall '{tool_call_id}'.",
                     http_status=409,
-                    task_id=row.task_id,
+                    task_id=row_task_id,
                 )
             await session.commit()
             await session.refresh(row)
