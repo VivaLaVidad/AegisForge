@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from apps.forge_backend.copilot.approvals import CopilotApprovalService
 from apps.forge_backend.copilot.orchestrator import CopilotOrchestrator
 from apps.forge_backend.copilot.state_machine import CopilotError, as_utc
-from apps.forge_backend.copilot.trace import CopilotTraceService, redact_sensitive
+from apps.forge_backend.copilot.trace import CopilotTraceService, redact_sensitive, redact_string
 from apps.forge_backend.core.security import AuthenticatedUser, Role, get_current_user, require_roles
 from apps.forge_backend.models.entities import CopilotApprovalRecord, CopilotTaskRun
 
@@ -120,7 +120,7 @@ def _to_task_response(
         input_summary=redact_sensitive(task.input_summary_json or {}),
         output_summary=redact_sensitive(task.output_summary_json) if task.output_summary_json is not None else None,
         error_category=task.error_category,
-        error_summary=task.error_summary,
+        error_summary=redact_string(task.error_summary) if task.error_summary else None,
         token_usage=None,
         started_at=_iso(task.started_at),
         completed_at=_iso(task.completed_at),
@@ -142,7 +142,7 @@ def _to_approval_response(rec: CopilotApprovalRecord) -> CopilotApprovalResponse
         expires_at=_iso(rec.expires_at),
         reviewed_by=rec.reviewed_by,
         reviewed_at=_iso(rec.reviewed_at),
-        review_reason=rec.review_reason,
+        review_reason=redact_string(rec.review_reason) if rec.review_reason else None,
         consumed_at=_iso(rec.consumed_at),
     )
 
@@ -153,7 +153,7 @@ def copilot_error_response(request: Request, exc: CopilotError) -> JSONResponse:
         status_code=exc.http_status,
         content={
             "error_code": exc.error_code,
-            "message": exc.message,
+            "message": redact_string(exc.message),
             "request_id": req_id,
             "task_id": exc.task_id,
             "details": redact_sensitive(exc.details),

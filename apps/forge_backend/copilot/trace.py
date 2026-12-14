@@ -19,25 +19,77 @@ from apps.forge_backend.models.entities import (
     CopilotToolCall,
 )
 
-_SENSITIVE_KEY_TOKENS: tuple[str, ...] = (
+_SENSITIVE_COMPACT_SUBSTRINGS: tuple[str, ...] = (
     "password",
     "passwd",
     "secret",
-    "token",
-    "api_key",
     "apikey",
+    "privatekey",
+    "accesskey",
+    "refreshkey",
     "authorization",
     "cookie",
-    "private_key",
-    "access_key",
     "credential",
+    "connectionstring",
+    "clientsecret",
+    "authtoken",
+    "accesstoken",
+    "refreshtoken",
+    "sessionid",
+    "sessiontoken",
+    "idtoken",
 )
 
-_SECRET_VALUE_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"Bearer\s+[A-Za-z0-9._\-+/=]+", re.IGNORECASE),
-    re.compile(r"\bsk-[A-Za-z0-9_\-]{12,}\b"),
-    re.compile(r"\beyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\b"),
+_SENSITIVE_WORD_TOKENS: frozenset[str] = frozenset({
+    "pwd",
+    "jwt",
+    "auth",
+    "token",
+    "session",
+    "dsn",
+    "pass",
+})
+
+_NON_SECRET_TELEMETRY_KEYS: frozenset[str] = frozenset({
+    "token_usage",
+    "prompt_tokens",
+    "completion_tokens",
+    "total_tokens",
+    "max_tokens",
+})
+
+_SECRET_VALUE_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"Bearer\s+[A-Za-z0-9._\-+/=]+", re.IGNORECASE), "[REDACTED_SECRET]"),
+    (re.compile(r"Basic\s+[A-Za-z0-9+/=]{6,}", re.IGNORECASE), "[REDACTED_SECRET]"),
+    (re.compile(r"\bsk-[A-Za-z0-9_\-]{12,}\b"), "[REDACTED_SECRET]"),
+    (re.compile(r"\beyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\b"), "[REDACTED_SECRET]"),
+    (
+        re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"),
+        "[REDACTED_PRIVATE_KEY]",
+    ),
+    (re.compile(r"([a-zA-Z][a-zA-Z0-9+.\-]*://[^/\s:@]+:)([^/\s@]+)(@)"), r"\1[REDACTED_SECRET]\3"),
+    (
+        re.compile(
+            r"([?&](?:api[_-]?key|apikey|token|access[_-]?token|refresh[_-]?token|pwd|password|secret|jwt|auth)=)([^&#\s]+)",
+            re.IGNORECASE,
+        ),
+        r"\1[REDACTED_SECRET]",
+    ),
 )
+
+
+def is_sensitive_key(key: str) -> bool:
+    """Detect sensitive keys across hyphen, underscore, camelCase and alias variants without harming normal fields."""
+    raw = str(key).strip()
+    lower = raw.lower()
+    if lower in _NON_SECRET_TELEMETRY_KEYS:
+        return False
+    compact = re.sub(r"[^a-z0-9]", "", lower)
+    if any(tok in compact for tok in _SENSITIVE_COMPACT_SUBSTRINGS):
+        return True
+    camel_split = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", raw).lower()
+    words = [w for w in re.split(r"[^a-z0-9]+", camel_split) if w]
+    return any(w in _SENSITIVE_WORD_TOKENS for w in words)
 
 
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
@@ -52,8 +104,8 @@ def validate_or_generate_request_id(raw: str | None) -> str:
 
 def redact_string(text: str) -> str:
     out = text
-    for pat in _SECRET_VALUE_PATTERNS:
-        out = pat.sub("[REDACTED_SECRET]", out)
+    for pat, repl in _SECRET_VALUE_PATTERNS:
+        out = pat.sub(repl, out)
     return out
 
 
@@ -62,8 +114,7 @@ def redact_sensitive(value: Any) -> Any:
     if isinstance(value, dict):
         cleaned: dict[str, Any] = {}
         for k, v in value.items():
-            key_lower = str(k).lower()
-            if any(tok in key_lower for tok in _SENSITIVE_KEY_TOKENS):
+            if is_sensitive_key(str(k)):
                 cleaned[str(k)] = "[REDACTED]"
             else:
                 cleaned[str(k)] = redact_sensitive(v)
@@ -238,7 +289,7 @@ class CopilotTraceService:
                     "payload_sha256": tc.payload_sha256,
                     "permission_level": tc.permission_level,
                     "authorization_result": tc.authorization_result,
-                    "authorization_reason": tc.authorization_reason,
+                    "authorization_reason": redact_string(tc.authorization_reason) if tc.authorization_reason else "",
                     "approval_id": tc.approval_id,
                     "execution_status": tc.execution_status,
                     "result_summary": redact_sensitive(tc.result_summary_json),
