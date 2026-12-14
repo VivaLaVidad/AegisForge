@@ -169,6 +169,7 @@ class PolicyEngine:
         arguments: dict[str, Any],
         approval_id: str | None = None,
         policy_context: dict[str, Any] | None = None,
+        schema_version: str = "v1",
     ) -> PolicyDecision:
         ctx = policy_context or {}
 
@@ -212,6 +213,7 @@ class PolicyEngine:
                     approval_id=approval_id,
                     tool_name=tool_name,
                     arguments=arguments,
+                    schema_version=schema_version,
                 )
             except PolicyDeniedError as exc:
                 return PolicyDecision(

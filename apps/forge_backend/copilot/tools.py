@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from apps.forge_backend.copilot.canonical import compute_canonical_hash
 from apps.forge_backend.copilot.policy import PolicyEngine, read_current_git_branch
 from apps.forge_backend.copilot.provider import DeterministicStubProvider, ProposalProvider
 from apps.forge_backend.copilot.state_machine import (
@@ -28,7 +29,7 @@ from apps.forge_backend.copilot.state_machine import (
     UnknownToolOutcomeError,
     utc_now,
 )
-from apps.forge_backend.copilot.trace import canonical_payload_hash, redact_sensitive, redact_string
+from apps.forge_backend.copilot.trace import redact_sensitive, redact_string
 from apps.forge_backend.core.security import AuthenticatedUser
 from apps.forge_backend.models.entities import CopilotToolCall
 
@@ -45,6 +46,7 @@ class CopilotToolSpec:
     execution_mode: str  # "real_readonly" | "mock"
     description: str
     handler: ToolHandler
+    schema_version: str = "v1"
 
 
 # ---- Strict Pydantic Argument Schemas (extra="forbid") ----
@@ -250,6 +252,18 @@ class CopilotToolRegistry:
     def register(self, spec: CopilotToolSpec) -> None:
         self._specs[spec.name] = spec
 
+    def normalize_arguments(self, tool_name: str, arguments: dict[str, Any]) -> tuple[dict[str, Any], str]:
+        """Validate & normalize tool arguments using the tool's authoritative Pydantic schema."""
+        spec = self._specs.get(tool_name)
+        if spec is None:
+            raise PolicyDeniedError(
+                f"Tool '{tool_name}' is not in the Copilot whitelist.",
+                error_code="TOOL_NOT_WHITELISTED",
+            )
+        validated = spec.args_model.model_validate(arguments)
+        clean_args = validated.model_dump(mode="json", exclude_none=True)
+        return clean_args, spec.schema_version
+
     def list_tools(self) -> list[dict[str, Any]]:
         return [
             {
@@ -288,7 +302,11 @@ class CopilotToolRegistry:
                 tool_name=tool_name,
                 idempotency_key=denied_key,
                 arguments_summary_json=redact_sensitive(arguments),
-                payload_sha256=canonical_payload_hash(arguments),
+                payload_sha256=compute_canonical_hash(
+                    scope="tool",
+                    name=tool_name,
+                    payload=arguments if isinstance(arguments, dict) else {"raw": str(arguments)},
+                ),
                 permission_level=permission_level,
                 authorization_result="DENIED",
                 authorization_reason=redact_string(reason),
@@ -403,6 +421,7 @@ class CopilotToolRegistry:
             arguments=clean_args,
             approval_id=approval_id,
             policy_context=policy_context,
+            schema_version=spec.schema_version,
         )
         if not decision.allowed:
             await self._record_denied(
@@ -424,7 +443,12 @@ class CopilotToolRegistry:
 
         # 5. Short TX 1: Persist STARTED row
         tool_call_id = f"tcl_{uuid.uuid4().hex[:16]}"
-        payload_hash = canonical_payload_hash(clean_args)
+        payload_hash = compute_canonical_hash(
+            scope="tool",
+            name=tool_name,
+            payload=clean_args,
+            schema_version=spec.schema_version,
+        )
         async with self._session_factory() as session:
             row = CopilotToolCall(
                 id=tool_call_id,

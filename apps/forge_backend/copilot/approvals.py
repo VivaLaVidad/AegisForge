@@ -11,6 +11,7 @@ from typing import Any
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from apps.forge_backend.copilot.canonical import compute_canonical_hash
 from apps.forge_backend.copilot.state_machine import (
     ApprovalNotFoundError,
     ApprovalStatus,
@@ -22,7 +23,7 @@ from apps.forge_backend.copilot.state_machine import (
     validate_approval_transition,
     validate_task_transition,
 )
-from apps.forge_backend.copilot.trace import canonical_payload_hash, redact_sensitive, redact_string
+from apps.forge_backend.copilot.trace import redact_sensitive, redact_string
 from apps.forge_backend.core.security import AuthenticatedUser, Role
 from apps.forge_backend.models.entities import CopilotApprovalRecord, CopilotTaskRun
 
@@ -67,8 +68,14 @@ class CopilotApprovalService:
         required_permission: str,
         requested_by: str,
         ttl_seconds: int | None = None,
+        schema_version: str = "v1",
     ) -> CopilotApprovalRecord:
-        payload_hash = canonical_payload_hash(action_payload)
+        payload_hash = compute_canonical_hash(
+            scope="tool",
+            name=requested_action,
+            payload=action_payload,
+            schema_version=schema_version,
+        )
         now = utc_now()
         ttl = self._default_ttl_seconds if ttl_seconds is None else int(ttl_seconds)
         expires_at = now + timedelta(seconds=ttl)
@@ -370,6 +377,7 @@ class CopilotApprovalService:
         approval_id: str | None,
         tool_name: str,
         arguments: dict[str, Any],
+        schema_version: str = "v1",
     ) -> CopilotApprovalRecord:
         """Atomically verify all 6 L4 invariants and consume the approval to prevent TOCTOU/replay."""
         if not approval_id:
@@ -379,7 +387,12 @@ class CopilotApprovalService:
                 task_id=task_id,
             )
 
-        actual_hash = canonical_payload_hash(arguments)
+        actual_hash = compute_canonical_hash(
+            scope="tool",
+            name=tool_name,
+            payload=arguments,
+            schema_version=schema_version,
+        )
         async with self._get_lock():
             async with self._session_factory() as session:
                 rec = await session.scalar(

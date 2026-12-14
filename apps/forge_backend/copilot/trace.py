@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 import re
 import uuid
 from typing import Any
@@ -11,6 +9,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from apps.forge_backend.copilot.canonical import canonical_payload_hash, compute_canonical_hash
 from apps.forge_backend.copilot.state_machine import TaskNotFoundError, as_utc, utc_now
 from apps.forge_backend.core.security import AuthenticatedUser, Role
 from apps.forge_backend.models.entities import (
@@ -39,12 +38,6 @@ _SECRET_VALUE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bsk-[A-Za-z0-9_\-]{12,}\b"),
     re.compile(r"\beyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\b"),
 )
-
-
-def canonical_payload_hash(payload: dict[str, Any]) -> str:
-    """Compute deterministic SHA-256 over canonical JSON for approval anti-tampering."""
-    serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
 
 def redact_string(text: str) -> str:

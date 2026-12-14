@@ -344,13 +344,17 @@ class CopilotOrchestrator:
             user = _deserialize_user(state["actor_user"])
             task_id = state["task_id"]
             proposal = state["proposal"]
+            clean_payload, schema_ver = self._tools.normalize_arguments(
+                proposal["proposed_action"],
+                proposal["proposed_payload"],
+            )
             step_id = await self._trace.start_step(
                 task_id=task_id,
                 step_index=4,
                 step_name="request_human_approval",
                 input_summary={
                     "requested_action": proposal["proposed_action"],
-                    "proposed_payload": proposal["proposed_payload"],
+                    "proposed_payload": clean_payload,
                 },
             )
             approval = await self._approvals.create_or_get_approval(
@@ -358,10 +362,11 @@ class CopilotOrchestrator:
                 task_id=task_id,
                 idempotency_key=f"apr-{task_id}-step4",
                 requested_action=proposal["proposed_action"],
-                action_payload=proposal["proposed_payload"],
+                action_payload=clean_payload,
                 required_permission=PermissionLevel.L4.value,
                 requested_by=user.username,
                 ttl_seconds=state.get("approval_ttl_seconds", self._default_approval_ttl),
+                schema_version=schema_ver,
             )
             await self._trace.finish_step(
                 step_id=step_id,
