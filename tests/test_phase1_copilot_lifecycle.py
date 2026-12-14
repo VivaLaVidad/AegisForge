@@ -85,7 +85,7 @@ def test_lifecycle_create_query_complete_idempotency_and_request_id(tmp_path: Pa
         assert r1.headers["X-Request-ID"] == "req-phase1-life-001"
         body = r1.json()
         assert body["status"] == "SUCCEEDED"
-        assert body["execution_mode"] == "mock"
+        assert body["execution_mode"] == "real_readonly"
         assert body["token_usage"] is None
         assert body["request_id"] == "req-phase1-life-001"
         assert body["output_summary"]["card_catalog_count"] == 24

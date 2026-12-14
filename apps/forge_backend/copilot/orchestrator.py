@@ -167,6 +167,7 @@ class CopilotOrchestrator:
         self._tools = tool_registry
         self._default_approval_ttl = default_approval_ttl_seconds
         self._workflows: dict[str, WorkflowBuilder] = {}
+        self._workflow_modes: dict[str, str] = {}
         self._loop_locks: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = (
             weakref.WeakKeyDictionary()
         )
@@ -180,16 +181,35 @@ class CopilotOrchestrator:
             self._loop_locks[loop] = lock
         return lock
 
-    def register_workflow(self, task_type: str, builder: WorkflowBuilder) -> None:
+    def register_workflow(
+        self,
+        task_type: str,
+        builder: WorkflowBuilder,
+        *,
+        execution_mode: str = "mock",
+    ) -> None:
         self._workflows[task_type] = builder
+        self._workflow_modes[task_type] = execution_mode
 
     def list_workflow_types(self) -> list[str]:
         return sorted(self._workflows.keys())
 
     def _register_builtin_workflows(self) -> None:
-        self.register_workflow("mock_governed_change_demo", self._build_mock_governed_change_graph)
-        self.register_workflow("readonly_status_check", self._build_readonly_status_graph)
-        self.register_workflow("l3_isolated_patch_demo", self._build_l3_patch_graph)
+        self.register_workflow(
+            "mock_governed_change_demo",
+            self._build_mock_governed_change_graph,
+            execution_mode="mock",
+        )
+        self.register_workflow(
+            "readonly_status_check",
+            self._build_readonly_status_graph,
+            execution_mode="real_readonly",
+        )
+        self.register_workflow(
+            "l3_isolated_patch_demo",
+            self._build_l3_patch_graph,
+            execution_mode="mock",
+        )
 
     # ---- Built-in LangGraph Workflow Builders ----
 
@@ -661,6 +681,7 @@ class CopilotOrchestrator:
                     http_status=422,
                 ) from exc
 
+        wf_mode = self._workflow_modes.get(task_type, "mock")
         idem = idempotency_key or f"auto-{uuid.uuid4().hex}"
         safe_request_id = validate_or_generate_request_id(request_id)
         req_hash = compute_canonical_hash(
@@ -705,7 +726,7 @@ class CopilotOrchestrator:
                     id=task_id,
                     tenant_id=user.tenant_id,
                     task_type=task_type,
-                    execution_mode="mock",
+                    execution_mode=wf_mode,
                     status=TaskStatus.PENDING.value,
                     idempotency_key=idem,
                     request_hash=req_hash,
@@ -755,7 +776,7 @@ class CopilotOrchestrator:
             "task_id": task.id,
             "tenant_id": user.tenant_id,
             "task_type": task_type,
-            "execution_mode": "mock",
+            "execution_mode": wf_mode,
             "actor_user": _serialize_user(user),
             "input_payload": dict(input_payload),
             "approval_ttl_seconds": (
@@ -1159,6 +1180,25 @@ class CopilotOrchestrator:
                 error_code="APPROVAL_NOT_APPROVED",
                 task_id=task_id,
             )
+        if ap.status == ApprovalStatus.APPROVED.value:
+            ap_exp = as_utc(ap.expires_at)
+            if ap_exp is not None and utc_now() >= ap_exp:
+                await self._transition_task(
+                    tenant_id=tenant_id,
+                    task_id=task_id,
+                    target=TaskStatus.FAILED,
+                    actor=user.username,
+                    reason="approval_expired",
+                    expected_status=TaskStatus.WAITING_APPROVAL,
+                    expected_version=int(task.version),
+                    error_category="APPROVAL_EXPIRED",
+                    error_summary=f"Approved request '{approval_id}' expired before resume.",
+                )
+                raise ApprovalValidationError(
+                    f"Approval '{approval_id}' expired at {ap_exp.isoformat()} and cannot resume task '{task_id}'.",
+                    error_code="APPROVAL_EXPIRED",
+                    task_id=task_id,
+                )
         if ap.consumed_at is not None:
             raise ApprovalValidationError(
                 f"Approval '{approval_id}' was already consumed at {as_utc(ap.consumed_at).isoformat()}.",
@@ -1193,14 +1233,23 @@ class CopilotOrchestrator:
                     ),
                     timeout=float(task.timeout_seconds),
                 )
-            task = await self._transition_task(
-                tenant_id=tenant_id,
-                task_id=task_id,
-                target=TaskStatus.SUCCEEDED,
-                actor="orchestrator",
-                reason="resumed_workflow_completed",
-                output_summary=result.get("final_output") or {},
-            )
+            if "__interrupt__" in result:
+                task = await self._transition_task(
+                    tenant_id=tenant_id,
+                    task_id=task_id,
+                    target=TaskStatus.WAITING_APPROVAL,
+                    actor="orchestrator",
+                    reason="next_approval_required",
+                )
+            else:
+                task = await self._transition_task(
+                    tenant_id=tenant_id,
+                    task_id=task_id,
+                    target=TaskStatus.SUCCEEDED,
+                    actor="orchestrator",
+                    reason="resumed_workflow_completed",
+                    output_summary=result.get("final_output") or {},
+                )
         except (TimeoutError, asyncio.TimeoutError):
             task = await self._transition_task(
                 tenant_id=tenant_id,

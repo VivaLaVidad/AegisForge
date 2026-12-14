@@ -156,10 +156,22 @@ class CopilotToolRegistry:
             }
 
         async def _apply_isolated_mock_patch(args: dict[str, Any], _ctx: dict[str, Any]) -> dict[str, Any]:
-            # Explicitly sandboxed mock patch: never mutates production game files
-            target = str(args["target_file"])
-            if ".." in target or target.startswith("/") or ":" in target:
+            # Explicitly sandboxed mock patch: reject POSIX/Windows/UNC traversal and out-of-root targets
+            target = str(args["target_file"]).strip()
+            if (
+                not target
+                or "\x00" in target
+                or "\\" in target
+                or ".." in target.split("/")
+                or ".." in target
+                or target.startswith("/")
+                or ":" in target
+            ):
                 raise ValueError("Path traversal rejected by L3 sandbox guard.")
+            sandbox_root = self._repo_root.resolve()
+            resolved = (sandbox_root / target).resolve()
+            if not resolved.is_relative_to(sandbox_root):
+                raise ValueError("Target escapes repository sandbox root.")
             return {
                 "execution_mode": "mock",
                 "sandbox_only": True,
