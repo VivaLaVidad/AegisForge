@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 import weakref
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import select, update
@@ -186,32 +186,51 @@ class CopilotApprovalService:
         user: AuthenticatedUser | None = None,
         status: str | None = None,
         task_id: str | None = None,
+        created_after: datetime | None = None,
+        created_before: datetime | None = None,
         limit: int = 50,
         offset: int = 0,
     ) -> list[CopilotApprovalRecord]:
+        now = utc_now()
         async with self._session_factory() as session:
+            # 1. Atomically sync expired PENDING approvals in SQL BEFORE filtering & pagination
+            await session.execute(
+                update(CopilotApprovalRecord)
+                .where(
+                    CopilotApprovalRecord.tenant_id == tenant_id,
+                    CopilotApprovalRecord.status == ApprovalStatus.PENDING.value,
+                    CopilotApprovalRecord.expires_at <= now,
+                )
+                .values(
+                    status=ApprovalStatus.EXPIRED.value,
+                    version=CopilotApprovalRecord.version + 1,
+                )
+            )
+            await session.commit()
+
+            # 2. Push ALL authorization, status, task, and time-range filters into SQL BEFORE LIMIT/OFFSET
             stmt = select(CopilotApprovalRecord).where(CopilotApprovalRecord.tenant_id == tenant_id)
             if user is not None and user.role not in APPROVER_ROLES:
                 stmt = stmt.where(CopilotApprovalRecord.requested_by == user.username)
             if task_id:
                 stmt = stmt.where(CopilotApprovalRecord.task_id == task_id)
+            if status:
+                stmt = stmt.where(CopilotApprovalRecord.status == status)
+            if created_after is not None:
+                stmt = stmt.where(CopilotApprovalRecord.created_at >= as_utc(created_after))
+            if created_before is not None:
+                stmt = stmt.where(CopilotApprovalRecord.created_at <= as_utc(created_before))
+
             rows = (
                 await session.scalars(
-                    stmt.order_by(CopilotApprovalRecord.created_at.desc()).limit(limit).offset(offset)
+                    stmt.order_by(
+                        CopilotApprovalRecord.created_at.desc(),
+                        CopilotApprovalRecord.id.desc(),
+                    )
+                    .limit(limit)
+                    .offset(offset)
                 )
             ).all()
-            dirty = False
-            now = utc_now()
-            for r in rows:
-                exp = as_utc(r.expires_at)
-                if r.status == ApprovalStatus.PENDING.value and exp is not None and now >= exp:
-                    r.status = ApprovalStatus.EXPIRED.value
-                    r.version += 1
-                    dirty = True
-            if dirty:
-                await session.commit()
-            if status:
-                rows = [r for r in rows if r.status == status]
             return list(rows)
 
     def _assert_can_review(self, reviewer: AuthenticatedUser, rec: CopilotApprovalRecord) -> None:
