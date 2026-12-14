@@ -204,6 +204,7 @@ def build_copilot_router(
     ) -> list[CopilotTaskResponse]:
         rows = await orchestrator.list_tasks(
             tenant_id=user.tenant_id,
+            user=user,
             status=status_filter,
             task_type=task_type,
             limit=limit,
@@ -220,7 +221,7 @@ def build_copilot_router(
         task_id: str,
         user: AuthenticatedUser = Depends(get_current_user),
     ) -> CopilotTaskResponse:
-        task = await orchestrator.get_task(tenant_id=user.tenant_id, task_id=task_id)
+        task = await orchestrator.get_task(tenant_id=user.tenant_id, task_id=task_id, user=user)
         apr_id = await orchestrator.get_pending_approval_id(tenant_id=user.tenant_id, task_id=task.id)
         return _to_task_response(task, pending_approval_id=apr_id)
 
@@ -263,7 +264,7 @@ def build_copilot_router(
         task_id: str,
         user: AuthenticatedUser = Depends(get_current_user),
     ) -> dict[str, Any]:
-        return await trace_service.export_task_trace(tenant_id=user.tenant_id, task_id=task_id)
+        return await trace_service.export_task_trace(tenant_id=user.tenant_id, task_id=task_id, user=user)
 
     @router.get("/approvals", response_model=list[CopilotApprovalResponse])
     async def list_approvals(
@@ -275,6 +276,7 @@ def build_copilot_router(
     ) -> list[CopilotApprovalResponse]:
         rows = await approval_service.list_approvals(
             tenant_id=user.tenant_id,
+            user=user,
             status=status_filter,
             task_id=task_id,
             limit=limit,
@@ -287,7 +289,7 @@ def build_copilot_router(
         approval_id: str,
         user: AuthenticatedUser = Depends(get_current_user),
     ) -> CopilotApprovalResponse:
-        rec = await approval_service.get_approval(tenant_id=user.tenant_id, approval_id=approval_id)
+        rec = await approval_service.get_approval(tenant_id=user.tenant_id, approval_id=approval_id, user=user)
         return _to_approval_response(rec)
 
     @router.post("/approvals/{approval_id}/approve", response_model=CopilotApprovalResponse)

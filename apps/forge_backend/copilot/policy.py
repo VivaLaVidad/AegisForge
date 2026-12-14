@@ -9,7 +9,12 @@ from pathlib import Path
 from typing import Any
 
 from apps.forge_backend.copilot.approvals import CopilotApprovalService
-from apps.forge_backend.copilot.state_machine import PermissionLevel, PolicyDeniedError
+from apps.forge_backend.copilot.state_machine import (
+    PermissionLevel,
+    PolicyDeniedError,
+    TaskAccessDeniedError,
+    TaskOwnershipError,
+)
 from apps.forge_backend.core.security import AuthenticatedUser, Role
 
 # Local development application-layer permission ceiling per role.
@@ -34,6 +39,84 @@ ROLE_ALLOWED_LEVELS: dict[Role, frozenset[PermissionLevel]] = {
 }
 
 PROTECTED_GIT_BRANCHES: frozenset[str] = frozenset({"main", "master"})
+
+
+def assert_can_read_task(
+    user: AuthenticatedUser,
+    *,
+    task_created_by: str,
+    task_id: str,
+    has_approval_context: bool = False,
+) -> None:
+    """Enforce tenant-internal ownership & reviewer read boundaries for tasks and traces."""
+    if user.role == Role.ADMIN or task_created_by == user.username:
+        return
+    if user.role == Role.LEAD_DESIGNER and has_approval_context:
+        return
+    raise TaskAccessDeniedError(
+        f"User '{user.username}' (role={user.role.value}) is not permitted to access task '{task_id}'.",
+        task_id=task_id,
+        details={"role": user.role.value},
+    )
+
+
+def assert_can_cancel_task(
+    user: AuthenticatedUser,
+    *,
+    task_created_by: str,
+    task_id: str,
+) -> None:
+    """Only task owner or tenant ADMIN may cancel a task."""
+    if user.role == Role.ADMIN or task_created_by == user.username:
+        return
+    raise TaskOwnershipError(
+        f"User '{user.username}' cannot cancel task '{task_id}' owned by '{task_created_by}'.",
+        task_id=task_id,
+        details={"role": user.role.value},
+    )
+
+
+def assert_can_resume_task(
+    user: AuthenticatedUser,
+    *,
+    task_created_by: str,
+    task_id: str,
+    required_permission: PermissionLevel,
+) -> None:
+    """Verify both role ceiling and owner/approver scope BEFORE moving task to RUNNING."""
+    allowed_levels = ROLE_ALLOWED_LEVELS.get(user.role, frozenset())
+    if required_permission not in allowed_levels:
+        raise PolicyDeniedError(
+            f"Role '{user.role.value}' is not authorized to resume task '{task_id}' requiring {required_permission.value}.",
+            error_code="INSUFFICIENT_ROLE_PERMISSION",
+            task_id=task_id,
+            details={"role": user.role.value, "required_permission": required_permission.value},
+        )
+    if user.role in {Role.ADMIN, Role.LEAD_DESIGNER} or task_created_by == user.username:
+        return
+    raise TaskOwnershipError(
+        f"User '{user.username}' is not permitted to resume task '{task_id}' owned by '{task_created_by}'.",
+        task_id=task_id,
+        details={"role": user.role.value},
+    )
+
+
+def assert_can_read_approval(
+    user: AuthenticatedUser,
+    *,
+    requested_by: str,
+    approval_id: str,
+    task_id: str,
+) -> None:
+    """ADMIN and LEAD_DESIGNER can inspect tenant approvals; others only their own requests."""
+    if user.role in {Role.ADMIN, Role.LEAD_DESIGNER} or requested_by == user.username:
+        return
+    raise PolicyDeniedError(
+        f"User '{user.username}' is not permitted to view approval '{approval_id}'.",
+        error_code="APPROVAL_ACCESS_DENIED",
+        task_id=task_id,
+        details={"approval_id": approval_id, "role": user.role.value},
+    )
 
 
 @dataclass(frozen=True)

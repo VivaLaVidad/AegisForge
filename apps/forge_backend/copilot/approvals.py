@@ -115,7 +115,15 @@ class CopilotApprovalService:
             return True
         return False
 
-    async def get_approval(self, *, tenant_id: str, approval_id: str) -> CopilotApprovalRecord:
+    async def get_approval(
+        self,
+        *,
+        tenant_id: str,
+        approval_id: str,
+        user: AuthenticatedUser | None = None,
+    ) -> CopilotApprovalRecord:
+        from apps.forge_backend.copilot.policy import assert_can_read_approval
+
         async with self._session_factory() as session:
             rec = await session.scalar(
                 select(CopilotApprovalRecord).where(
@@ -125,6 +133,13 @@ class CopilotApprovalService:
             )
             if rec is None:
                 raise ApprovalNotFoundError(approval_id)
+            if user is not None:
+                assert_can_read_approval(
+                    user,
+                    requested_by=rec.requested_by,
+                    approval_id=rec.id,
+                    task_id=rec.task_id,
+                )
             await self._expire_if_needed(session, rec)
             return rec
 
@@ -132,6 +147,7 @@ class CopilotApprovalService:
         self,
         *,
         tenant_id: str,
+        user: AuthenticatedUser | None = None,
         status: str | None = None,
         task_id: str | None = None,
         limit: int = 50,
@@ -139,6 +155,8 @@ class CopilotApprovalService:
     ) -> list[CopilotApprovalRecord]:
         async with self._session_factory() as session:
             stmt = select(CopilotApprovalRecord).where(CopilotApprovalRecord.tenant_id == tenant_id)
+            if user is not None and user.role not in APPROVER_ROLES:
+                stmt = stmt.where(CopilotApprovalRecord.requested_by == user.username)
             if task_id:
                 stmt = stmt.where(CopilotApprovalRecord.task_id == task_id)
             rows = (

@@ -15,13 +15,13 @@ from datetime import timedelta
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from sqlalchemy import update
+from sqlalchemy import select, update
 
 from apps.forge_backend.copilot.state_machine import PolicyDeniedError, utc_now
 from apps.forge_backend.core.config import Settings
 from apps.forge_backend.core.security import AuthenticatedUser, Role
 from apps.forge_backend.main import create_app
-from apps.forge_backend.models.entities import CopilotApprovalRecord
+from apps.forge_backend.models.entities import CopilotApprovalRecord, CopilotTaskRun
 from apps.forge_backend.rag.onnx_embedder import DeterministicHashEmbedder
 
 
@@ -63,8 +63,16 @@ def test_l0_to_l4_policy_boundaries_and_denied_audit_trails(tmp_path: Path) -> N
 
         # Direct tool registry probes: VIEWER L0 allowed, VIEWER L3 denied & audited, ADMIN L4 without approval denied & audited
         tools = app.state.copilot_tools
-        viewer = AuthenticatedUser(user_id="u_v", tenant_id="t1", username="viewer_demo", role=Role.VIEWER)
-        admin = AuthenticatedUser(user_id="u_a", tenant_id="t1", username="admin_demo", role=Role.ADMIN)
+
+        async def _real_tenant_id() -> str:
+            async with app.state.db.session_factory() as session:
+                row = await session.get(CopilotTaskRun, task_id)
+                assert row is not None
+                return row.tenant_id
+
+        real_tenant = asyncio.run(_real_tenant_id())
+        viewer = AuthenticatedUser(user_id="u_v", tenant_id=real_tenant, username="viewer_demo", role=Role.VIEWER)
+        admin = AuthenticatedUser(user_id="u_a", tenant_id=real_tenant, username="admin_demo", role=Role.ADMIN)
 
         async def _probe():
             ok_l0 = await tools.invoke(

@@ -152,6 +152,26 @@ class PolicyDeniedError(CopilotError):
         )
 
 
+class TaskOwnershipError(PolicyDeniedError):
+    def __init__(self, message: str, *, task_id: str | None = None, details: dict[str, Any] | None = None) -> None:
+        super().__init__(
+            message,
+            error_code="TASK_OWNERSHIP_REQUIRED",
+            task_id=task_id,
+            details=details,
+        )
+
+
+class TaskAccessDeniedError(PolicyDeniedError):
+    def __init__(self, message: str, *, task_id: str | None = None, details: dict[str, Any] | None = None) -> None:
+        super().__init__(
+            message,
+            error_code="TASK_ACCESS_DENIED",
+            task_id=task_id,
+            details=details,
+        )
+
+
 class ApprovalValidationError(CopilotError):
     def __init__(
         self,

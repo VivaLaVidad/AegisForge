@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from apps.forge_backend.copilot.state_machine import TaskNotFoundError, as_utc, utc_now
+from apps.forge_backend.core.security import AuthenticatedUser, Role
 from apps.forge_backend.models.entities import (
     CopilotApprovalRecord,
     CopilotTaskRun,
@@ -129,8 +130,16 @@ class CopilotTraceService:
             row.completed_at = utc_now()
             await session.commit()
 
-    async def export_task_trace(self, *, tenant_id: str, task_id: str) -> dict[str, Any]:
+    async def export_task_trace(
+        self,
+        *,
+        tenant_id: str,
+        task_id: str,
+        user: AuthenticatedUser | None = None,
+    ) -> dict[str, Any]:
         """Export complete, redacted, self-contained JSON trace for audit & evaluation."""
+        from apps.forge_backend.copilot.policy import assert_can_read_task
+
         async with self._session_factory() as session:
             task = await session.scalar(
                 select(CopilotTaskRun).where(
@@ -140,6 +149,25 @@ class CopilotTraceService:
             )
             if task is None:
                 raise TaskNotFoundError(task_id)
+
+            approvals = (
+                await session.scalars(
+                    select(CopilotApprovalRecord)
+                    .where(
+                        CopilotApprovalRecord.tenant_id == tenant_id,
+                        CopilotApprovalRecord.task_id == task_id,
+                    )
+                    .order_by(CopilotApprovalRecord.created_at.asc())
+                )
+            ).all()
+
+            if user is not None:
+                assert_can_read_task(
+                    user,
+                    task_created_by=task.created_by,
+                    task_id=task.id,
+                    has_approval_context=bool(approvals),
+                )
 
             steps = (
                 await session.scalars(
@@ -152,16 +180,11 @@ class CopilotTraceService:
             tool_calls = (
                 await session.scalars(
                     select(CopilotToolCall)
-                    .where(CopilotToolCall.task_id == task_id)
+                    .where(
+                        CopilotToolCall.tenant_id == tenant_id,
+                        CopilotToolCall.task_id == task_id,
+                    )
                     .order_by(CopilotToolCall.created_at.asc())
-                )
-            ).all()
-
-            approvals = (
-                await session.scalars(
-                    select(CopilotApprovalRecord)
-                    .where(CopilotApprovalRecord.task_id == task_id)
-                    .order_by(CopilotApprovalRecord.created_at.asc())
                 )
             ).all()
 

@@ -15,10 +15,15 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from apps.forge_backend.copilot.approvals import CopilotApprovalService
+from apps.forge_backend.copilot.policy import (
+    assert_can_cancel_task,
+    assert_can_read_task,
+    assert_can_resume_task,
+)
 from apps.forge_backend.copilot.state_machine import (
     ApprovalStatus,
     ApprovalValidationError,
@@ -678,7 +683,13 @@ class CopilotOrchestrator:
 
         return task, False
 
-    async def get_task(self, *, tenant_id: str, task_id: str) -> CopilotTaskRun:
+    async def get_task(
+        self,
+        *,
+        tenant_id: str,
+        task_id: str,
+        user: AuthenticatedUser | None = None,
+    ) -> CopilotTaskRun:
         async with self._session_factory() as session:
             task = await session.scalar(
                 select(CopilotTaskRun).where(
@@ -688,12 +699,29 @@ class CopilotOrchestrator:
             )
             if task is None:
                 raise TaskNotFoundError(task_id)
+            if user is not None:
+                has_apr = False
+                if user.role == Role.LEAD_DESIGNER and task.created_by != user.username:
+                    apr_exists = await session.scalar(
+                        select(CopilotApprovalRecord.id).where(
+                            CopilotApprovalRecord.tenant_id == tenant_id,
+                            CopilotApprovalRecord.task_id == task_id,
+                        )
+                    )
+                    has_apr = apr_exists is not None
+                assert_can_read_task(
+                    user,
+                    task_created_by=task.created_by,
+                    task_id=task.id,
+                    has_approval_context=has_apr,
+                )
             return task
 
     async def list_tasks(
         self,
         *,
         tenant_id: str,
+        user: AuthenticatedUser | None = None,
         status: str | None = None,
         task_type: str | None = None,
         limit: int = 50,
@@ -701,6 +729,21 @@ class CopilotOrchestrator:
     ) -> list[CopilotTaskRun]:
         async with self._session_factory() as session:
             stmt = select(CopilotTaskRun).where(CopilotTaskRun.tenant_id == tenant_id)
+            if user is not None:
+                if user.role == Role.ADMIN:
+                    pass
+                elif user.role == Role.LEAD_DESIGNER:
+                    apr_task_ids = select(CopilotApprovalRecord.task_id).where(
+                        CopilotApprovalRecord.tenant_id == tenant_id
+                    )
+                    stmt = stmt.where(
+                        or_(
+                            CopilotTaskRun.created_by == user.username,
+                            CopilotTaskRun.id.in_(apr_task_ids),
+                        )
+                    )
+                else:
+                    stmt = stmt.where(CopilotTaskRun.created_by == user.username)
             if status:
                 stmt = stmt.where(CopilotTaskRun.status == status)
             if task_type:
@@ -732,6 +775,8 @@ class CopilotOrchestrator:
         user: AuthenticatedUser,
         reason: str = "cancelled_by_user",
     ) -> CopilotTaskRun:
+        existing = await self.get_task(tenant_id=tenant_id, task_id=task_id)
+        assert_can_cancel_task(user, task_created_by=existing.created_by, task_id=task_id)
         task = await self._transition_task(
             tenant_id=tenant_id,
             task_id=task_id,
@@ -761,6 +806,12 @@ class CopilotOrchestrator:
         # Idempotent replay if task already SUCCEEDED via this exact consumed approval
         if task.status == TaskStatus.SUCCEEDED.value:
             ap = await self._approvals.get_approval(tenant_id=tenant_id, approval_id=approval_id)
+            assert_can_resume_task(
+                user,
+                task_created_by=task.created_by,
+                task_id=task_id,
+                required_permission=PermissionLevel(ap.required_permission),
+            )
             if ap.task_id == task_id and ap.consumed_at is not None:
                 return task, True
             raise InvalidStateTransitionError(
@@ -778,8 +829,14 @@ class CopilotOrchestrator:
                 task_id=task_id,
             )
 
-        # Re-verify authoritative approval status in business DB BEFORE touching LangGraph checkpoint
+        # Re-verify authoritative approval status & executor permission BEFORE touching DB state or checkpoint
         ap = await self._approvals.get_approval(tenant_id=tenant_id, approval_id=approval_id)
+        assert_can_resume_task(
+            user,
+            task_created_by=task.created_by,
+            task_id=task_id,
+            required_permission=PermissionLevel(ap.required_permission),
+        )
         if ap.task_id != task_id:
             raise ApprovalValidationError(
                 f"Approval '{approval_id}' belongs to task '{ap.task_id}', not '{task_id}'.",

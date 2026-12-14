@@ -105,12 +105,18 @@ def test_lifecycle_create_query_complete_idempotency_and_request_id(tmp_path: Pa
         assert r_dup.json()["task_id"] == body["task_id"]
         assert r_dup.json()["idempotent_replay"] is True
 
-        # 4. VIEWER can read tasks & list, but cannot create tasks (403)
-        r_get = client.get(f"/api/v1/copilot/tasks/{body['task_id']}", headers=viewer_headers)
-        assert r_get.status_code == 200
-        assert r_get.json()["task_id"] == body["task_id"]
-        r_list = client.get("/api/v1/copilot/tasks?status=SUCCEEDED", headers=viewer_headers)
-        assert r_list.status_code == 200 and len(r_list.json()) == 1
+        # 4. Cross-user isolation (P1-1): VIEWER cannot read QA's task (403) or create tasks (403);
+        #    owner (QA) and ADMIN can read & list!
+        admin_headers = _login(client, "admin_demo", "admin123")
+        r_viewer_get = client.get(f"/api/v1/copilot/tasks/{body['task_id']}", headers=viewer_headers)
+        assert r_viewer_get.status_code == 403
+        r_viewer_list = client.get("/api/v1/copilot/tasks?status=SUCCEEDED", headers=viewer_headers)
+        assert r_viewer_list.status_code == 200 and len(r_viewer_list.json()) == 0
+
+        r_owner_get = client.get(f"/api/v1/copilot/tasks/{body['task_id']}", headers=qa_headers)
+        assert r_owner_get.status_code == 200 and r_owner_get.json()["task_id"] == body["task_id"]
+        r_admin_list = client.get("/api/v1/copilot/tasks?status=SUCCEEDED", headers=admin_headers)
+        assert r_admin_list.status_code == 200 and len(r_admin_list.json()) == 1
 
         r_viewer_create = client.post(
             "/api/v1/copilot/tasks",
