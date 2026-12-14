@@ -1,0 +1,92 @@
+{
+  "pipeline_version": "aegisforge-aigc-sprite-qa-v1.0",
+  "generated_at_utc": "2026-12-13T17:48:27.400724+00:00",
+  "total_sprites": 6,
+  "all_qa_passed": true,
+  "sprites": [
+    {
+      "sprite_id": "CHAR_Hero",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/tang_mingguang_swordsman_hero_1797184005434.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_Hero.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.32,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 0.9414,
+      "sha256": "767271dac2902bce17c5838404e2385932e42182e756752873b759bf0e38a5f9",
+      "passed": true,
+      "warnings": []
+    },
+    {
+      "sprite_id": "CHAR_PaintedSkin",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/painted_skin_demon_1797184010514.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_PaintedSkin.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.3171,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 0.9414,
+      "sha256": "29dbe770fc450a25f937d7dff1f0cd6b79865ff5a2b57ad95b66337227820751",
+      "passed": true,
+      "warnings": []
+    },
+    {
+      "sprite_id": "CHAR_Jiangshi",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/jiangshi_zombie_officer_1797184027548.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_Jiangshi.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.3088,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 0.9414,
+      "sha256": "ceb1d6f474519fab6b71c2dc1e4ac26383bd25438accf1c486db2779f791d42e",
+      "passed": true,
+      "warnings": []
+    },
+    {
+      "sprite_id": "CHAR_JudgeLu",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/judge_lu_fullbody_1797184051906.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_JudgeLu.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.3241,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 0.9414,
+      "sha256": "973b07a868abaac157bb99c205467e024db7f4e5c51d2dff23e5060d4351ce8a",
+      "passed": true,
+      "warnings": []
+    },
+    {
+      "sprite_id": "CHAR_TreeDemon",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/tree_demon_granny_1797184036345.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_TreeDemon.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.2989,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 0.9414,
+      "sha256": "cd21f8c1fe74aa116ec985fddde09a4aff2ac954c521e4cf22ac2001430aad7f",
+      "passed": true,
+      "warnings": []
+    },
+    {
+      "sprite_id": "CHAR_BlackMountainBoss",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/heishan_laoyao_boss_1797184072561.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_BlackMountainBoss.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.2924,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 0.9414,
+      "sha256": "f834bc72819b553e770a9a1deefa4b23a6e37ca3330ac928ab07e6a7a2860b71",
+      "passed": true,
+      "warnings": []
+    }
+  ]
+}

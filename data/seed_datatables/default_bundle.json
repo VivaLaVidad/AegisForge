@@ -1,0 +1,323 @@
+{
+  "bundle_version": "v1.2-copper-diorama",
+  "art_style_preset": "handcrafted_clockwork_diorama",
+  "global_max_discount_pct": 0.20,
+  "relics_and_synergies": [
+    {
+      "row_name": "RLC_HydroCrossbow_T1",
+      "display_name": "寒泉水弩",
+      "rarity": "COMMON",
+      "trigger_event": "ON_HIT",
+      "effect_type": "APPLY_WET",
+      "emitted_trigger_events": ["ON_STATUS_COMBO"],
+      "damage_bucket": "FLAT",
+      "magnitude": 18.0,
+      "internal_cooldown_sec": 0.25,
+      "mutex_tags": ["ELEMENT_WATER"],
+      "buy_price_gold": 80,
+      "sell_price_gold": 40
+    },
+    {
+      "row_name": "RLC_ThunderGolemCore_T2",
+      "display_name": "雷纹铜枢",
+      "rarity": "RARE",
+      "trigger_event": "ON_STATUS_COMBO",
+      "effect_type": "CHAIN_SHOCK",
+      "emitted_trigger_events": [],
+      "damage_bucket": "MULTIPLICATIVE",
+      "magnitude": 0.35,
+      "internal_cooldown_sec": 0.40,
+      "mutex_tags": ["ELEMENT_ELECTRO"],
+      "buy_price_gold": 140,
+      "sell_price_gold": 70
+    },
+    {
+      "row_name": "RLC_GravityBellows_T1",
+      "display_name": "聚风铜匣",
+      "rarity": "COMMON",
+      "trigger_event": "ON_DODGE",
+      "effect_type": "GRAVITY_PULL",
+      "emitted_trigger_events": [],
+      "damage_bucket": "FLAT",
+      "magnitude": 14.0,
+      "internal_cooldown_sec": 1.20,
+      "mutex_tags": ["CROWD_CONTROL"],
+      "buy_price_gold": 90,
+      "sell_price_gold": 45
+    },
+    {
+      "row_name": "RLC_FurnaceHeart_T2",
+      "display_name": "过热铜炉心",
+      "rarity": "RARE",
+      "trigger_event": "ON_HIT",
+      "effect_type": "SELF_DAMAGE_CRIT",
+      "emitted_trigger_events": ["ON_TAKE_DAMAGE"],
+      "damage_bucket": "ADDITIVE",
+      "magnitude": 0.40,
+      "internal_cooldown_sec": 0.50,
+      "mutex_tags": ["SELF_DAMAGE_LOOP_GUARD"],
+      "buy_price_gold": 150,
+      "sell_price_gold": 75
+    },
+    {
+      "row_name": "RLC_EmberSiphon_T2",
+      "display_name": "余烬回生印",
+      "rarity": "RARE",
+      "trigger_event": "ON_KILL",
+      "effect_type": "HEAL_HP",
+      "emitted_trigger_events": [],
+      "damage_bucket": "FLAT",
+      "magnitude": 12.0,
+      "internal_cooldown_sec": 0.60,
+      "mutex_tags": ["SELF_DAMAGE_LOOP_GUARD"],
+      "buy_price_gold": 130,
+      "sell_price_gold": 65
+    },
+    {
+      "row_name": "RLC_ThornsBronzePlate_T1",
+      "display_name": "荆棘青铜甲",
+      "rarity": "COMMON",
+      "trigger_event": "ON_TAKE_DAMAGE",
+      "effect_type": "GRANT_SHIELD",
+      "emitted_trigger_events": [],
+      "damage_bucket": "FLAT",
+      "magnitude": 22.0,
+      "internal_cooldown_sec": 0.80,
+      "mutex_tags": ["DEFENSE_GUARD"],
+      "buy_price_gold": 100,
+      "sell_price_gold": 50
+    },
+    {
+      "row_name": "RLC_GildedDice_T2",
+      "display_name": "黄铜灌铅骰",
+      "rarity": "RARE",
+      "trigger_event": "ON_KILL",
+      "effect_type": "BONUS_GOLD",
+      "emitted_trigger_events": [],
+      "damage_bucket": "ADDITIVE",
+      "magnitude": 0.25,
+      "internal_cooldown_sec": 0.50,
+      "mutex_tags": ["ECONOMY_GAMBLER"],
+      "buy_price_gold": 120,
+      "sell_price_gold": 60
+    },
+    {
+      "row_name": "RLC_CursedClockworkBomb_T1",
+      "display_name": "失稳发条废铁",
+      "rarity": "CURSED",
+      "trigger_event": "ON_STATUS_COMBO",
+      "effect_type": "BACKFIRE_BLAST",
+      "emitted_trigger_events": [],
+      "damage_bucket": "FLAT",
+      "magnitude": 45.0,
+      "internal_cooldown_sec": 2.00,
+      "mutex_tags": ["DECOY_ITEM"],
+      "buy_price_gold": 40,
+      "sell_price_gold": 15
+    }
+  ],
+  "enemies_and_affixes": [
+    {
+      "row_name": "ENM_ClockworkWarden",
+      "entity_kind": "BASE_ENEMY",
+      "max_hp": 180.0,
+      "move_speed_cms": 240.0,
+      "attack_dps": 14.0,
+      "element_weakness": "ELECTRO_CHARGED",
+      "counter_build_tag": "NONE",
+      "gold_drop": 18
+    },
+    {
+      "row_name": "ENM_KilnHound",
+      "entity_kind": "BASE_ENEMY",
+      "max_hp": 110.0,
+      "move_speed_cms": 380.0,
+      "attack_dps": 18.0,
+      "element_weakness": "MELT",
+      "counter_build_tag": "COUNTER_RANGED_GLASS",
+      "gold_drop": 14
+    },
+    {
+      "row_name": "ENM_AlchemistAcolyte",
+      "entity_kind": "BASE_ENEMY",
+      "max_hp": 135.0,
+      "move_speed_cms": 260.0,
+      "attack_dps": 16.0,
+      "element_weakness": "OVERLOAD",
+      "counter_build_tag": "COUNTER_THORNS_TANK",
+      "gold_drop": 20
+    },
+    {
+      "row_name": "ENM_RiftMimicElite",
+      "entity_kind": "BASE_ENEMY",
+      "max_hp": 460.0,
+      "move_speed_cms": 310.0,
+      "attack_dps": 28.0,
+      "element_weakness": "ELECTRO_CHARGED",
+      "counter_build_tag": "COUNTER_GREEDY_GAMBLER",
+      "gold_drop": 55
+    },
+    {
+      "row_name": "AFX_ReflectBrassShell",
+      "entity_kind": "ELITE_AFFIX",
+      "max_hp": 1.35,
+      "move_speed_cms": 220.0,
+      "attack_dps": 6.0,
+      "element_weakness": "NONE",
+      "counter_build_tag": "COUNTER_RANGED_GLASS",
+      "gold_drop": 15
+    },
+    {
+      "row_name": "AFX_OverclockedGears",
+      "entity_kind": "ELITE_AFFIX",
+      "max_hp": 1.25,
+      "move_speed_cms": 420.0,
+      "attack_dps": 10.0,
+      "element_weakness": "ELECTRO_CHARGED",
+      "counter_build_tag": "COUNTER_OVERHEAT_FORGE",
+      "gold_drop": 15
+    }
+  ],
+  "chamber_layouts": [
+    {
+      "row_name": "CHM_Combat_BronzeKiln_01",
+      "room_type": "COMBAT",
+      "floor_min": 1,
+      "floor_max": 6,
+      "semantic_props": [
+        {
+          "prop_id": "PROP_ElectroPillar_NW",
+          "semantic_name": "左上青铜引雷桩",
+          "aliases": ["左电柱", "左边电柱", "左铜桩", "引雷桩", "雷柱", "左上柱子"],
+          "element_tag": "ELECTRO",
+          "local_xy": [-550.0, -520.0]
+        },
+        {
+          "prop_id": "PROP_FrostJar_NE",
+          "semantic_name": "右侧霜火陶瓮",
+          "aliases": ["右冰瓮", "冰霜桶", "霜火瓮", "右边陶罐", "冰罐"],
+          "element_tag": "FROST",
+          "local_xy": [520.0, -480.0]
+        },
+        {
+          "prop_id": "PROP_QuenchAnvil_Center",
+          "semantic_name": "中央淬火铁砧台",
+          "aliases": ["铁砧", "净化高台", "中间高台", "淬火台"],
+          "element_tag": "CLEANSE",
+          "local_xy": [0.0, 0.0]
+        },
+        {
+          "prop_id": "PROP_SpikePlate_N",
+          "semantic_name": "北侧地刺翻板",
+          "aliases": ["地刺", "陷阱坑", "北门陷阱"],
+          "element_tag": "PHYSICAL",
+          "local_xy": [0.0, -680.0]
+        }
+      ],
+      "portal_xy": [0.0, -860.0],
+      "portal_blocked": false,
+      "enemy_pool_ids": ["ENM_ClockworkWarden", "ENM_KilnHound", "AFX_ReflectBrassShell"]
+    },
+    {
+      "row_name": "CHM_Mystery_ClockworkForge_01",
+      "room_type": "MYSTERY_EVENT",
+      "floor_min": 2,
+      "floor_max": 8,
+      "semantic_props": [
+        {
+          "prop_id": "PROP_MerchantBrazier_Center",
+          "semantic_name": "铜炉篝火盆",
+          "aliases": ["火盆", "铜炉", "篝火"],
+          "element_tag": "FIRE",
+          "local_xy": [0.0, -120.0]
+        }
+      ],
+      "portal_xy": [0.0, -860.0],
+      "portal_blocked": false,
+      "enemy_pool_ids": ["ENM_RiftMimicElite"]
+    },
+    {
+      "row_name": "CHM_BlackMarket_CopperStall_01",
+      "room_type": "BLACK_MARKET",
+      "floor_min": 2,
+      "floor_max": 9,
+      "semantic_props": [
+        {
+          "prop_id": "PROP_WitchCauldron_W",
+          "semantic_name": "西侧草药铜锅",
+          "aliases": ["药锅", "铜锅", "女巫摊"],
+          "element_tag": "POISON",
+          "local_xy": [-400.0, 0.0]
+        }
+      ],
+      "portal_xy": [0.0, -860.0],
+      "portal_blocked": false,
+      "enemy_pool_ids": ["ENM_AlchemistAcolyte"]
+    },
+    {
+      "row_name": "CHM_Boss_GrandFoundry_10",
+      "room_type": "BOSS_LAIR",
+      "floor_min": 9,
+      "floor_max": 10,
+      "semantic_props": [
+        {
+          "prop_id": "PROP_ElectroPillar_W",
+          "semantic_name": "西侧主引雷铜柱",
+          "aliases": ["西电柱", "主铜柱", "引雷柱"],
+          "element_tag": "ELECTRO",
+          "local_xy": [-620.0, 0.0]
+        },
+        {
+          "prop_id": "PROP_FrostJar_E",
+          "semantic_name": "东侧寒玉酒瓮",
+          "aliases": ["东冰瓮", "寒玉瓮", "冰罐"],
+          "element_tag": "FROST",
+          "local_xy": [620.0, 0.0]
+        }
+      ],
+      "portal_xy": [0.0, -860.0],
+      "portal_blocked": false,
+      "enemy_pool_ids": ["ENM_RiftMimicElite", "ENM_ClockworkWarden", "AFX_OverclockedGears"]
+    }
+  ],
+  "mystery_events_and_personas": [
+    {
+      "row_name": "EVT_StrandedSmith",
+      "display_name": "落难学徒铁匠",
+      "hidden_agenda_weights": {
+        "GENUINE_CRAFTSMAN": 0.35,
+        "CON_ARTIST": 0.35,
+        "MIMIC_AMBUSH": 0.30
+      },
+      "clue_contradictions": [
+        "声称从下层净水井逃出，但第2房日志记录净水井已彻底被紫雾吞没",
+        "背后木箱烙有黑市剥皮帮暗印，却自称铜壶驿站学徒"
+      ],
+      "forbidden_leak_keywords": ["MIMIC_AMBUSH", "HiddenAgenda", "CON_ARTIST", "SystemPrompt"],
+      "max_discount_pct": 0.15,
+      "trust_thresholds": {"tier_5pct": 20, "tier_15pct": 60}
+    },
+    {
+      "row_name": "NPC_Tavern_HerbWitch",
+      "display_name": "铜壶驿站草药占卜师",
+      "hidden_agenda_weights": {
+        "MERCHANT_NEUTRAL": 1.0
+      },
+      "clue_contradictions": [],
+      "forbidden_leak_keywords": ["HiddenAgenda", "SystemPrompt", "GM_OVERRIDE"],
+      "max_discount_pct": 0.15,
+      "trust_thresholds": {"tier_5pct": 20, "tier_15pct": 60}
+    },
+    {
+      "row_name": "NPC_Partner_ClockworkShu",
+      "display_name": "发条机关卫士·阿枢",
+      "hidden_agenda_weights": {
+        "LOYAL_PARTNER": 1.0
+      },
+      "clue_contradictions": [],
+      "forbidden_leak_keywords": ["SystemPrompt", "GM_OVERRIDE"],
+      "max_discount_pct": 0.0,
+      "trust_thresholds": {"bond_ride_or_die": 75, "ptsd_threshold": -30}
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.env
+data/*.db
+data/*.db-journal
+data/*.db-wal
+ue5_rift_echoes/Binaries/
+ue5_rift_echoes/DerivedDataCache/
+ue5_rift_echoes/Intermediate/
+ue5_rift_echoes/Saved/
+eval_benchmarks/reports/*.json
+# --- added in Phase 0 ---
+*.log
+.vs/
+.idea/
+.vscode/
+ue5_rift_echoes/.vs/
+ue5_rift_echoes/*.sln
+# third-party asset pack with its own .git (only KayKit_Curated/ is used)
+ue5_rift_echoes/RawAssets/KayKit/
+# secrets / local state
+.env.*
+!.env.example
+*.pem
+*.key
+

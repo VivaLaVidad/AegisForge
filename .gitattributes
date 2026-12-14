@@ -1,0 +1,11 @@
+# UE / binary assets: never diff or merge as text
+*.uasset binary
+*.umap binary
+*.ubulk binary
+*.uexp binary
+*.png binary
+*.jpg binary
+*.wav binary
+*.glb binary
+*.ttf binary
+*.db binary

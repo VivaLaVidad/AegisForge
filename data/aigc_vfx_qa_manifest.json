@@ -1,0 +1,62 @@
+{
+  "pipeline_version": "aegisforge-aigc-vfx-qa-v1.0",
+  "all_qa_passed": true,
+  "vfx": [
+    {
+      "sprite_id": "VFX_BaguaShield",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/bagua_taiji_shield_vfx_1797184739097.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_BaguaShield.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.5238,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 1.0,
+      "sha256": "217990083e021f16b4cb3c375313bda33d44a5f5cd2be35af6ac27b317f015a9",
+      "passed": true,
+      "warnings": []
+    },
+    {
+      "sprite_id": "VFX_SlashMetal",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/golden_ink_sword_slash_arc_vfx_1797184731883.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_SlashMetal.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.2315,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 1.0,
+      "sha256": "3b40fe94eba6c9a88f9b0d439ca9c72ce05c0337403e5b1b4c081c7585ea0f95",
+      "passed": true,
+      "warnings": []
+    },
+    {
+      "sprite_id": "VFX_SlashFire",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/vermilion_lotus_flame_vfx_1797184741719.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_SlashFire.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.4253,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 1.0,
+      "sha256": "a4aaf4fad0a2fc43335f55e0a5964a0857e52a617008ee8d5e9110a6f47b7403",
+      "passed": true,
+      "warnings": []
+    },
+    {
+      "sprite_id": "VFX_SlashWoodWater",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/jade_spirit_vine_wave_vfx_1797184723951.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_SlashWoodWater.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.2977,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 1.0,
+      "sha256": "fc2b98fd4a5d08fab96b9039cb9dbd7440d5c4a7b248c4676a767c751b48f7d3",
+      "passed": true,
+      "warnings": []
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《聊斋志异 · 五行铸剑》2026 游戏 AI Agent &amp; AIGC 研发中台</title>
+  <style>
+    :root { --bg: #0e0b0a; --panel: #171210; --gold: #e8b85a; --jade: #46d8a8; --crimson: #e65242; --text: #f3ead8; --muted: #a69882; }
+    * { box-sizing: border-box; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+    body { margin: 0; background: radial-gradient(circle at top, #1f1612, var(--bg) 65%); color: var(--text); padding: 24px; }
+    .wrap { max-width: 1220px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); padding-bottom: 16px; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 24px; color: var(--gold); letter-spacing: 1px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    button { background: linear-gradient(180deg, #9c5b1e, #5a2f0e); color: #fff7e0; border: 2px solid var(--gold); border-radius: 8px; padding: 10px 20px; font-size: 15px; font-weight: bold; cursor: pointer; transition: transform .12s, box-shadow .15s; }
+    button:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(232,184,90,.35); }
+    button:disabled { opacity: .6; cursor: wait; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card { background: var(--panel); border: 1px solid rgba(232,184,90,.45); border-radius: 10px; padding: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+    .kpi-label { color: var(--muted); font-size: 13px; }
+    .kpi-val { font-size: 28px; font-weight: bold; color: var(--gold); margin-top: 6px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 12px; font-size: 17px; color: var(--gold); border-left: 4px solid var(--gold); padding-left: 10px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+    .bar-lbl { width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { flex: 1; height: 18px; background: #261d18; border-radius: 4px; overflow: hidden; border: 1px solid rgba(232,184,90,.25); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #2d9e7a, var(--jade)); transition: width .35s; }
+    .bar-fill.warn { background: linear-gradient(90deg, #b83227, var(--crimson)); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+    th { color: var(--gold); }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+    .pill.BALANCED, .pill.OK { background: rgba(70,216,168,.18); color: var(--jade); border: 1px solid var(--jade); }
+    .pill.OVERPOWERED, .pill.HIGH { background: rgba(230,82,66,.2); color: #ff8577; border: 1px solid var(--crimson); }
+    .pill.UNDERPOWERED, .pill.MEDIUM { background: rgba(232,184,90,.2); color: var(--gold); border: 1px solid var(--gold); }
+    .prop-item { background: rgba(255,255,255,.03); border-left: 3px solid var(--gold); padding: 10px 12px; margin-bottom: 10px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>《聊斋志异 · 五行铸剑》2026 游戏 AI Agent &amp; AIGC 策划审计中台</h1>
+        <div class="sub">外置 500 局 CRN 同随机种子蒙特卡洛平衡仿真核 · Nano Banana 美术/特效 QA 管线 · 自动数值热修建议</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <select id="runsSel" style="background:#1c1512;color:#f3ead8;border:1px solid #e8b85a;border-radius:6px;padding:9px 12px;">
+          <option value="200">200 局快速仿真</option>
+          <option value="500" selected>500 局标准 CRN 审计</option>
+          <option value="1000">1000 局深度压测</option>
+        </select>
+        <button id="runBtn" onclick="runAudit()">一键运行 CRN 数值平衡审计</button>
+      </div>
+    </header>
+
+    <div class="grid-4">
+      <div class="card"><div class="kpi-label">当前基线通关率 (CRN)</div><div class="kpi-val" id="kpiWr">--</div></div>
+      <div class="card"><div class="kpi-label">AI 热修后预测通关率</div><div class="kpi-val" id="kpiPost" style="color:var(--jade)">--</div></div>
+      <div class="card"><div class="kpi-label">5 波难度曲线平滑度</div><div class="kpi-val" id="kpiCurve">--</div></div>
+      <div class="card"><div class="kpi-label">AIGC 资产质检 (立绘/特效)</div><div class="kpi-val" id="kpiQa" style="font-size:20px;margin-top:10px;">--</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>五波聊斋关卡通关曲线与卡关监测</h2>
+        <div id="waveBars">正在等待仿真...</div>
+      </div>
+      <div class="card">
+        <h2>AI Agent 自动平衡诊断与热修提案</h2>
+        <div id="proposals">正在等待仿真...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>全卡组胜率增益 (Win-Rate Delta) 强度审计表</h2>
+      <table>
+        <thead><tr><th>卡牌名称</th><th>五行属性</th><th>出场局数</th><th>出场胜率</th><th>胜率增益 Δ</th><th>AI 平衡判定</th></tr></thead>
+        <tbody id="cardRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function runAudit() {
+      const btn = document.getElementById('runBtn');
+      const runs = parseInt(document.getElementById('runsSel').value, 10);
+      btn.disabled = true; btn.textContent = `正在执行 ${runs} 局 CRN 蒙特卡洛仿真...`;
+      try {
+        const res = await fetch('/api/v1/agent/balance-audit', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ runs, seed: 2026 })
+        });
+        const d = await res.json();
+        document.getElementById('kpiWr').textContent = (d.baseline_win_rate * 100).toFixed(1) + '%';
+        document.getElementById('kpiPost').textContent = (d.post_patch_win_rate * 100).toFixed(1) + '%';
+        document.getElementById('kpiCurve').textContent = d.difficulty_curve_score + ' / 100';
+        const qa = d.aigc_qa_summary || {};
+        document.getElementById('kpiQa').textContent = `立绘 ${qa.sprites_total||0}/6 ✓ · 特效 ${qa.vfx_total||0}/4 ✓`;
+
+        document.getElementById('waveBars').innerHTML = d.wave_telemetry.map(w => `
+          <div class="bar-row">
+            <div class="bar-lbl">第${w.wave}波 (${w.avg_turns}回合)</div>
+            <div class="bar-track"><div class="bar-fill ${w.bottleneck ? 'warn' : ''}" style="width:${Math.round(w.clear_rate*100)}%"></div></div>
+            <div style="width:110px;text-align:right">${(w.clear_rate*100).toFixed(1)}% · 残血${w.avg_hp_left}</div>
+          </div>`).join('');
+
+        document.getElementById('proposals').innerHTML = d.ai_patch_proposals.map(p => `
+          <div class="prop-item">
+            <div><span class="pill ${p.severity}">${p.severity}</span> <strong>${p.target}</strong> → <span style="color:var(--gold)">${p.action}</span></div>
+            <div style="color:var(--muted);font-size:13px;margin-top:5px;">${p.rationale_zh}</div>
+          </div>`).join('') + `<div style="font-size:12px;color:var(--muted);margin-top:8px;">审计指纹 SHA-256: <code>${d.audit_sha256}</code></div>`;
+
+        document.getElementById('cardRows').innerHTML = d.card_telemetry.map(c => `
+          <tr>
+            <td><strong>${c.name_zh}</strong> <span style="color:var(--muted);font-size:11px">${c.card_id}</span></td>
+            <td>${c.element}</td>
+            <td>${c.plays}</td>
+            <td>${(c.win_rate*100).toFixed(1)}%</td>
+            <td style="color:${c.win_rate_delta>=0?'var(--jade)':'#ff8577'}">${c.win_rate_delta>=0?'+':''}${(c.win_rate_delta*100).toFixed(1)}%</td>
+            <td><span class="pill ${c.verdict}">${c.verdict}</span></td>
+          </tr>`).join('');
+      } catch (e) {
+        alert('审计请求失败: ' + e);
+      } finally {
+        btn.disabled = false; btn.textContent = '一键运行 CRN 数值平衡审计';
+      }
+    }
+    runAudit();
+  </script>
+</body>
+</html>

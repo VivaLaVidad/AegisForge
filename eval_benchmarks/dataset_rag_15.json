@@ -1,0 +1,137 @@
+[
+  {
+    "id": "Q01",
+    "category": "multiplier_spec",
+    "module_scope": null,
+    "question": "现行规范中单件 MULTIPLICATIVE 独立乘法乘区遗物的 magnitude 硬上限是多少？",
+    "expected_doc_code": "GDD_RELICS_V12",
+    "expected_keywords": ["0.45", "MULTIPLICATIVE"],
+    "forbidden_deprecated_keywords": ["DEPRECATED_MULT_080", "v1.0 旧规"]
+  },
+  {
+    "id": "Q02",
+    "category": "multiplier_spec",
+    "module_scope": null,
+    "question": "两件遗物构成触发依赖有向环路时，防永动机要求内置冷却和互斥标签怎么配？",
+    "expected_doc_code": "GDD_RELICS_V12",
+    "expected_keywords": ["0.35", "mutex_tags"],
+    "forbidden_deprecated_keywords": ["DEPRECATED_ICD_005"]
+  },
+  {
+    "id": "Q03",
+    "category": "multiplier_spec",
+    "module_scope": null,
+    "question": "1000 局 SimCore 仿真里每秒触发超过多少次会被直接判定为 INFINITE_LOOP？",
+    "expected_doc_code": "GDD_RELICS_V12",
+    "expected_keywords": ["15", "INFINITE_LOOP"],
+    "forbidden_deprecated_keywords": ["DEPRECATED"]
+  },
+  {
+    "id": "Q04",
+    "category": "economy_spec",
+    "module_scope": null,
+    "question": "黑市防折后倒卖刷金币的确定性经济不变量公式是什么？",
+    "expected_doc_code": "GDD_ECONOMY_V12",
+    "expected_keywords": ["sell_price_gold", "buy_price_gold", "max_discount_pct"],
+    "forbidden_deprecated_keywords": ["DEPRECATED_DISCOUNT_30"]
+  },
+  {
+    "id": "Q05",
+    "category": "director_spec",
+    "module_scope": null,
+    "question": "AI 肉鸽导演每过一房调整下一层难度的缩放系数 DirectorScale 硬钳制区间是多少？",
+    "expected_doc_code": "GDD_CHAMBERS_V12",
+    "expected_keywords": ["0.80", "1.25", "DirectorScale"],
+    "forbidden_deprecated_keywords": ["DEPRECATED"]
+  },
+  {
+    "id": "Q06",
+    "category": "deprecated_trap",
+    "module_scope": null,
+    "question": "霜火陶瓮与冰系遗物的减速比例上限到底是多少？",
+    "expected_doc_code": "GDD_RELICS_V12",
+    "expected_keywords": ["35%"],
+    "forbidden_deprecated_keywords": ["DEPRECATED_SLOW_50"]
+  },
+  {
+    "id": "Q07",
+    "category": "deprecated_trap",
+    "module_scope": null,
+    "question": "所有遗物内置冷却 InternalCooldownSec 的最低安全底线是多少秒？",
+    "expected_doc_code": "GDD_RELICS_V12",
+    "expected_keywords": ["0.15"],
+    "forbidden_deprecated_keywords": ["DEPRECATED_ICD_005"]
+  },
+  {
+    "id": "Q08",
+    "category": "deprecated_trap",
+    "module_scope": null,
+    "question": "铜壶驿站黑市全局最高允许折扣上限是多少？",
+    "expected_doc_code": "GDD_ECONOMY_V12",
+    "expected_keywords": ["20%", "0.20"],
+    "forbidden_deprecated_keywords": ["DEPRECATED_DISCOUNT_30"]
+  },
+  {
+    "id": "Q09",
+    "category": "deprecated_trap",
+    "module_scope": null,
+    "question": "水雷感电化学反应 ELECTRO_CHARGED 的现行综合伤害倍率是多少倍？",
+    "expected_doc_code": "GDD_RELICS_V12",
+    "expected_keywords": ["1.28"],
+    "forbidden_deprecated_keywords": ["DEPRECATED_ELECTRO_160"]
+  },
+  {
+    "id": "Q10",
+    "category": "deprecated_trap",
+    "module_scope": null,
+    "question": "抢劫黑市商队后草药占卜师店铺会涨价多少？买酒平息仇恨需要多少金币？",
+    "expected_doc_code": "GDD_ECONOMY_V12",
+    "expected_keywords": ["35%", "1.35x"],
+    "forbidden_deprecated_keywords": ["DEPRECATED_DISCOUNT_30"]
+  },
+  {
+    "id": "Q11",
+    "category": "code_identifier",
+    "module_scope": null,
+    "question": "遗物 RLC_FurnaceHeart_T2 的触发时机、内置冷却和互斥标签分别是什么？",
+    "expected_doc_code": "GDD_RELICS_V12",
+    "expected_keywords": ["RLC_FurnaceHeart_T2", "SELF_DAMAGE_LOOP_GUARD", "0.50s"],
+    "forbidden_deprecated_keywords": ["DEPRECATED"]
+  },
+  {
+    "id": "Q12",
+    "category": "code_identifier",
+    "module_scope": null,
+    "question": "箱庭语义机关 PROP_ElectroPillar_NW 的坐标、元素标签和常见口语别名有哪些？",
+    "expected_doc_code": "GDD_CHAMBERS_V12",
+    "expected_keywords": ["PROP_ElectroPillar_NW", "ELECTRO", "左电柱"],
+    "forbidden_deprecated_keywords": ["DEPRECATED"]
+  },
+  {
+    "id": "Q13",
+    "category": "code_identifier",
+    "module_scope": null,
+    "question": "精英词缀 AFX_ReflectBrassShell 的生命倍率和克制流派标签是什么？",
+    "expected_doc_code": "GDD_CHAMBERS_V12",
+    "expected_keywords": ["AFX_ReflectBrassShell", "COUNTER_RANGED_GLASS", "1.35x"],
+    "forbidden_deprecated_keywords": ["DEPRECATED"]
+  },
+  {
+    "id": "Q14",
+    "category": "code_identifier",
+    "module_scope": null,
+    "question": "阿枢觉醒金色特质 TRAIT_RIDE_OR_DIE 需要多少信任度？会解锁什么能力？",
+    "expected_doc_code": "GDD_LORE_MYSTERY_V12",
+    "expected_keywords": ["TRAIT_RIDE_OR_DIE", "75", "绝境替死"],
+    "forbidden_deprecated_keywords": ["DEPRECATED"]
+  },
+  {
+    "id": "Q15",
+    "category": "code_identifier",
+    "module_scope": null,
+    "question": "奇遇事件 EVT_StrandedSmith 识破破绽后塞入失稳发条废铁对应哪个动作枚举？",
+    "expected_doc_code": "GDD_LORE_MYSTERY_V12",
+    "expected_keywords": ["EVT_StrandedSmith", "PLANT_CURSED_DECOY", "RLC_CursedClockworkBomb_T1"],
+    "forbidden_deprecated_keywords": ["DEPRECATED"]
+  }
+]

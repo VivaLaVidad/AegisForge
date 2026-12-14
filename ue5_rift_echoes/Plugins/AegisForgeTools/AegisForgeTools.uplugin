@@ -1,0 +1,30 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "3.0.0",
+	"FriendlyName": "AegisForge UE 5.9 Bounded MCP Toolsets",
+	"Description": "Zero-C++ Python ToolsetRegistry plugin exposing bounded chamber whitebox, semantic graph aggregation, and atomic DataTable hot-reload tools for AegisForge V3.0.",
+	"Category": "AI",
+	"CreatedBy": "AegisForge",
+	"CanContainContent": true,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"Plugins": [
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "EditorScriptingUtilities",
+			"Enabled": true
+		},
+		{
+			"Name": "ToolsetRegistry",
+			"Enabled": true
+		},
+		{
+			"Name": "GeometryScripting",
+			"Enabled": true
+		}
+	]
+}
