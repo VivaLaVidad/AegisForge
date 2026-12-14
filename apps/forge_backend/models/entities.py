@@ -212,3 +212,104 @@ class NPCMemoryRecord(Base):
     access_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     is_archived: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     last_accessed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utc_now)
+
+
+class CopilotTaskRun(Base):
+    """Authoritative business state for Phase 1 CopilotOrchestrator task executions."""
+
+    __tablename__ = "copilot_task_runs"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "idempotency_key", name="uq_copilot_task_tenant_idem"),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(ForeignKey("tenants.id"), nullable=False, index=True)
+    task_type: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    execution_mode: Mapped[str] = mapped_column(String(16), nullable=False, default="mock")
+    status: Mapped[str] = mapped_column(String(24), nullable=False, index=True, default="PENDING")
+    idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    request_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    created_by: Mapped[str] = mapped_column(String(64), nullable=False)
+    input_summary_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    output_summary_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    status_history_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    checkpoint_reference: Mapped[str] = mapped_column(String(128), nullable=False)
+    timeout_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
+    error_category: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    error_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utc_now)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class CopilotTaskStep(Base):
+    """Step-level execution trace bound to a CopilotTaskRun."""
+
+    __tablename__ = "copilot_task_steps"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    task_id: Mapped[str] = mapped_column(ForeignKey("copilot_task_runs.id"), nullable=False, index=True)
+    step_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    step_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="RUNNING")
+    input_summary_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    output_summary_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utc_now)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class CopilotToolCall(Base):
+    """Governed tool invocation ledger recording both ALLOWED and DENIED calls."""
+
+    __tablename__ = "copilot_tool_calls"
+    __table_args__ = (
+        UniqueConstraint("task_id", "idempotency_key", name="uq_copilot_tool_task_idem"),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    task_id: Mapped[str] = mapped_column(ForeignKey("copilot_task_runs.id"), nullable=False, index=True)
+    step_id: Mapped[str | None] = mapped_column(ForeignKey("copilot_task_steps.id"), nullable=True)
+    tenant_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    actor_user_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    tool_name: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    arguments_summary_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    payload_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    permission_level: Mapped[str] = mapped_column(String(8), nullable=False)
+    authorization_result: Mapped[str] = mapped_column(String(16), nullable=False)
+    authorization_reason: Mapped[str] = mapped_column(String(255), nullable=False)
+    approval_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    execution_status: Mapped[str] = mapped_column(String(24), nullable=False)
+    result_summary_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    duration_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utc_now)
+
+
+class CopilotApprovalRecord(Base):
+    """Action- and payload-hash-bound approval record decoupled from task execution outcome."""
+
+    __tablename__ = "copilot_approvals"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "idempotency_key", name="uq_copilot_approval_tenant_idem"),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(ForeignKey("tenants.id"), nullable=False, index=True)
+    task_id: Mapped[str] = mapped_column(ForeignKey("copilot_task_runs.id"), nullable=False, index=True)
+    idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    requested_action: Mapped[str] = mapped_column(String(64), nullable=False)
+    action_payload_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    payload_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    required_permission: Mapped[str] = mapped_column(String(8), nullable=False)
+    requested_by: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, index=True, default="PENDING")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utc_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    reviewed_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    review_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
