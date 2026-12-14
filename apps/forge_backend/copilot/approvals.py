@@ -399,8 +399,9 @@ class CopilotApprovalService:
                 await session.commit()
                 return len(rows)
 
-    async def verify_and_consume_for_l4(
+    async def verify_and_consume_in_session(
         self,
+        session: AsyncSession,
         *,
         tenant_id: str,
         task_id: str,
@@ -409,7 +410,10 @@ class CopilotApprovalService:
         arguments: dict[str, Any],
         schema_version: str = "v1",
     ) -> CopilotApprovalRecord:
-        """Atomically verify all 6 L4 invariants and consume the approval to prevent TOCTOU/replay."""
+        """Verify all L4 invariants and SQL-CAS consume approval INSIDE caller's transaction.
+
+        Does NOT commit: caller owns the single TX-Reserve boundary together with ToolCall STARTED.
+        """
         if not approval_id:
             raise PolicyDeniedError(
                 f"L4 tool '{tool_name}' requires an explicit APPROVED approval_id.",
@@ -423,83 +427,107 @@ class CopilotApprovalService:
             payload=arguments,
             schema_version=schema_version,
         )
+        rec = await session.scalar(
+            select(CopilotApprovalRecord).where(
+                CopilotApprovalRecord.id == approval_id,
+                CopilotApprovalRecord.tenant_id == tenant_id,
+            )
+        )
+        if rec is None:
+            raise PolicyDeniedError(
+                f"Approval '{approval_id}' does not exist in tenant.",
+                error_code="APPROVAL_NOT_FOUND",
+                task_id=task_id,
+            )
+        if rec.task_id != task_id or rec.requested_action != tool_name:
+            raise PolicyDeniedError(
+                f"Approval '{approval_id}' is bound to ({rec.task_id}, {rec.requested_action}), "
+                f"cannot authorize ({task_id}, {tool_name}).",
+                error_code="APPROVAL_SCOPE_MISMATCH",
+                task_id=task_id,
+            )
+
+        now = utc_now()
+        exp = as_utc(rec.expires_at)
+        if rec.status == ApprovalStatus.PENDING.value and exp is not None and now >= exp:
+            raise PolicyDeniedError(
+                f"Approval '{approval_id}' expired at {exp.isoformat()}.",
+                error_code="APPROVAL_EXPIRED",
+                task_id=task_id,
+            )
+        if rec.status != ApprovalStatus.APPROVED.value:
+            raise PolicyDeniedError(
+                f"Approval '{approval_id}' is in status '{rec.status}', expected 'APPROVED'.",
+                error_code="APPROVAL_NOT_APPROVED",
+                task_id=task_id,
+            )
+        if exp is not None and now >= exp:
+            raise PolicyDeniedError(
+                f"Approval '{approval_id}' expired at {exp.isoformat()} prior to execution.",
+                error_code="APPROVAL_EXPIRED",
+                task_id=task_id,
+            )
+        if rec.payload_hash != actual_hash:
+            raise PolicyDeniedError(
+                f"Approval '{approval_id}' payload_hash mismatch: arguments were altered after approval.",
+                error_code="APPROVAL_PAYLOAD_MISMATCH",
+                task_id=task_id,
+                details={"expected_hash": rec.payload_hash, "actual_hash": actual_hash},
+            )
+        if rec.consumed_at is not None:
+            raise PolicyDeniedError(
+                f"Approval '{approval_id}' was already consumed at {as_utc(rec.consumed_at).isoformat()}.",
+                error_code="APPROVAL_ALREADY_CONSUMED",
+                task_id=task_id,
+            )
+
+        res = await session.execute(
+            update(CopilotApprovalRecord)
+            .where(
+                CopilotApprovalRecord.id == approval_id,
+                CopilotApprovalRecord.tenant_id == tenant_id,
+                CopilotApprovalRecord.status == ApprovalStatus.APPROVED.value,
+                CopilotApprovalRecord.consumed_at.is_(None),
+                CopilotApprovalRecord.version == rec.version,
+            )
+            .values(consumed_at=now, version=rec.version + 1)
+        )
+        if res.rowcount != 1:
+            raise PolicyDeniedError(
+                f"Concurrent consumption conflict for approval '{approval_id}'.",
+                error_code="APPROVAL_ALREADY_CONSUMED",
+                task_id=task_id,
+            )
+        rec.consumed_at = now
+        rec.version += 1
+        return rec
+
+    async def verify_and_consume_for_l4(
+        self,
+        *,
+        tenant_id: str,
+        task_id: str,
+        approval_id: str | None,
+        tool_name: str,
+        arguments: dict[str, Any],
+        schema_version: str = "v1",
+    ) -> CopilotApprovalRecord:
+        """Standalone wrapper for direct unit testing; production tool calls use verify_and_consume_in_session."""
         async with self._get_lock():
             async with self._session_factory() as session:
-                rec = await session.scalar(
-                    select(CopilotApprovalRecord).where(
-                        CopilotApprovalRecord.id == approval_id,
-                        CopilotApprovalRecord.tenant_id == tenant_id,
-                    )
-                )
-                if rec is None:
-                    raise PolicyDeniedError(
-                        f"Approval '{approval_id}' does not exist in tenant.",
-                        error_code="APPROVAL_NOT_FOUND",
+                try:
+                    rec = await self.verify_and_consume_in_session(
+                        session,
+                        tenant_id=tenant_id,
                         task_id=task_id,
+                        approval_id=approval_id,
+                        tool_name=tool_name,
+                        arguments=arguments,
+                        schema_version=schema_version,
                     )
-                if rec.task_id != task_id or rec.requested_action != tool_name:
-                    raise PolicyDeniedError(
-                        f"Approval '{approval_id}' is bound to ({rec.task_id}, {rec.requested_action}), "
-                        f"cannot authorize ({task_id}, {tool_name}).",
-                        error_code="APPROVAL_SCOPE_MISMATCH",
-                        task_id=task_id,
-                    )
-
-                now = utc_now()
-                exp = as_utc(rec.expires_at)
-                if rec.status == ApprovalStatus.PENDING.value and exp is not None and now >= exp:
-                    rec.status = ApprovalStatus.EXPIRED.value
-                    rec.version += 1
                     await session.commit()
-                    raise PolicyDeniedError(
-                        f"Approval '{approval_id}' expired at {exp.isoformat()}.",
-                        error_code="APPROVAL_EXPIRED",
-                        task_id=task_id,
-                    )
-                if rec.status != ApprovalStatus.APPROVED.value:
-                    raise PolicyDeniedError(
-                        f"Approval '{approval_id}' is in status '{rec.status}', expected 'APPROVED'.",
-                        error_code="APPROVAL_NOT_APPROVED",
-                        task_id=task_id,
-                    )
-                if exp is not None and now >= exp:
-                    raise PolicyDeniedError(
-                        f"Approval '{approval_id}' expired at {exp.isoformat()} prior to execution.",
-                        error_code="APPROVAL_EXPIRED",
-                        task_id=task_id,
-                    )
-                if rec.payload_hash != actual_hash:
-                    raise PolicyDeniedError(
-                        f"Approval '{approval_id}' payload_hash mismatch: arguments were altered after approval.",
-                        error_code="APPROVAL_PAYLOAD_MISMATCH",
-                        task_id=task_id,
-                        details={"expected_hash": rec.payload_hash, "actual_hash": actual_hash},
-                    )
-                if rec.consumed_at is not None:
-                    raise PolicyDeniedError(
-                        f"Approval '{approval_id}' was already consumed at {as_utc(rec.consumed_at).isoformat()}.",
-                        error_code="APPROVAL_ALREADY_CONSUMED",
-                        task_id=task_id,
-                    )
-
-                res = await session.execute(
-                    update(CopilotApprovalRecord)
-                    .where(
-                        CopilotApprovalRecord.id == approval_id,
-                        CopilotApprovalRecord.tenant_id == tenant_id,
-                        CopilotApprovalRecord.status == ApprovalStatus.APPROVED.value,
-                        CopilotApprovalRecord.consumed_at.is_(None),
-                        CopilotApprovalRecord.version == rec.version,
-                    )
-                    .values(consumed_at=now, version=rec.version + 1)
-                )
-                if res.rowcount != 1:
+                    await session.refresh(rec)
+                    return rec
+                except Exception:
                     await session.rollback()
-                    raise PolicyDeniedError(
-                        f"Concurrent consumption conflict for approval '{approval_id}'.",
-                        error_code="APPROVAL_ALREADY_CONSUMED",
-                        task_id=task_id,
-                    )
-                await session.commit()
-                await session.refresh(rec)
-                return rec
+                    raise

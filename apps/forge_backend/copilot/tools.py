@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -26,6 +26,8 @@ from apps.forge_backend.copilot.state_machine import (
     IdempotencyConflictError,
     PermissionLevel,
     PolicyDeniedError,
+    TERMINAL_TASK_STATUSES,
+    TaskStatus,
     ToolExecutionInProgressError,
     ToolExecutionStatus,
     ToolPreviouslyFailedError,
@@ -35,8 +37,8 @@ from apps.forge_backend.copilot.state_machine import (
     utc_now,
 )
 from apps.forge_backend.copilot.trace import redact_sensitive, redact_string
-from apps.forge_backend.core.security import AuthenticatedUser
-from apps.forge_backend.models.entities import CopilotToolCall
+from apps.forge_backend.core.security import AuthenticatedUser, Role
+from apps.forge_backend.models.entities import CopilotTaskRun, CopilotToolCall
 
 ToolHandler = Callable[[dict[str, Any], dict[str, Any]], Awaitable[dict[str, Any]]]
 
@@ -422,36 +424,122 @@ class CopilotToolRegistry:
             schema_version=spec.schema_version,
         )
 
-        # 3. Idempotency & UNKNOWN_OUTCOME guard BEFORE touching approval or executing
+        # 3. Single Atomic TX-Reserve:
+        #    Task tenant/state verify -> Idempotency check -> Budget check ->
+        #    Policy + L4 SQL-CAS approval consumption -> ToolCall STARTED insert -> COMMIT.
+        #    DB transaction atomically binds approval consumption to STARTED reservation;
+        #    external side effects run strictly AFTER commit and are NOT covered by DB TX.
+        tool_call_id = f"tcl_{uuid.uuid4().hex[:16]}"
+        denied_reason: str | None = None
+        denied_code: str = "POLICY_DENIED"
+        need_reread_after_unique = False
+
         async with self._session_factory() as session:
-            existing = await session.scalar(
-                select(CopilotToolCall).where(
-                    CopilotToolCall.tenant_id == user.tenant_id,
-                    CopilotToolCall.task_id == task_id,
-                    CopilotToolCall.idempotency_key == idempotency_key,
+            # 3a. Verify bound task belongs to tenant (and block L4 on terminal tasks once approval is supplied)
+            task_row = await session.scalar(
+                select(CopilotTaskRun).where(
+                    CopilotTaskRun.id == task_id,
+                    CopilotTaskRun.tenant_id == user.tenant_id,
                 )
             )
-            if existing is not None:
-                return self._resolve_existing_tool_call(
-                    existing,
-                    tool_name=tool_name,
-                    payload_hash=payload_hash,
-                    idempotency_key=idempotency_key,
-                    task_id=task_id,
-                )
-
-            # Enforce per-task call count budget
-            call_count = int(
-                await session.scalar(
-                    select(func.count(CopilotToolCall.id)).where(
+            if task_row is None:
+                denied_reason = f"Task '{task_id}' does not exist in tenant '{user.tenant_id}'."
+                denied_code = "TASK_TENANT_MISMATCH"
+                await session.rollback()
+            else:
+                # 3b. Idempotency & UNKNOWN_OUTCOME guard BEFORE touching approval
+                existing = await session.scalar(
+                    select(CopilotToolCall).where(
                         CopilotToolCall.tenant_id == user.tenant_id,
                         CopilotToolCall.task_id == task_id,
+                        CopilotToolCall.idempotency_key == idempotency_key,
                     )
                 )
-                or 0
-            )
-            if call_count >= self._max_calls_per_task:
-                reason = f"Task '{task_id}' exceeded max tool calls limit ({self._max_calls_per_task})."
+                if existing is not None:
+                    return self._resolve_existing_tool_call(
+                        existing,
+                        tool_name=tool_name,
+                        payload_hash=payload_hash,
+                        idempotency_key=idempotency_key,
+                        task_id=task_id,
+                    )
+
+                # 3c. Enforce per-task call count budget
+                call_count = int(
+                    await session.scalar(
+                        select(func.count(CopilotToolCall.id)).where(
+                            CopilotToolCall.tenant_id == user.tenant_id,
+                            CopilotToolCall.task_id == task_id,
+                        )
+                    )
+                    or 0
+                )
+                if call_count >= self._max_calls_per_task:
+                    denied_reason = f"Task '{task_id}' exceeded max tool calls limit ({self._max_calls_per_task})."
+                    denied_code = "TOOL_CALL_LIMIT_EXCEEDED"
+                    await session.rollback()
+                elif (
+                    spec.permission_level == PermissionLevel.L4
+                    and approval_id is not None
+                    and TaskStatus(task_row.status) in TERMINAL_TASK_STATUSES
+                ):
+                    denied_reason = (
+                        f"Cannot execute L4 tool '{tool_name}' on terminal task '{task_id}' "
+                        f"(status={task_row.status})."
+                    )
+                    denied_code = "TASK_ALREADY_TERMINAL"
+                    await session.rollback()
+                else:
+                    # 3d. Deterministic PolicyEngine authorization + L4 SQL CAS inside SAME session
+                    decision = await self._policy.authorize_in_session(
+                        session,
+                        user=user,
+                        task_id=task_id,
+                        tool_name=tool_name,
+                        permission_level=spec.permission_level,
+                        arguments=clean_args,
+                        approval_id=approval_id,
+                        policy_context=policy_context,
+                        schema_version=spec.schema_version,
+                    )
+                    if not decision.allowed:
+                        denied_reason = decision.reason
+                        denied_code = decision.error_code or "POLICY_DENIED"
+                        await session.rollback()
+                    else:
+                        # 3e. Insert STARTED reservation row in SAME transaction as L4 approval consumption
+                        row = CopilotToolCall(
+                            id=tool_call_id,
+                            task_id=task_id,
+                            step_id=step_id,
+                            tenant_id=user.tenant_id,
+                            actor_user_id=user.username,
+                            tool_name=tool_name,
+                            idempotency_key=idempotency_key,
+                            arguments_summary_json=redact_sensitive(clean_args),
+                            payload_sha256=payload_hash,
+                            permission_level=spec.permission_level.value,
+                            authorization_result="ALLOWED",
+                            authorization_reason=redact_string(decision.reason),
+                            approval_id=decision.consumed_approval_id or approval_id,
+                            execution_status=ToolExecutionStatus.STARTED.value,
+                            duration_ms=0,
+                            created_at=utc_now(),
+                        )
+                        session.add(row)
+                        try:
+                            await session.commit()
+                        except IntegrityError as exc:
+                            await session.rollback()
+                            if not is_unique_constraint_violation(exc, "uq_copilot_tool_task_idem"):
+                                raise
+                            need_reread_after_unique = True
+                        except Exception:
+                            await session.rollback()
+                            raise
+
+        if denied_reason is not None:
+            if denied_code != "TASK_TENANT_MISMATCH":
                 await self._record_denied(
                     user=user,
                     task_id=task_id,
@@ -460,68 +548,13 @@ class CopilotToolRegistry:
                     idempotency_key=idempotency_key,
                     arguments=clean_args,
                     permission_level=spec.permission_level.value,
-                    reason=reason,
+                    reason=denied_reason,
                     approval_id=approval_id,
                 )
-                raise PolicyDeniedError(reason, error_code="TOOL_CALL_LIMIT_EXCEEDED", task_id=task_id)
+            raise PolicyDeniedError(denied_reason, error_code=denied_code, task_id=task_id)
 
-        # 4. Deterministic PolicyEngine authorization (always audit DENIED calls)
-        decision = await self._policy.authorize(
-            user=user,
-            task_id=task_id,
-            tool_name=tool_name,
-            permission_level=spec.permission_level,
-            arguments=clean_args,
-            approval_id=approval_id,
-            policy_context=policy_context,
-            schema_version=spec.schema_version,
-        )
-        if not decision.allowed:
-            await self._record_denied(
-                user=user,
-                task_id=task_id,
-                step_id=step_id,
-                tool_name=tool_name,
-                idempotency_key=idempotency_key,
-                arguments=clean_args,
-                permission_level=spec.permission_level.value,
-                reason=decision.reason,
-                approval_id=approval_id,
-            )
-            raise PolicyDeniedError(
-                decision.reason,
-                error_code=decision.error_code or "POLICY_DENIED",
-                task_id=task_id,
-            )
-
-        # 5. Short TX 1: Persist STARTED row (with precise unique-key conflict recovery)
-        tool_call_id = f"tcl_{uuid.uuid4().hex[:16]}"
-        async with self._session_factory() as session:
-            row = CopilotToolCall(
-                id=tool_call_id,
-                task_id=task_id,
-                step_id=step_id,
-                tenant_id=user.tenant_id,
-                actor_user_id=user.username,
-                tool_name=tool_name,
-                idempotency_key=idempotency_key,
-                arguments_summary_json=redact_sensitive(clean_args),
-                payload_sha256=payload_hash,
-                permission_level=spec.permission_level.value,
-                authorization_result="ALLOWED",
-                authorization_reason=decision.reason,
-                approval_id=decision.consumed_approval_id or approval_id,
-                execution_status=ToolExecutionStatus.STARTED.value,
-                duration_ms=0,
-                created_at=utc_now(),
-            )
-            session.add(row)
-            try:
-                await session.commit()
-            except IntegrityError as exc:
-                await session.rollback()
-                if not is_unique_constraint_violation(exc, "uq_copilot_tool_task_idem"):
-                    raise
+        if need_reread_after_unique:
+            async with self._session_factory() as session:
                 winner = await session.scalar(
                     select(CopilotToolCall).where(
                         CopilotToolCall.tenant_id == user.tenant_id,
@@ -530,7 +563,7 @@ class CopilotToolRegistry:
                     )
                 )
                 if winner is None:
-                    raise
+                    raise ToolExecutionInProgressError(tool_name, idempotency_key, task_id=task_id)
                 return self._resolve_existing_tool_call(
                     winner,
                     tool_name=tool_name,
@@ -539,7 +572,7 @@ class CopilotToolRegistry:
                     task_id=task_id,
                 )
 
-        # 6. Execute handler outside DB transaction with strict timeout
+        # 4. Execute handler OUTSIDE DB transaction with strict timeout
         t0 = time.perf_counter()
         try:
             result = await asyncio.wait_for(
@@ -547,13 +580,22 @@ class CopilotToolRegistry:
                 timeout=spec.timeout_sec,
             )
             elapsed_ms = int((time.perf_counter() - t0) * 1000)
+            # 5. TX-Complete with SQL CAS on execution_status='STARTED'
             async with self._session_factory() as session:
-                db_row = await session.get(CopilotToolCall, tool_call_id)
-                if db_row is not None:
-                    db_row.execution_status = ToolExecutionStatus.SUCCEEDED.value
-                    db_row.duration_ms = elapsed_ms
-                    db_row.result_summary_json = redact_sensitive(result)
-                    await session.commit()
+                await session.execute(
+                    update(CopilotToolCall)
+                    .where(
+                        CopilotToolCall.id == tool_call_id,
+                        CopilotToolCall.tenant_id == user.tenant_id,
+                        CopilotToolCall.execution_status == ToolExecutionStatus.STARTED.value,
+                    )
+                    .values(
+                        execution_status=ToolExecutionStatus.SUCCEEDED.value,
+                        duration_ms=elapsed_ms,
+                        result_summary_json=redact_sensitive(result),
+                    )
+                )
+                await session.commit()
             return {
                 "idempotent_replay": False,
                 "tool_call_id": tool_call_id,
@@ -568,12 +610,20 @@ class CopilotToolRegistry:
             )
             err_msg = redact_string(f"{type(exc).__name__}: {exc}")
             async with self._session_factory() as session:
-                db_row = await session.get(CopilotToolCall, tool_call_id)
-                if db_row is not None:
-                    db_row.execution_status = new_status
-                    db_row.duration_ms = elapsed_ms
-                    db_row.error_summary = err_msg
-                    await session.commit()
+                await session.execute(
+                    update(CopilotToolCall)
+                    .where(
+                        CopilotToolCall.id == tool_call_id,
+                        CopilotToolCall.tenant_id == user.tenant_id,
+                        CopilotToolCall.execution_status == ToolExecutionStatus.STARTED.value,
+                    )
+                    .values(
+                        execution_status=new_status,
+                        duration_ms=elapsed_ms,
+                        error_summary=err_msg,
+                    )
+                )
+                await session.commit()
             if spec.has_side_effect:
                 raise UnknownToolOutcomeError(tool_name, idempotency_key, task_id=task_id) from exc
             raise CopilotError(
@@ -586,10 +636,138 @@ class CopilotToolRegistry:
             elapsed_ms = int((time.perf_counter() - t0) * 1000)
             err_msg = redact_string(f"{type(exc).__name__}: {exc}")
             async with self._session_factory() as session:
-                db_row = await session.get(CopilotToolCall, tool_call_id)
-                if db_row is not None:
-                    db_row.execution_status = ToolExecutionStatus.FAILED.value
-                    db_row.duration_ms = elapsed_ms
-                    db_row.error_summary = err_msg
-                    await session.commit()
+                await session.execute(
+                    update(CopilotToolCall)
+                    .where(
+                        CopilotToolCall.id == tool_call_id,
+                        CopilotToolCall.tenant_id == user.tenant_id,
+                        CopilotToolCall.execution_status == ToolExecutionStatus.STARTED.value,
+                    )
+                    .values(
+                        execution_status=ToolExecutionStatus.FAILED.value,
+                        duration_ms=elapsed_ms,
+                        error_summary=err_msg,
+                    )
+                )
+                await session.commit()
             raise
+
+    async def mark_stale_started_as_unknown(
+        self,
+        *,
+        tenant_id: str,
+        task_id: str,
+        reason: str = "Process crashed after STARTED reservation; external side-effect outcome unknown.",
+    ) -> int:
+        """Promote orphaned STARTED records after a crash into UNKNOWN_OUTCOME (side-effect) or FAILED."""
+        updated = 0
+        async with self._session_factory() as session:
+            rows = (
+                await session.scalars(
+                    select(CopilotToolCall).where(
+                        CopilotToolCall.tenant_id == tenant_id,
+                        CopilotToolCall.task_id == task_id,
+                        CopilotToolCall.execution_status == ToolExecutionStatus.STARTED.value,
+                    )
+                )
+            ).all()
+            for r in rows:
+                spec = self._specs.get(r.tool_name)
+                target_status = (
+                    ToolExecutionStatus.UNKNOWN_OUTCOME.value
+                    if (spec is None or spec.has_side_effect)
+                    else ToolExecutionStatus.FAILED.value
+                )
+                res = await session.execute(
+                    update(CopilotToolCall)
+                    .where(
+                        CopilotToolCall.id == r.id,
+                        CopilotToolCall.tenant_id == tenant_id,
+                        CopilotToolCall.execution_status == ToolExecutionStatus.STARTED.value,
+                    )
+                    .values(
+                        execution_status=target_status,
+                        error_summary=redact_string(reason),
+                    )
+                )
+                updated += int(res.rowcount or 0)
+            await session.commit()
+        return updated
+
+    async def reconcile_unknown_outcome(
+        self,
+        *,
+        user: AuthenticatedUser,
+        tool_call_id: str,
+        resolution: str,
+        reason: str,
+    ) -> CopilotToolCall:
+        """Controlled ADMIN-only reconciliation for UNKNOWN_OUTCOME tool calls after manual audit."""
+        if user.role != Role.ADMIN:
+            raise PolicyDeniedError(
+                f"Role '{user.role.value}' is not authorized to reconcile UNKNOWN_OUTCOME tool calls.",
+                error_code="RECONCILIATION_FORBIDDEN",
+            )
+        if resolution not in {"CONFIRMED_SUCCEEDED", "CONFIRMED_NOT_EXECUTED"}:
+            raise CopilotError(
+                error_code="INVALID_RECONCILIATION_RESOLUTION",
+                message="resolution must be 'CONFIRMED_SUCCEEDED' or 'CONFIRMED_NOT_EXECUTED'.",
+                http_status=422,
+            )
+        target_status = (
+            ToolExecutionStatus.SUCCEEDED.value
+            if resolution == "CONFIRMED_SUCCEEDED"
+            else ToolExecutionStatus.FAILED.value
+        )
+        now = utc_now()
+        async with self._session_factory() as session:
+            row = await session.scalar(
+                select(CopilotToolCall).where(
+                    CopilotToolCall.id == tool_call_id,
+                    CopilotToolCall.tenant_id == user.tenant_id,
+                )
+            )
+            if row is None:
+                raise CopilotError(
+                    error_code="TOOL_CALL_NOT_FOUND",
+                    message=f"ToolCall '{tool_call_id}' not found in tenant.",
+                    http_status=404,
+                )
+            if row.execution_status != ToolExecutionStatus.UNKNOWN_OUTCOME.value:
+                raise CopilotError(
+                    error_code="INVALID_RECONCILIATION_STATE",
+                    message=f"ToolCall '{tool_call_id}' is in status '{row.execution_status}', expected UNKNOWN_OUTCOME.",
+                    http_status=409,
+                    task_id=row.task_id,
+                )
+            audit_payload = {
+                "reconciled": True,
+                "resolution": resolution,
+                "reconciled_by": user.username,
+                "reconciled_at": now.isoformat(),
+                "reason": redact_string(reason),
+            }
+            res = await session.execute(
+                update(CopilotToolCall)
+                .where(
+                    CopilotToolCall.id == tool_call_id,
+                    CopilotToolCall.tenant_id == user.tenant_id,
+                    CopilotToolCall.execution_status == ToolExecutionStatus.UNKNOWN_OUTCOME.value,
+                )
+                .values(
+                    execution_status=target_status,
+                    result_summary_json=audit_payload if resolution == "CONFIRMED_SUCCEEDED" else row.result_summary_json,
+                    error_summary=None if resolution == "CONFIRMED_SUCCEEDED" else redact_string(f"RECONCILED_NOT_EXECUTED: {reason}"),
+                )
+            )
+            if res.rowcount != 1:
+                await session.rollback()
+                raise CopilotError(
+                    error_code="RECONCILIATION_CAS_CONFLICT",
+                    message=f"Concurrent reconciliation conflict for ToolCall '{tool_call_id}'.",
+                    http_status=409,
+                    task_id=row.task_id,
+                )
+            await session.commit()
+            await session.refresh(row)
+            return row

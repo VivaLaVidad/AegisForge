@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from apps.forge_backend.copilot.approvals import CopilotApprovalService
 from apps.forge_backend.copilot.state_machine import (
     PermissionLevel,
@@ -159,8 +161,9 @@ class PolicyEngine:
         self._repo_root = repo_root
         self._git_branch_provider = git_branch_provider
 
-    async def authorize(
+    async def authorize_in_session(
         self,
+        session: AsyncSession,
         *,
         user: AuthenticatedUser,
         task_id: str,
@@ -171,6 +174,7 @@ class PolicyEngine:
         policy_context: dict[str, Any] | None = None,
         schema_version: str = "v1",
     ) -> PolicyDecision:
+        """Deterministic L0-L4 policy check inside caller's atomic DB transaction."""
         ctx = policy_context or {}
 
         # 1. Role ceiling check (never trust caller payload for privilege escalation)
@@ -204,10 +208,11 @@ class PolicyEngine:
                     reason=f"L3 tool '{tool_name}' denied: git worktree is dirty.",
                 )
 
-        # 3. L4 high-risk mandatory approval verification & atomic consumption
+        # 3. L4 high-risk mandatory approval verification & atomic consumption in caller's TX
         if permission_level == PermissionLevel.L4:
             try:
-                consumed = await self._approval_service.verify_and_consume_for_l4(
+                consumed = await self._approval_service.verify_and_consume_in_session(
+                    session,
                     tenant_id=user.tenant_id,
                     task_id=task_id,
                     approval_id=approval_id,
@@ -234,3 +239,34 @@ class PolicyEngine:
             allowed=True,
             reason=f"Role '{user.role.value}' allowed for {permission_level.value} tool '{tool_name}'.",
         )
+
+    async def authorize(
+        self,
+        *,
+        user: AuthenticatedUser,
+        task_id: str,
+        tool_name: str,
+        permission_level: PermissionLevel,
+        arguments: dict[str, Any],
+        approval_id: str | None = None,
+        policy_context: dict[str, Any] | None = None,
+        schema_version: str = "v1",
+    ) -> PolicyDecision:
+        """Standalone wrapper opening a short transaction when invoked directly in unit tests."""
+        async with self._approval_service._session_factory() as session:
+            decision = await self.authorize_in_session(
+                session,
+                user=user,
+                task_id=task_id,
+                tool_name=tool_name,
+                permission_level=permission_level,
+                arguments=arguments,
+                approval_id=approval_id,
+                policy_context=policy_context,
+                schema_version=schema_version,
+            )
+            if decision.allowed:
+                await session.commit()
+            else:
+                await session.rollback()
+            return decision
