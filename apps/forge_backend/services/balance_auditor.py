@@ -18,15 +18,23 @@ from pathlib import Path
 from typing import Any
 
 from apps.forge_backend.services.card_art_renderer import CARD_CATALOG
+from apps.liaozhai_combat_kernel.resolver import (
+    FIRST_STRIKE_WEAPON_BONUS,
+    WX_KE as KERNEL_WX_KE,
+    WX_SHENG as KERNEL_WX_SHENG,
+    apply_damage_to_enemy,
+    resolve_burn_tick,
+    resolve_card_on_target,
+)
 
 BESTIARY_PATH = Path("D:/Workspace/AegisForge/data/liaozhai_bestiary.json")
 SPRITE_QA_PATH = Path("D:/Workspace/AegisForge/data/aigc_sprite_qa_manifest.json")
 VFX_QA_PATH = Path("D:/Workspace/AegisForge/data/aigc_vfx_qa_manifest.json")
 
-WX_SHENG = {"WOOD": "FIRE", "FIRE": "EARTH", "EARTH": "METAL", "METAL": "WATER", "WATER": "WOOD"}
-WX_KE = {"METAL": "WOOD", "WOOD": "EARTH", "EARTH": "WATER", "WATER": "FIRE", "FIRE": "METAL"}
+WX_SHENG = {k: v[0] for k, v in KERNEL_WX_SHENG.items()}
+WX_KE = {k: v[0] for k, v in KERNEL_WX_KE.items()}
 
-FIRST_STRIKE_BONUS = [0, 5, 10, 16, 22, 30]
+FIRST_STRIKE_BONUS = FIRST_STRIKE_WEAPON_BONUS
 
 
 def _load_bestiary_waves() -> list[dict[str, Any]]:
@@ -119,6 +127,7 @@ def _simulate_single_run(
             temper = 1.0
             shift_weak = False
             first_strike_used = False
+            fire_played_this_turn = False
             reaction_refunds = 0
             cards_this_turn = 0
 
@@ -187,6 +196,8 @@ def _simulate_single_run(
                 hero_shield += int(card.get("shield", 0))
                 hero_hp = max(1, hero_hp - int(card.get("self_cost_hp", 0)))
                 st_cmd = card.get("apply_status", "NONE")
+                if st_cmd == "SELF_BURN_3":
+                    hero_hp = max(1, hero_hp - 3)
                 if st_cmd == "THORNS_12":
                     thorns += 12
                 elif st_cmd == "SHIFT_WEAK":
@@ -194,7 +205,74 @@ def _simulate_single_run(
                 elif st_cmd == "FLOW_DRAW" and cards_this_turn >= 3:
                     energy = min(max_energy + 1, energy + 1)
 
-                for _d in range(int(card.get("draw", 0))):
+                draw_cnt = int(card.get("draw", 0))
+                energy = min(max_energy + 1, energy + int(card.get("energy_gain", 0)))
+
+                dmg_base = int(card.get("damage", 0)) + patch.get(cid, 0)
+                if st_cmd == "SHIELD_SLAM":
+                    dmg_base = max(6, hero_shield)
+                is_first_strike = False
+                if dmg_base > 0:
+                    if not first_strike_used:
+                        first_strike_used = True
+                        is_first_strike = True
+                        dmg_base += FIRST_STRIKE_BONUS[min(weapon_lvl, 5)]
+                    if archetype == "SWORD" and card["element"] in {"FIRE", "METAL"} and not fire_played_this_turn:
+                        fire_played_this_turn = True
+                        dmg_base += 4
+
+                used_temper = False
+                any_combo = False
+                if dmg_base > 0 or st_cmd == "DOUBLE_BURN" or int(card.get("apply_burn", 0)) > 0:
+                    tgts = living if (card.get("target") == "ALL_ENEMIES" or st_cmd == "FROST_ALL") else [target]
+                    for enm in tgts:
+                        kres = resolve_card_on_target(
+                            card,
+                            enm,
+                            combo_mult=combo,
+                            temper_mult=temper,
+                            base_dmg=dmg_base,
+                            weapon_level=weapon_lvl,
+                            is_first_strike=is_first_strike,
+                            shift_weak_next=shift_weak,
+                        )
+                        shift_weak = False
+                        if kres["used_temper"]:
+                            used_temper = True
+                        if kres["combo_triggered"]:
+                            any_combo = True
+                        if kres["hero_shield_delta"] > 0:
+                            hero_shield += kres["hero_shield_delta"]
+                        if kres["max_hp_delta"] > 0:
+                            hero_max_hp += kres["max_hp_delta"]
+                        if kres["hero_heal_delta"] > 0:
+                            hero_hp = min(hero_max_hp, hero_hp + kres["hero_heal_delta"])
+                        if kres["draw_delta"] > 0:
+                            draw_cnt += kres["draw_delta"]
+                        if kres["broke_now"]:
+                            energy = min(max_energy + 1, energy + kres["energy_delta"])
+                            ore += kres["ore_delta"]
+                        if enm["is_boss"] and not enm["enraged"] and 0 < enm["hp"] <= enm["max_hp"] * 0.5:
+                            enm["enraged"] = True
+                            enm["shield"] += 30
+                            enm["atk"] += 6
+
+                if any_combo:
+                    combo = round(min(2.2, combo + 0.20), 2)
+                    if reaction_refunds < 1:
+                        reaction_refunds += 1
+                        energy = min(max_energy + 1, energy + 1)
+
+                if st_cmd == "CHAIN_6":
+                    for other in [e for e in enemies if e["hp"] > 0 and e is not target]:
+                        apply_damage_to_enemy(other, int(round(6 * combo)))
+
+                if used_temper:
+                    temper = 1.0
+                if st_cmd == "TEMPER":
+                    temper = float(card.get("temper_mult", 1.5))
+
+                for _d in range(draw_cnt):
                     if len(hand) < 7:
                         if not draw_pile:
                             draw_pile = list(discard)
@@ -202,78 +280,15 @@ def _simulate_single_run(
                             rng.shuffle(draw_pile)
                         if draw_pile:
                             hand.append(draw_pile.pop())
-                energy = min(max_energy + 1, energy + int(card.get("energy_gain", 0)))
 
-                dmg_base = int(card.get("damage", 0)) + patch.get(cid, 0)
-                if st_cmd == "SHIELD_SLAM":
-                    dmg_base = max(6, hero_shield)
-                hits = int(card.get("hits", 1))
-                if dmg_base > 0 or st_cmd == "DOUBLE_BURN":
-                    if not first_strike_used and dmg_base > 0:
-                        first_strike_used = True
-                        dmg_base += FIRST_STRIKE_BONUS[min(weapon_lvl, 5)]
-                    el = card["element"]
-                    tgts = living if card.get("target") == "ALL_ENEMIES" else [target]
-                    for enm in tgts:
-                        if st_cmd == "DOUBLE_BURN":
-                            enm["burn_stacks"] = max(4, enm["burn_stacks"] * 2)
-                            ab_b = min(enm["shield"], enm["burn_stacks"])
-                            enm["shield"] -= ab_b
-                            enm["hp"] = max(0, enm["hp"] - (enm["burn_stacks"] - ab_b))
-                        if int(card.get("apply_burn", 0)) > 0:
-                            enm["burn_stacks"] += int(card["apply_burn"])
-                        for _h in range(hits):
-                            if enm["hp"] <= 0:
-                                break
-                            mult = combo * temper
-                            reacted = False
-                            for st in list(enm["statuses"]):
-                                if WX_SHENG.get(st) == el or el == "PACT_GOLD":
-                                    enm["statuses"].remove(st)
-                                    mult *= 1.65
-                                    reacted = True
-                                    break
-                            if not reacted and WX_KE.get(el) in enm["statuses"]:
-                                enm["statuses"].remove(WX_KE[el])
-                                enm["shield"] = 0
-                                mult *= 1.55
-                                reacted = True
-                            if el == enm["weakness"] or el == "PACT_GOLD" or shift_weak:
-                                mult *= 1.25
-                                enm["stagger"] -= int(card.get("break_power", 1))
-                                if enm["stagger"] <= 0 and not enm["broken"]:
-                                    enm["broken"] = True
-                                    enm["shield"] = 0
-                                    energy = min(max_energy + 1, energy + 1)
-                            if enm["broken"]:
-                                mult *= 1.35
-                            dmg = int(round(dmg_base * mult))
-                            ab = min(enm["shield"], dmg)
-                            enm["shield"] -= ab
-                            enm["hp"] = max(0, enm["hp"] - (dmg - ab))
-                            if el in WX_SHENG and el not in enm["statuses"] and not reacted:
-                                enm["statuses"].append(el)
-                            if reacted and reaction_refunds < 1:
-                                reaction_refunds += 1
-                                energy = min(max_energy + 1, energy + 1)
-                        if enm["is_boss"] and not enm["enraged"] and 0 < enm["hp"] <= enm["max_hp"] * 0.5:
-                            enm["enraged"] = True
-                            enm["shield"] += 32
-                            enm["atk"] += 6
-                    temper = 1.0
-                    shift_weak = False
-                if st_cmd == "TEMPER":
-                    temper = float(card.get("temper_mult", 1.5))
-
-            # End-of-turn Burn + Companion assist
+            # End-of-turn Burn + Companion assist (using shared kernel resolve_burn_tick!)
             for enm in [e for e in enemies if e["hp"] > 0]:
                 if archetype == "GHOST":
                     enm["burn_stacks"] += 2
                 if enm["burn_stacks"] > 0:
-                    enm["hp"] = max(0, enm["hp"] - enm["burn_stacks"])
-                    enm["burn_stacks"] = max(0, int(enm["burn_stacks"] * 0.7))
+                    resolve_burn_tick(enm)
                 if has_companion and enm["hp"] > 0:
-                    enm["hp"] = max(0, enm["hp"] - 7)
+                    apply_damage_to_enemy(enm, 8)
 
             # Retain up to 1 card with retain=True
             for rem_cid in hand:
@@ -287,17 +302,20 @@ def _simulate_single_run(
                 ore += sum(e["ore"] for e in enemies) + 1
                 break
 
-            # Enemy turn (Heavy hits on even turns from Wave 2+!)
+            # Enemy turn (Heavy hits on even turns from Wave 2+, FROST reduces atk by 30%!)
             for enm in [e for e in enemies if e["hp"] > 0]:
                 if enm["broken"]:
                     continue
                 is_heavy = (turns % 2 == 0 and w_idx >= 1)
                 dmg_in = enm["atk"] + (8 if is_heavy else 0)
+                if "FROST" in enm["statuses"]:
+                    dmg_in = max(1, int(round(dmg_in * 0.70)))
+                    enm["statuses"].remove("FROST")
                 ab = min(hero_shield, dmg_in)
                 hero_shield -= ab
                 hero_hp = max(0, hero_hp - (dmg_in - ab))
                 if thorns > 0:
-                    enm["hp"] = max(0, enm["hp"] - thorns)
+                    apply_damage_to_enemy(enm, thorns)
                 if hero_hp <= 0:
                     break
             if hero_hp <= 0:

@@ -23,12 +23,21 @@ import json
 import math
 import os
 import random
+import sys
 import urllib.request
 from pathlib import Path
 from typing import Any
 
 import unreal
 
+_REPO_ROOT = str(Path(__file__).resolve().parents[6])
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from apps.liaozhai_combat_kernel.resolver import (
+    resolve_card_on_target,
+    select_wave1_guaranteed_cards,
+)
 from aegis_tools.liaozhai_systems import (
     ARCHETYPES,
     CALAMITY_TIERS,
@@ -1578,12 +1587,9 @@ class RiftTableRuntime:
 
         self.draw_pile = list(self.master_deck)
         random.shuffle(self.draw_pile)
-        # Wave 1 Turn 1 Onboarding Guarantee: put 1 FIRE card + 1 SHIELD card at top of draw pile so tutorial steps 1 & 2 always shine!
+        # Wave 1 Turn 1 Onboarding Guarantee: put 1 real SHIELD card + 1 real archetype ATTACK card at top of draw pile
         if idx == 0:
-            for guaranteed_cid in ["CARD_BrassBastion", "CARD_EmberSlash"]:
-                if guaranteed_cid in self.draw_pile:
-                    self.draw_pile.remove(guaranteed_cid)
-                    self.draw_pile.append(guaranteed_cid)
+            self.draw_pile = select_wave1_guaranteed_cards(self.draw_pile)
         self.hand = []
         self.discard_pile = []
         self._begin_player_turn()
@@ -1742,12 +1748,12 @@ class RiftTableRuntime:
             unreal.log_warning(f"[RiftTable] Runtime PNG load fallback for {png_path}: {exc}")
         return self.card_tex_cache.get("CARD_PACT_FORGED")
 
-    def trigger_live_aigc_card_forge(self) -> None:
+    def trigger_live_aigc_card_forge(self, allow_outside_combat: bool = False) -> None:
         """LIVE 2026 AI Agent / AIGC Pipeline inside UE 5.9 PIE:
         Calls FastAPI (:8080) -> Constrained DSL -> 4-Layer Validator -> 100-Run CRN SimCore ->
-        Live 512x768 Card PNG Renderer -> Runtime GPU Texture2D -> Deals straight to Hand!
+        Live 512x768 Card PNG Renderer -> Runtime GPU Texture2D -> Deals straight to Hand/Deck!
         """
-        if self.phase != "PLAYER_TURN":
+        if not allow_outside_combat and self.phase != "PLAYER_TURN":
             return
         prompt = AIGC_FORGE_PROMPTS[self.forged_count % len(AIGC_FORGE_PROMPTS)]
         try:
@@ -1772,9 +1778,10 @@ class RiftTableRuntime:
             self.card_tex_cache[cid] = tex
 
         self.catalog[cid] = card_def
-        if len(self.hand) >= 7:
-            self.discard_pile.append(self.hand.pop(0))
-        self.hand.append(cid)
+        if self.phase == "PLAYER_TURN":
+            if len(self.hand) >= 7:
+                self.discard_pile.append(self.hand.pop(0))
+            self.hand.append(cid)
         self.master_deck.append(cid)
         self.forged_count += 1
 
@@ -2088,151 +2095,86 @@ class RiftTableRuntime:
 
         used_temper = False
         combo_triggered = False
-        hits = int(card.get("hits", 1))
-        apply_burn = int(card.get("apply_burn", 0))
+        crit_chance = 0.30 if self._has_hex("HEX_JEWELED") else 0.0
+        has_cinnabar = self._has_relic("CINNABAR_PEN")
+        has_exec = self._has_hex("HEX_EXECUTIONER")
         for enm in targets:
             if elem in {"METAL", "ELECTRO"}:
                 self._add_lightning_bolt(self.hero_base_loc, enm["base_pos"], (1.0, 0.90, 0.42, 1.0))
             elif elem == "WOOD":
                 self._add_lightning_bolt(self.hero_base_loc, enm["base_pos"], (0.30, 0.96, 0.52, 1.0))
-            if apply_burn > 0:
-                enm["burn_stacks"] = int(enm.get("burn_stacks", 0)) + apply_burn
-                self._add_float_text(enm["base_pos"], f"+{apply_burn}层业火灼烧!", (1.0, 0.52, 0.16, 1.0), 2.8)
-            if status_cmd == "DOUBLE_BURN":
-                enm["burn_stacks"] = max(4, int(enm.get("burn_stacks", 0)) * 2)
-                self._damage_enemy(enm, enm["burn_stacks"], "FIRE", f" 火上浇油({enm['burn_stacks']}层)!!", big=True)
-            if dmg_base > 0:
-                mult = self.combo_mult * self.temper_mult
-                if self.weapon_level >= 5 and is_first_strike:
-                    mult *= 1.5
-                if self.temper_mult > 1.0:
-                    used_temper = True
-                combo_tag = ""
 
-                sheng_hit = None
-                for st in list(enm["statuses"]):
-                    if st in WX_SHENG and (WX_SHENG[st][0] == elem or elem == "PACT_GOLD"):
-                        sheng_hit = (st, WX_SHENG[st][1])
-                        break
-                if sheng_hit is not None:
-                    mark_el, sheng_name = sheng_hit
-                    enm["statuses"].remove(mark_el)
-                    mult *= 1.65
-                    combo_tag = f" ×1.65 {sheng_name}!!"
-                    combo_triggered = True
+            # Track per-target damage hits while delegating exact combat math to shared kernel (zero AoE dmg_base pollution!)
+            queued_hits: list[tuple[int, str, int, bool]] = []
+            hit_tag_holder: list[str] = [""]
+
+            def _sink(amt: int, d_elem: str, hit_idx: int, is_big: bool, _enm: dict[str, Any] = enm) -> None:
+                if hit_idx == -1:
+                    self._damage_enemy(_enm, amt, d_elem, f" 火上浇油({amt}层)!!", big=True)
+                else:
+                    queued_hits.append((amt, d_elem, hit_idx, is_big))
+                    self._damage_enemy(_enm, amt, d_elem, hit_tag_holder[0] if hit_idx == 0 else "", big=is_big)
+
+            # Build suffix after resolving reaction/weakness/break via shared kernel
+            kres = resolve_card_on_target(
+                card,
+                enm,
+                combo_mult=self.combo_mult,
+                temper_mult=self.temper_mult,
+                base_dmg=dmg_base,
+                weapon_level=self.weapon_level,
+                is_first_strike=is_first_strike,
+                shift_weak_next=self.shift_weak_next,
+                has_cinnabar_pen=has_cinnabar,
+                has_hex_executioner=has_exec,
+                crit_roll=random.random(),
+                crit_chance=crit_chance,
+                damage_sink=_sink,
+            )
+            self.shift_weak_next = False
+            if kres["burn_added"] > 0:
+                self._add_float_text(enm["base_pos"], f"+{kres['burn_added']}层业火灼烧!", (1.0, 0.52, 0.16, 1.0), 2.8)
+            if kres["used_temper"]:
+                used_temper = True
+            if kres["combo_triggered"]:
+                combo_triggered = True
+                if kres["reaction_kind"] == "SHENG":
                     self._show_banner("UI_Banner_Quench", 1.7)
                     self._trigger_screen_flash(1.0, 0.72, 0.20, 0.24)
-                    if mark_el == "WOOD":
-                        enm["burn_stacks"] = int(enm.get("burn_stacks", 0)) + 5
-                    elif mark_el == "FIRE":
-                        self.hero_shield += 8
+                    if kres["reaction_mark"] == "FIRE":
                         self._add_float_text(self.hero_base_loc, "火生土 +8护盾!", (0.96, 0.78, 0.36, 1.0), 2.6)
-                    elif mark_el == "EARTH":
-                        enm["shield"] = 0
+                    elif kres["reaction_mark"] == "EARTH":
                         self._add_float_text(enm["base_pos"], "土生金 · 碎盾!", (1.0, 0.94, 0.50, 1.0), 2.6)
-                    elif mark_el == "METAL":
-                        if "FROST" not in enm["statuses"]:
-                            enm["statuses"].append("FROST")
-                    elif mark_el == "WATER":
-                        self.hero_hp = min(self.hero_max_hp, self.hero_hp + 6)
-                        draw_cnt += 1
+                    elif kres["reaction_mark"] == "WATER":
                         self._add_float_text(self.hero_base_loc, "水生木 +6生命 +1抽牌!", (0.38, 1.0, 0.62, 1.0), 2.6)
-                else:
-                    ke_hit = None
-                    if elem in WX_KE:
-                        ke_target, ke_name = WX_KE[elem]
-                        if ke_target in enm["statuses"]:
-                            ke_hit = (ke_target, ke_name)
-                    if ke_hit is not None:
-                        mark_el, ke_name = ke_hit
-                        enm["statuses"].remove(mark_el)
-                        enm["shield"] = 0
-                        mult *= 1.55
-                        combo_tag = f" ×1.55 {ke_name}!!"
-                        combo_triggered = True
-                        self._show_banner("UI_Banner_Superconduct", 1.7)
-                        self._trigger_screen_flash(0.32, 0.86, 1.0, 0.24)
-
-                if status_cmd == "SHATTER_SHIELD":
-                    enm["shield"] = 0
-
-                fused_elems = set(card.get("fusion_elements", []))
-                enm_weak = enm.get("weakness", "METAL")
-                hits_weak = (
-                    elem == enm_weak
-                    or enm_weak in fused_elems
-                    or elem == "PACT_GOLD"
-                    or self.shift_weak_next
-                    or combo_triggered
-                )
-                if (elem == enm_weak or self.shift_weak_next) and not combo_triggered:
-                    mult *= 1.25
-                    ke_lbl = WX_KE.get(elem, ("", "五行破弱"))[1]
-                    combo_tag += f" {ke_lbl}!"
-                self.shift_weak_next = False
-                break_pow = int(card.get("break_power", 1)) + (1 if combo_triggered else 0) + (1 if (self.weapon_level >= 3 and is_first_strike) else 0)
-                if hits_weak and not enm.get("broken") and enm.get("stagger", 0) > 0:
-                    enm["stagger"] = max(0, enm["stagger"] - break_pow)
-                    if enm["stagger"] == 0:
-                        enm["broken"] = True
-                        enm["shield"] = 0
-                        enm["intent_type"] = "STUNNED"
-                        enm["intent_val"] = 0
-                        self.energy = min(self.max_energy + 1, self.energy + 1)
-                        self.forge_ore += 1
-                        self._sync_crystals()
-                        combo_tag += " 破防击破!!"
-                        self._play_sfx("SFX_ComboCrit", pitch=1.12, vol=0.95)
-                        self._trigger_screen_flash(1.0, 0.78, 0.20, 0.26)
-                        self._show_banner("UI_Banner_Break", 2.0)
-                        self._add_float_text(enm["base_pos"], "五行破防!! +1能量 +1矿石", (1.0, 0.88, 0.22, 1.0), 3.4)
-                        if "判官" in enm["name"] and self.judge_mark_turns > 0:
-                            self.judge_mark_turns = 0
-                            self._add_float_text(self.hero_base_loc, "破防撕毁生死簿!! 勾魂解除!", (0.42, 1.0, 0.72, 1.0), 3.2)
-                        if self._has_relic("CINNABAR_PEN"):
-                            dmg_base += 14
-                        if self._has_hex("HEX_EXECUTIONER"):
-                            dmg_base += 18
-                            draw_cnt += 1
-                            self._add_float_text(enm["base_pos"], "海克斯处决 +18真伤!", (1.0, 0.42, 0.82, 1.0), 3.2)
-
-                if enm.get("broken"):
-                    mult *= 1.35
-
-                crit_chance = (0.30 if self._has_hex("HEX_JEWELED") else 0.0)
-                is_crit = crit_chance > 0.0 and random.random() < crit_chance
-                if is_crit:
-                    mult *= 1.50
-                    combo_tag += " 暴击!!"
-
-                for _hi in range(hits):
-                    if enm["hp"] <= 0:
-                        break
-                    final_dmg = max(1, int(round(dmg_base * mult)))
-                    self._damage_enemy(enm, final_dmg, elem, combo_tag if _hi == 0 else "", big=(is_crit or combo_triggered or enm.get("broken") or final_dmg >= 24))
-                    if status_cmd == "KILL_MAXHP" and enm["hp"] == 0:
-                        self.hero_max_hp += 6
-                        self.hero_hp = min(self.hero_max_hp, self.hero_hp + 12)
-                        self._add_float_text(self.hero_base_loc, "摄魂斩杀! 生命上限+6!", (0.45, 0.96, 1.0, 1.0), 3.2)
-
-                if self.weapon_level >= 2 and is_first_strike and enm["hp"] > 0:
-                    enm["burn_stacks"] = int(enm.get("burn_stacks", 0)) + 3
-
+                elif kres["reaction_kind"] == "KE":
+                    self._show_banner("UI_Banner_Superconduct", 1.7)
+                    self._trigger_screen_flash(0.32, 0.86, 1.0, 0.24)
+            if kres["hero_shield_delta"] > 0:
+                self.hero_shield += kres["hero_shield_delta"]
+            if kres["max_hp_delta"] > 0:
+                self.hero_max_hp += kres["max_hp_delta"]
+                self._add_float_text(self.hero_base_loc, f"摄魂斩杀! 生命上限+{kres['max_hp_delta']}!", (0.45, 0.96, 1.0, 1.0), 3.2)
+            if kres["hero_heal_delta"] > 0:
+                self.hero_hp = min(self.hero_max_hp, self.hero_hp + kres["hero_heal_delta"])
+            if kres["draw_delta"] > 0:
+                draw_cnt += kres["draw_delta"]
+            if kres["broke_now"]:
+                enm["intent_type"] = "STUNNED"
+                enm["intent_val"] = 0
+                self.energy = min(self.max_energy + 1, self.energy + kres["energy_delta"])
+                self.forge_ore += kres["ore_delta"]
+                self._sync_crystals()
+                self._play_sfx("SFX_ComboCrit", pitch=1.12, vol=0.95)
+                self._trigger_screen_flash(1.0, 0.78, 0.20, 0.26)
+                self._show_banner("UI_Banner_Break", 2.0)
+                self._add_float_text(enm["base_pos"], "五行破防!! +1能量 +1矿石", (1.0, 0.88, 0.22, 1.0), 3.4)
+                if "判官" in enm["name"] and self.judge_mark_turns > 0:
+                    self.judge_mark_turns = 0
+                    self._add_float_text(self.hero_base_loc, "破防撕毁生死簿!! 勾魂解除!", (0.42, 1.0, 0.72, 1.0), 3.2)
+                if kres["executioner_bonus_applied"]:
+                    self._add_float_text(enm["base_pos"], "海克斯处决 +18真伤!", (1.0, 0.42, 0.82, 1.0), 3.2)
             if enm["hp"] > 0:
-                mark_to_apply = elem if elem in {"METAL", "WOOD", "WATER", "FIRE", "EARTH"} else None
-                if status_cmd in {"MARK_WATER", "MARK_WATER_ALL", "FROST", "FROST_ALL"}:
-                    mark_to_apply = "WATER"
-                    if "FROST" not in enm["statuses"]:
-                        enm["statuses"].append("FROST")
-                elif status_cmd in {"MARK_FIRE", "BURNING"}:
-                    mark_to_apply = "FIRE"
-                elif status_cmd == "MARK_WOOD":
-                    mark_to_apply = "WOOD"
-                elif status_cmd == "MARK_EARTH":
-                    mark_to_apply = "EARTH"
-                if mark_to_apply and not combo_triggered:
-                    enm["statuses"] = [s for s in enm["statuses"] if s not in {"METAL", "WOOD", "WATER", "FIRE", "EARTH"}]
-                    enm["statuses"].append(mark_to_apply)
                 self._sync_enemy_tint(enm)
 
         if combo_triggered:
@@ -2486,8 +2428,8 @@ class RiftTableRuntime:
         elif act == "JUDGE_FORGE_BLESS":
             self.weapon_level = min(len(WEAPON_TIERS) - 1, self.weapon_level + 1)
             self._sync_hero_weapon_visuals()
-            self.phase = "ACT_MAP"
-            self.trigger_live_aigc_card_forge()
+            self.trigger_live_aigc_card_forge(allow_outside_combat=True)
+            self.phase = "ACT_MAP" if self.act_map else "PLAYER_TURN"
             return
         elif act == "SOUL_PILL":
             self.hero_max_hp += 20
