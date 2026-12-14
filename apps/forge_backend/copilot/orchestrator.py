@@ -15,7 +15,7 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
-from sqlalchemy import or_, select
+from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -34,6 +34,7 @@ from apps.forge_backend.copilot.state_machine import (
     InvalidStateTransitionError,
     PermissionLevel,
     PolicyDeniedError,
+    TaskCASConflictError,
     TaskNotFoundError,
     TaskStatus,
     UnknownToolOutcomeError,
@@ -474,7 +475,107 @@ class CopilotOrchestrator:
         graph.add_edge("verify_outcome", END)
         return graph
 
-    # ---- Authoritative Task State Transition Helper ----
+    # ---- Authoritative Task State Transition Helper (Real SQL CAS) ----
+
+    async def transition_task_in_session(
+        self,
+        session: AsyncSession,
+        *,
+        tenant_id: str,
+        task_id: str,
+        target: TaskStatus,
+        actor: str,
+        reason: str,
+        expected_status: TaskStatus | str | None = None,
+        expected_version: int | None = None,
+        output_summary: dict[str, Any] | None = None,
+        error_category: str | None = None,
+        error_summary: str | None = None,
+    ) -> CopilotTaskRun:
+        """Single authoritative SQL-CAS transition for CopilotTaskRun inside caller's transaction."""
+        task = await session.scalar(
+            select(CopilotTaskRun).where(
+                CopilotTaskRun.id == task_id,
+                CopilotTaskRun.tenant_id == tenant_id,
+            )
+        )
+        if task is None:
+            raise TaskNotFoundError(task_id)
+
+        cur_status = task.status
+        cur_version = int(task.version)
+        if expected_status is not None and cur_status != str(expected_status.value if isinstance(expected_status, TaskStatus) else expected_status):
+            raise TaskCASConflictError(
+                task_id=task_id,
+                expected_status=str(expected_status.value if isinstance(expected_status, TaskStatus) else expected_status),
+                expected_version=cur_version if expected_version is None else expected_version,
+            )
+        if expected_version is not None and cur_version != expected_version:
+            raise TaskCASConflictError(
+                task_id=task_id,
+                expected_status=cur_status,
+                expected_version=expected_version,
+            )
+
+        validate_task_transition(cur_status, target, task_id=task_id)
+        now = utc_now()
+        history = list(task.status_history_json or [])
+        history.append({
+            "from_status": cur_status,
+            "to_status": target.value,
+            "actor": actor,
+            "reason": redact_string(reason),
+            "at": now.isoformat(),
+        })
+        values: dict[str, Any] = {
+            "status": target.value,
+            "status_history_json": history,
+            "version": cur_version + 1,
+        }
+        if output_summary is not None:
+            values["output_summary_json"] = redact_sensitive(output_summary)
+        if error_category is not None:
+            values["error_category"] = error_category
+        if error_summary is not None:
+            values["error_summary"] = redact_string(error_summary)
+        if target in {
+            TaskStatus.SUCCEEDED,
+            TaskStatus.FAILED,
+            TaskStatus.CANCELLED,
+            TaskStatus.TIMED_OUT,
+        }:
+            values["completed_at"] = now
+
+        res = await session.execute(
+            update(CopilotTaskRun)
+            .where(
+                CopilotTaskRun.id == task_id,
+                CopilotTaskRun.tenant_id == tenant_id,
+                CopilotTaskRun.status == cur_status,
+                CopilotTaskRun.version == cur_version,
+            )
+            .values(**values)
+        )
+        if res.rowcount != 1:
+            raise TaskCASConflictError(
+                task_id=task_id,
+                expected_status=cur_status,
+                expected_version=cur_version,
+            )
+
+        # Keep in-session identity synced for caller before commit
+        task.status = target.value
+        task.status_history_json = history
+        if output_summary is not None:
+            task.output_summary_json = values["output_summary_json"]
+        if error_category is not None:
+            task.error_category = error_category
+        if error_summary is not None:
+            task.error_summary = values["error_summary"]
+        if "completed_at" in values:
+            task.completed_at = now
+        task.version = cur_version + 1
+        return task
 
     async def _transition_task(
         self,
@@ -484,49 +585,34 @@ class CopilotOrchestrator:
         target: TaskStatus,
         actor: str,
         reason: str,
+        expected_status: TaskStatus | str | None = None,
+        expected_version: int | None = None,
         output_summary: dict[str, Any] | None = None,
         error_category: str | None = None,
         error_summary: str | None = None,
     ) -> CopilotTaskRun:
         async with self._get_lock():
             async with self._session_factory() as session:
-                task = await session.scalar(
-                    select(CopilotTaskRun).where(
-                        CopilotTaskRun.id == task_id,
-                        CopilotTaskRun.tenant_id == tenant_id,
+                try:
+                    task = await self.transition_task_in_session(
+                        session,
+                        tenant_id=tenant_id,
+                        task_id=task_id,
+                        target=target,
+                        actor=actor,
+                        reason=reason,
+                        expected_status=expected_status,
+                        expected_version=expected_version,
+                        output_summary=output_summary,
+                        error_category=error_category,
+                        error_summary=error_summary,
                     )
-                )
-                if task is None:
-                    raise TaskNotFoundError(task_id)
-                validate_task_transition(task.status, target, task_id=task_id)
-                now = utc_now()
-                history = list(task.status_history_json or [])
-                history.append({
-                    "from_status": task.status,
-                    "to_status": target.value,
-                    "actor": actor,
-                    "reason": redact_string(reason),
-                    "at": now.isoformat(),
-                })
-                task.status = target.value
-                task.status_history_json = history
-                if output_summary is not None:
-                    task.output_summary_json = redact_sensitive(output_summary)
-                if error_category is not None:
-                    task.error_category = error_category
-                if error_summary is not None:
-                    task.error_summary = redact_string(error_summary)
-                if target in {
-                    TaskStatus.SUCCEEDED,
-                    TaskStatus.FAILED,
-                    TaskStatus.CANCELLED,
-                    TaskStatus.TIMED_OUT,
-                }:
-                    task.completed_at = now
-                task.version += 1
-                await session.commit()
-                await session.refresh(task)
-                return task
+                    await session.commit()
+                    await session.refresh(task)
+                    return task
+                except Exception:
+                    await session.rollback()
+                    raise
 
     # ---- Public Task Operations ----
 
@@ -823,22 +909,87 @@ class CopilotOrchestrator:
         user: AuthenticatedUser,
         reason: str = "cancelled_by_user",
     ) -> CopilotTaskRun:
-        existing = await self.get_task(tenant_id=tenant_id, task_id=task_id)
-        assert_can_cancel_task(user, task_created_by=existing.created_by, task_id=task_id)
-        task = await self._transition_task(
-            tenant_id=tenant_id,
-            task_id=task_id,
-            target=TaskStatus.CANCELLED,
-            actor=user.username,
-            reason=reason,
-        )
-        await self._approvals.cancel_pending_for_task(
-            tenant_id=tenant_id,
-            task_id=task_id,
-            actor=user.username,
-            reason=f"task_cancelled:{reason}",
-        )
-        return task
+        """Atomically cancel task + pending approvals in a SINGLE SQL-CAS transaction."""
+        async with self._get_lock():
+            async with self._session_factory() as session:
+                try:
+                    existing = await session.scalar(
+                        select(CopilotTaskRun).where(
+                            CopilotTaskRun.id == task_id,
+                            CopilotTaskRun.tenant_id == tenant_id,
+                        )
+                    )
+                    if existing is None:
+                        raise TaskNotFoundError(task_id)
+                    assert_can_cancel_task(user, task_created_by=existing.created_by, task_id=task_id)
+                    task = await self.transition_task_in_session(
+                        session,
+                        tenant_id=tenant_id,
+                        task_id=task_id,
+                        target=TaskStatus.CANCELLED,
+                        actor=user.username,
+                        reason=reason,
+                        expected_status=existing.status,
+                        expected_version=int(existing.version),
+                    )
+                    await self._approvals.cancel_pending_in_session(
+                        session,
+                        tenant_id=tenant_id,
+                        task_id=task_id,
+                        actor=user.username,
+                        reason=f"task_cancelled:{reason}",
+                    )
+                    await session.commit()
+                    await session.refresh(task)
+                    return task
+                except Exception:
+                    await session.rollback()
+                    raise
+
+    async def reject_approval(
+        self,
+        *,
+        tenant_id: str,
+        approval_id: str,
+        reviewer: AuthenticatedUser,
+        review_reason: str,
+    ) -> CopilotApprovalRecord:
+        """Atomically reject approval AND transition bound WAITING_APPROVAL task via SQL CAS in ONE transaction."""
+        async with self._get_lock():
+            async with self._session_factory() as session:
+                try:
+                    rec = await self._approvals.reject_in_session(
+                        session,
+                        tenant_id=tenant_id,
+                        approval_id=approval_id,
+                        reviewer=reviewer,
+                        review_reason=review_reason,
+                    )
+                    task = await session.scalar(
+                        select(CopilotTaskRun).where(
+                            CopilotTaskRun.id == rec.task_id,
+                            CopilotTaskRun.tenant_id == tenant_id,
+                        )
+                    )
+                    if task is not None and task.status == TaskStatus.WAITING_APPROVAL.value:
+                        await self.transition_task_in_session(
+                            session,
+                            tenant_id=tenant_id,
+                            task_id=task.id,
+                            target=TaskStatus.FAILED,
+                            actor=reviewer.username,
+                            reason=f"approval_rejected:{redact_string(review_reason)}",
+                            expected_status=TaskStatus.WAITING_APPROVAL,
+                            expected_version=int(task.version),
+                            error_category="APPROVAL_REJECTED",
+                            error_summary=f"Approval {approval_id} rejected: {redact_string(review_reason)}",
+                        )
+                    await session.commit()
+                    await session.refresh(rec)
+                    return rec
+                except Exception:
+                    await session.rollback()
+                    raise
 
     async def resume_task(
         self,
@@ -925,13 +1076,15 @@ class CopilotOrchestrator:
                 task_id=task_id,
             )
 
-        # Transition WAITING_APPROVAL -> RUNNING and resume from SQLite checkpoint
+        # Transition WAITING_APPROVAL -> RUNNING via strict SQL CAS before touching LangGraph checkpoint
         task = await self._transition_task(
             tenant_id=tenant_id,
             task_id=task_id,
             target=TaskStatus.RUNNING,
             actor=user.username,
             reason=f"resumed_with_approval:{approval_id}",
+            expected_status=TaskStatus.WAITING_APPROVAL,
+            expected_version=int(task.version),
         )
 
         builder = self._workflows[task.task_type]

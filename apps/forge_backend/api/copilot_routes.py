@@ -312,7 +312,7 @@ def build_copilot_router(
         req: CopilotApprovalRejectRequest,
         user: AuthenticatedUser = Depends(get_current_user),
     ) -> CopilotApprovalResponse:
-        rec = await approval_service.reject(
+        rec = await orchestrator.reject_approval(
             tenant_id=user.tenant_id,
             approval_id=approval_id,
             reviewer=user,

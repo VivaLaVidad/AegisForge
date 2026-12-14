@@ -24,7 +24,6 @@ from apps.forge_backend.copilot.state_machine import (
     is_unique_constraint_violation,
     utc_now,
     validate_approval_transition,
-    validate_task_transition,
 )
 from apps.forge_backend.copilot.trace import redact_sensitive, redact_string
 from apps.forge_backend.core.security import AuthenticatedUser, Role
@@ -295,6 +294,75 @@ class CopilotApprovalService:
                 await session.refresh(rec)
                 return rec
 
+    async def reject_in_session(
+        self,
+        session: AsyncSession,
+        *,
+        tenant_id: str,
+        approval_id: str,
+        reviewer: AuthenticatedUser,
+        review_reason: str,
+    ) -> CopilotApprovalRecord:
+        """SQL-CAS reject an approval INSIDE caller's transaction (never mutates CopilotTaskRun)."""
+        rec = await session.scalar(
+            select(CopilotApprovalRecord).where(
+                CopilotApprovalRecord.id == approval_id,
+                CopilotApprovalRecord.tenant_id == tenant_id,
+            )
+        )
+        if rec is None:
+            raise ApprovalNotFoundError(approval_id)
+        self._assert_can_review(reviewer, rec)
+        now = utc_now()
+        exp = as_utc(rec.expires_at)
+        if rec.status == ApprovalStatus.PENDING.value and exp is not None and now >= exp:
+            await session.execute(
+                update(CopilotApprovalRecord)
+                .where(
+                    CopilotApprovalRecord.id == approval_id,
+                    CopilotApprovalRecord.tenant_id == tenant_id,
+                    CopilotApprovalRecord.status == ApprovalStatus.PENDING.value,
+                    CopilotApprovalRecord.version == rec.version,
+                )
+                .values(status=ApprovalStatus.EXPIRED.value, version=rec.version + 1)
+            )
+            await session.commit()
+            raise ApprovalValidationError(
+                f"Approval '{approval_id}' has already expired.",
+                error_code="APPROVAL_EXPIRED",
+                task_id=rec.task_id,
+            )
+        validate_approval_transition(rec.status, ApprovalStatus.REJECTED, task_id=rec.task_id)
+
+        res = await session.execute(
+            update(CopilotApprovalRecord)
+            .where(
+                CopilotApprovalRecord.id == approval_id,
+                CopilotApprovalRecord.tenant_id == tenant_id,
+                CopilotApprovalRecord.status == ApprovalStatus.PENDING.value,
+                CopilotApprovalRecord.version == rec.version,
+            )
+            .values(
+                status=ApprovalStatus.REJECTED.value,
+                reviewed_by=reviewer.username,
+                reviewed_at=now,
+                review_reason=redact_string(review_reason),
+                version=rec.version + 1,
+            )
+        )
+        if res.rowcount != 1:
+            raise ApprovalValidationError(
+                "Concurrent CAS conflict while rejecting request.",
+                error_code="APPROVAL_CAS_CONFLICT",
+                task_id=rec.task_id,
+            )
+        rec.status = ApprovalStatus.REJECTED.value
+        rec.reviewed_by = reviewer.username
+        rec.reviewed_at = now
+        rec.review_reason = redact_string(review_reason)
+        rec.version += 1
+        return rec
+
     async def reject(
         self,
         *,
@@ -303,72 +371,51 @@ class CopilotApprovalService:
         reviewer: AuthenticatedUser,
         review_reason: str,
     ) -> CopilotApprovalRecord:
+        """Standalone approval-only rejection; task transition is owned by CopilotOrchestrator."""
         async with self._get_lock():
             async with self._session_factory() as session:
-                rec = await session.scalar(
-                    select(CopilotApprovalRecord).where(
-                        CopilotApprovalRecord.id == approval_id,
-                        CopilotApprovalRecord.tenant_id == tenant_id,
+                try:
+                    rec = await self.reject_in_session(
+                        session,
+                        tenant_id=tenant_id,
+                        approval_id=approval_id,
+                        reviewer=reviewer,
+                        review_reason=review_reason,
                     )
-                )
-                if rec is None:
-                    raise ApprovalNotFoundError(approval_id)
-                self._assert_can_review(reviewer, rec)
-                if await self._expire_if_needed(session, rec):
-                    raise ApprovalValidationError(
-                        f"Approval '{approval_id}' has already expired.",
-                        error_code="APPROVAL_EXPIRED",
-                        task_id=rec.task_id,
-                    )
-                validate_approval_transition(rec.status, ApprovalStatus.REJECTED, task_id=rec.task_id)
-
-                now = utc_now()
-                res = await session.execute(
-                    update(CopilotApprovalRecord)
-                    .where(
-                        CopilotApprovalRecord.id == approval_id,
-                        CopilotApprovalRecord.tenant_id == tenant_id,
-                        CopilotApprovalRecord.status == ApprovalStatus.PENDING.value,
-                        CopilotApprovalRecord.version == rec.version,
-                    )
-                    .values(
-                        status=ApprovalStatus.REJECTED.value,
-                        reviewed_by=reviewer.username,
-                        reviewed_at=now,
-                        review_reason=redact_string(review_reason),
-                        version=rec.version + 1,
-                    )
-                )
-                if res.rowcount != 1:
+                    await session.commit()
+                    await session.refresh(rec)
+                    return rec
+                except Exception:
                     await session.rollback()
-                    raise ApprovalValidationError(
-                        "Concurrent CAS conflict while rejecting request.",
-                        error_code="APPROVAL_CAS_CONFLICT",
-                        task_id=rec.task_id,
-                    )
+                    raise
 
-                # Transition bound WAITING_APPROVAL task cleanly to FAILED (APPROVAL_REJECTED)
-                task = await session.get(CopilotTaskRun, rec.task_id)
-                if task is not None and task.status == TaskStatus.WAITING_APPROVAL.value:
-                    validate_task_transition(task.status, TaskStatus.FAILED, task_id=task.id)
-                    history = list(task.status_history_json or [])
-                    history.append({
-                        "from_status": task.status,
-                        "to_status": TaskStatus.FAILED.value,
-                        "actor": reviewer.username,
-                        "reason": f"approval_rejected:{redact_string(review_reason)}",
-                        "at": now.isoformat(),
-                    })
-                    task.status = TaskStatus.FAILED.value
-                    task.status_history_json = history
-                    task.error_category = "APPROVAL_REJECTED"
-                    task.error_summary = f"Approval {approval_id} rejected: {redact_string(review_reason)}"
-                    task.completed_at = now
-                    task.version += 1
-
-                await session.commit()
-                await session.refresh(rec)
-                return rec
+    async def cancel_pending_in_session(
+        self,
+        session: AsyncSession,
+        *,
+        tenant_id: str,
+        task_id: str,
+        actor: str,
+        reason: str,
+    ) -> int:
+        """Batch SQL-CAS cancel all PENDING approvals for task INSIDE caller's transaction."""
+        now = utc_now()
+        res = await session.execute(
+            update(CopilotApprovalRecord)
+            .where(
+                CopilotApprovalRecord.tenant_id == tenant_id,
+                CopilotApprovalRecord.task_id == task_id,
+                CopilotApprovalRecord.status == ApprovalStatus.PENDING.value,
+            )
+            .values(
+                status=ApprovalStatus.CANCELLED.value,
+                reviewed_by=actor,
+                reviewed_at=now,
+                review_reason=redact_string(reason),
+                version=CopilotApprovalRecord.version + 1,
+            )
+        )
+        return int(res.rowcount or 0)
 
     async def cancel_pending_for_task(
         self,
@@ -380,24 +427,15 @@ class CopilotApprovalService:
     ) -> int:
         async with self._get_lock():
             async with self._session_factory() as session:
-                rows = (
-                    await session.scalars(
-                        select(CopilotApprovalRecord).where(
-                            CopilotApprovalRecord.tenant_id == tenant_id,
-                            CopilotApprovalRecord.task_id == task_id,
-                            CopilotApprovalRecord.status == ApprovalStatus.PENDING.value,
-                        )
-                    )
-                ).all()
-                now = utc_now()
-                for r in rows:
-                    r.status = ApprovalStatus.CANCELLED.value
-                    r.reviewed_by = actor
-                    r.reviewed_at = now
-                    r.review_reason = redact_string(reason)
-                    r.version += 1
+                count = await self.cancel_pending_in_session(
+                    session,
+                    tenant_id=tenant_id,
+                    task_id=task_id,
+                    actor=actor,
+                    reason=reason,
+                )
                 await session.commit()
-                return len(rows)
+                return count
 
     async def verify_and_consume_in_session(
         self,
