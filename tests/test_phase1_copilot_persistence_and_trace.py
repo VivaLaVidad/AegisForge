@@ -5,12 +5,13 @@ and Trace Redaction Tests (Scenarios A, B, C, D).
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from apps.forge_backend.copilot.state_machine import UnknownToolOutcomeError
+from apps.forge_backend.copilot.state_machine import UnknownSideEffectError, UnknownToolOutcomeError
 from apps.forge_backend.core.config import Settings
 from apps.forge_backend.core.security import AuthenticatedUser, Role
 from apps.forge_backend.main import create_app
@@ -54,8 +55,10 @@ def test_scenario_abc_pause_process_restart_recovery_and_idempotent_resume(tmp_p
                 "input_payload": {
                     "target_card_id": "CARD_EmberSlash",
                     "proposed_note": "restart-check",
-                    "api_key": "sk-super-secret-value-1234567890",
-                    "password": "my-secret-password",
+                    "metadata": {
+                        "api_key": "sk-super-secret-value-1234567890",
+                        "password": "my-secret-password",
+                    },
                 },
                 "idempotency_key": "restart-idem-001",
             },
@@ -129,8 +132,8 @@ def test_scenario_abc_pause_process_restart_recovery_and_idempotent_resume(tmp_p
         raw_trace_str = json.dumps(tr_after, ensure_ascii=False)
         assert "sk-super-secret-value-1234567890" not in raw_trace_str
         assert "my-secret-password" not in raw_trace_str
-        assert tr_after["task"]["input_summary"]["api_key"] == "[REDACTED]"
-        assert tr_after["task"]["input_summary"]["password"] == "[REDACTED]"
+        assert tr_after["task"]["input_summary"]["metadata"]["api_key"] == "[REDACTED]"
+        assert tr_after["task"]["input_summary"]["metadata"]["password"] == "[REDACTED]"
 
 
 def test_scenario_d_unknown_outcome_blocks_automatic_retry(tmp_path: Path) -> None:
@@ -146,10 +149,7 @@ def test_scenario_d_unknown_outcome_blocks_automatic_retry(tmp_path: Path) -> No
             headers=qa_h,
             json={
                 "task_type": "mock_governed_change_demo",
-                "input_payload": {
-                    "target_card_id": "CARD_EmberSlash",
-                    "simulate_l4_failure": "unknown_outcome",
-                },
+                "input_payload": {"target_card_id": "CARD_EmberSlash"},
                 "idempotency_key": "unknown-out-1",
             },
         )
@@ -161,14 +161,25 @@ def test_scenario_d_unknown_outcome_blocks_automatic_retry(tmp_path: Path) -> No
             json={"review_reason": "approved"},
         ).status_code == 200
 
-        r_res = client.post(
-            f"/api/v1/copilot/tasks/{tid}/resume",
-            headers=designer_h,
-            json={"approval_id": apr_id},
+        orig_l4_spec = app.state.copilot_tools._specs["mock.apply_governed_change"]
+
+        async def _unknown_side_effect(_args, _ctx):
+            raise UnknownSideEffectError("Injected mid-flight interruption after side-effect dispatch.")
+
+        app.state.copilot_tools._specs["mock.apply_governed_change"] = replace(
+            orig_l4_spec, handler=_unknown_side_effect
         )
-        assert r_res.status_code == 200
-        assert r_res.json()["status"] == "FAILED"
-        assert r_res.json()["error_category"] == "UNKNOWN_SIDE_EFFECT_OUTCOME"
+        try:
+            r_res = client.post(
+                f"/api/v1/copilot/tasks/{tid}/resume",
+                headers=designer_h,
+                json={"approval_id": apr_id},
+            )
+            assert r_res.status_code == 200
+            assert r_res.json()["status"] == "FAILED"
+            assert r_res.json()["error_category"] == "UNKNOWN_SIDE_EFFECT_OUTCOME"
+        finally:
+            app.state.copilot_tools._specs["mock.apply_governed_change"] = orig_l4_spec
 
         tr = client.get(f"/api/v1/copilot/tasks/{tid}/trace", headers=designer_h).json()
         assert tr["summary"]["has_unknown_outcome"] is True

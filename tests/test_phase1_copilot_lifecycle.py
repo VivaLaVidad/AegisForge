@@ -4,6 +4,8 @@ illegal state transitions, strict schema validation, idempotency, and X-Request-
 
 from __future__ import annotations
 
+import asyncio
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -120,40 +122,69 @@ def test_lifecycle_create_query_complete_idempotency_and_request_id(tmp_path: Pa
 
 def test_lifecycle_failure_timeout_and_cancel_blocks_resume(tmp_path: Path) -> None:
     with _build_client(tmp_path) as client:
+        app = client.app
         qa_headers = _login(client, "qa_demo", "qa123")
         designer_headers = _login(client, "designer_demo", "design123")
+        orig_read_spec = app.state.copilot_tools._specs["project.read_status"]
 
-        # 1. Deterministic step failure -> FAILED with error_category & summary
-        r_fail = client.post(
+        # Production API must explicitly reject simulate_* test backdoors with 422
+        r_backdoor = client.post(
             "/api/v1/copilot/tasks",
             headers=qa_headers,
             json={
                 "task_type": "readonly_status_check",
                 "input_payload": {"simulate_error": True},
-                "idempotency_key": "idem-fail-001",
+                "idempotency_key": "idem-backdoor-rejected",
             },
         )
-        assert r_fail.status_code == 201
-        fbody = r_fail.json()
-        assert fbody["status"] == "FAILED"
-        assert fbody["error_category"] == "RUNTIME_ERROR"
-        assert "Simulated deterministic step failure" in (fbody["error_summary"] or "")
+        assert r_backdoor.status_code == 422
 
-        # 2. Execution timeout -> TIMED_OUT
-        r_to = client.post(
-            "/api/v1/copilot/tasks",
-            headers=qa_headers,
-            json={
-                "task_type": "readonly_status_check",
-                "input_payload": {"simulate_sleep_sec": 2.2},
-                "timeout_seconds": 1,
-                "idempotency_key": "idem-timeout-001",
-            },
-        )
-        assert r_to.status_code == 201
-        tbody = r_to.json()
-        assert tbody["status"] == "TIMED_OUT"
-        assert tbody["error_category"] == "TIMEOUT"
+        # 1. Deterministic step failure via test-side tool DI -> FAILED with error_category & summary
+        async def _failing_read(_args, _ctx):
+            raise RuntimeError("Injected deterministic step failure.")
+
+        app.state.copilot_tools._specs["project.read_status"] = replace(orig_read_spec, handler=_failing_read)
+        try:
+            r_fail = client.post(
+                "/api/v1/copilot/tasks",
+                headers=qa_headers,
+                json={
+                    "task_type": "readonly_status_check",
+                    "input_payload": {},
+                    "idempotency_key": "idem-fail-001",
+                },
+            )
+            assert r_fail.status_code == 201
+            fbody = r_fail.json()
+            assert fbody["status"] == "FAILED"
+            assert fbody["error_category"] == "RUNTIME_ERROR"
+            assert "Injected deterministic step failure" in (fbody["error_summary"] or "")
+        finally:
+            app.state.copilot_tools._specs["project.read_status"] = orig_read_spec
+
+        # 2. Execution timeout via test-side slow tool DI -> TIMED_OUT
+        async def _slow_read(_args, _ctx):
+            await asyncio.sleep(2.2)
+            return {}
+
+        app.state.copilot_tools._specs["project.read_status"] = replace(orig_read_spec, handler=_slow_read)
+        try:
+            r_to = client.post(
+                "/api/v1/copilot/tasks",
+                headers=qa_headers,
+                json={
+                    "task_type": "readonly_status_check",
+                    "input_payload": {},
+                    "timeout_seconds": 1,
+                    "idempotency_key": "idem-timeout-001",
+                },
+            )
+            assert r_to.status_code == 201
+            tbody = r_to.json()
+            assert tbody["status"] == "TIMED_OUT"
+            assert tbody["error_category"] == "TIMEOUT"
+        finally:
+            app.state.copilot_tools._specs["project.read_status"] = orig_read_spec
 
         # 3. Cancel WAITING_APPROVAL task -> cascades approval CANCELLED & blocks any resume!
         r_wait = client.post(

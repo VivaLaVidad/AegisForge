@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -112,39 +113,53 @@ def test_l0_to_l4_policy_boundaries_and_denied_audit_trails(tmp_path: Path) -> N
         assert len(denied) >= 2
         assert trace["summary"]["denied_tool_calls"] >= 2
 
-        # 2. L3 Git guard: blocked on 'main' branch (audited DENIED), allowed on isolated branch
-        r_l3_main = client.post(
+        # 2. L3 Git guard: public API rejects git_branch_override; server DI controls real branch
+        r_l3_override = client.post(
             "/api/v1/copilot/tasks",
             headers=designer_headers,
             json={
                 "task_type": "l3_isolated_patch_demo",
-                "input_payload": {"target_file": "docs/test.md", "git_branch_override": "main"},
-                "idempotency_key": "l3-main-denied",
+                "input_payload": {"target_file": "docs/test.md", "git_branch_override": "feat/fake"},
+                "idempotency_key": "l3-override-rejected",
             },
         )
-        assert r_l3_main.status_code == 201
-        assert r_l3_main.json()["status"] == "FAILED"
-        assert r_l3_main.json()["error_category"] == "L3_PROTECTED_BRANCH_DENIED"
-        t_l3_main = client.get(
-            f"/api/v1/copilot/tasks/{r_l3_main.json()['task_id']}/trace", headers=designer_headers
-        ).json()
-        assert t_l3_main["summary"]["denied_tool_calls"] == 1
+        assert r_l3_override.status_code == 422
 
-        r_l3_feat = client.post(
-            "/api/v1/copilot/tasks",
-            headers=designer_headers,
-            json={
-                "task_type": "l3_isolated_patch_demo",
-                "input_payload": {
-                    "target_file": "docs/test.md",
-                    "git_branch_override": "feat/phase1-copilot-orchestrator",
+        orig_branch_provider = app.state.copilot_policy._git_branch_provider
+        try:
+            app.state.copilot_policy._git_branch_provider = lambda _root: "main"
+            r_l3_main = client.post(
+                "/api/v1/copilot/tasks",
+                headers=designer_headers,
+                json={
+                    "task_type": "l3_isolated_patch_demo",
+                    "input_payload": {"target_file": "docs/test.md"},
+                    "idempotency_key": "l3-main-denied",
                 },
-                "idempotency_key": "l3-feat-ok",
-            },
-        )
-        assert r_l3_feat.status_code == 201
-        assert r_l3_feat.json()["status"] == "SUCCEEDED"
-        assert r_l3_feat.json()["output_summary"]["sandbox_only"] is True
+            )
+            assert r_l3_main.status_code == 201
+            assert r_l3_main.json()["status"] == "FAILED"
+            assert r_l3_main.json()["error_category"] == "L3_PROTECTED_BRANCH_DENIED"
+            t_l3_main = client.get(
+                f"/api/v1/copilot/tasks/{r_l3_main.json()['task_id']}/trace", headers=designer_headers
+            ).json()
+            assert t_l3_main["summary"]["denied_tool_calls"] == 1
+
+            app.state.copilot_policy._git_branch_provider = lambda _root: "feat/phase1.5-hardening"
+            r_l3_feat = client.post(
+                "/api/v1/copilot/tasks",
+                headers=designer_headers,
+                json={
+                    "task_type": "l3_isolated_patch_demo",
+                    "input_payload": {"target_file": "docs/test.md"},
+                    "idempotency_key": "l3-feat-ok",
+                },
+            )
+            assert r_l3_feat.status_code == 201
+            assert r_l3_feat.json()["status"] == "SUCCEEDED"
+            assert r_l3_feat.json()["output_summary"]["sandbox_only"] is True
+        finally:
+            app.state.copilot_policy._git_branch_provider = orig_branch_provider
 
 
 def test_approval_happy_path_unauthorized_self_approve_and_duplicate_approve(tmp_path: Path) -> None:
@@ -258,7 +273,8 @@ def test_approval_tampering_rejection_expiry_and_execution_failure_decoupling(tm
             json={"review_reason": "approved original only"},
         ).status_code == 200
 
-        r1_res = client.post(
+        # 1a. Public resume API must reject execution_payload_override with 422
+        r1_override = client.post(
             f"/api/v1/copilot/tasks/{tid1}/resume",
             headers=designer_headers,
             json={
@@ -266,9 +282,36 @@ def test_approval_tampering_rejection_expiry_and_execution_failure_decoupling(tm
                 "execution_payload_override": {"change_summary": "TAMPERED_MALICIOUS_PAYLOAD"},
             },
         )
-        assert r1_res.status_code == 200
-        assert r1_res.json()["status"] == "FAILED"
-        assert r1_res.json()["error_category"] == "APPROVAL_PAYLOAD_MISMATCH"
+        assert r1_override.status_code == 422
+
+        # 1b. Direct service-level payload tampering after approval -> APPROVAL_PAYLOAD_MISMATCH + audited DENIED!
+        async def _probe_tamper():
+            async with app.state.db.session_factory() as session:
+                ap_row = await session.get(CopilotApprovalRecord, apr1)
+                assert ap_row is not None
+                real_tenant = ap_row.tenant_id
+            designer_user = AuthenticatedUser(
+                user_id="u_d", tenant_id=real_tenant, username="designer_demo", role=Role.LEAD_DESIGNER
+            )
+            try:
+                await app.state.copilot_tools.invoke(
+                    user=designer_user,
+                    task_id=tid1,
+                    step_id=None,
+                    tool_name="mock.apply_governed_change",
+                    arguments={
+                        "target_card_id": "CARD_EmberSlash",
+                        "change_summary": "TAMPERED_MALICIOUS_PAYLOAD",
+                        "dry_run_only": True,
+                    },
+                    idempotency_key=f"{tid1}:tamper-probe",
+                    approval_id=apr1,
+                )
+                raise AssertionError("Tampered payload must be denied")
+            except PolicyDeniedError as exc:
+                assert exc.error_code == "APPROVAL_PAYLOAD_MISMATCH"
+
+        asyncio.run(_probe_tamper())
         tr1 = client.get(f"/api/v1/copilot/tasks/{tid1}/trace", headers=designer_headers).json()
         assert tr1["summary"]["denied_tool_calls"] >= 1
 
@@ -325,16 +368,13 @@ def test_approval_tampering_rejection_expiry_and_execution_failure_decoupling(tm
         )
         assert r3_apr.status_code == 409 and r3_apr.json()["error_code"] == "APPROVAL_EXPIRED"
 
-        # 4. Approval APPROVED != Execution SUCCEEDED (independent states!)
+        # 4. Approval APPROVED != Execution SUCCEEDED (independent states!) via test-side L4 handler DI
         r4 = client.post(
             "/api/v1/copilot/tasks",
             headers=qa_headers,
             json={
                 "task_type": "mock_governed_change_demo",
-                "input_payload": {
-                    "target_card_id": "CARD_EmberSlash",
-                    "simulate_l4_failure": "deterministic_error",
-                },
+                "input_payload": {"target_card_id": "CARD_EmberSlash"},
                 "idempotency_key": "decouple-1",
             },
         )
@@ -344,13 +384,24 @@ def test_approval_tampering_rejection_expiry_and_execution_failure_decoupling(tm
             headers=designer_headers,
             json={"review_reason": "approved despite downstream failure"},
         ).status_code == 200
-        r4_res = client.post(
-            f"/api/v1/copilot/tasks/{tid4}/resume",
-            headers=designer_headers,
-            json={"approval_id": apr4},
+        orig_l4_spec = app.state.copilot_tools._specs["mock.apply_governed_change"]
+
+        async def _deterministic_l4_err(_args, _ctx):
+            raise RuntimeError("Injected deterministic L4 tool error after approval.")
+
+        app.state.copilot_tools._specs["mock.apply_governed_change"] = replace(
+            orig_l4_spec, handler=_deterministic_l4_err
         )
-        assert r4_res.status_code == 200
-        assert r4_res.json()["status"] == "FAILED"
+        try:
+            r4_res = client.post(
+                f"/api/v1/copilot/tasks/{tid4}/resume",
+                headers=designer_headers,
+                json={"approval_id": apr4},
+            )
+            assert r4_res.status_code == 200
+            assert r4_res.json()["status"] == "FAILED"
+        finally:
+            app.state.copilot_tools._specs["mock.apply_governed_change"] = orig_l4_spec
         # Approval stays APPROVED (immutable audit truth) even though task execution FAILED!
         apr4_after = client.get(f"/api/v1/copilot/approvals/{apr4}", headers=designer_headers).json()
         assert apr4_after["status"] == "APPROVED" and apr4_after["consumed_at"] is not None

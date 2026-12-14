@@ -14,6 +14,7 @@ from typing import Any, TypedDict
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -57,6 +58,59 @@ class CopilotWorkflowState(TypedDict, total=False):
 
 
 WorkflowBuilder = Callable[["CopilotOrchestrator"], StateGraph]
+
+_FORBIDDEN_CONTROL_KEYS: frozenset[str] = frozenset({
+    "git_branch_override",
+    "execution_payload_override",
+    "simulate_sleep_sec",
+    "simulate_error",
+    "simulate_l4_failure",
+    "simulate_failure",
+})
+
+
+def _reject_forbidden_keys(value: Any) -> Any:
+    if isinstance(value, dict):
+        for k, v in value.items():
+            kl = str(k).lower()
+            if kl in _FORBIDDEN_CONTROL_KEYS or kl.startswith("simulate_"):
+                raise ValueError(f"Forbidden test/control parameter '{k}' is not permitted in production API.")
+            _reject_forbidden_keys(v)
+    elif isinstance(value, list):
+        for item in value:
+            _reject_forbidden_keys(item)
+    return value
+
+
+class _BaseTaskInputPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("metadata")
+    @classmethod
+    def _validate_metadata(cls, v: dict[str, Any]) -> dict[str, Any]:
+        return _reject_forbidden_keys(v)
+
+
+class ReadonlyStatusCheckInput(_BaseTaskInputPayload):
+    include_card_count: bool = True
+
+
+class L3IsolatedPatchInput(_BaseTaskInputPayload):
+    target_file: str = Field(default="docs/mock_note.md", min_length=2, max_length=128)
+    patch_note: str = Field(default="phase1-sandbox-patch", min_length=2, max_length=200)
+
+
+class MockGovernedChangeInput(_BaseTaskInputPayload):
+    target_card_id: str = Field(default="CARD_EmberSlash", min_length=2, max_length=64)
+    proposed_note: str = Field(default="phase1-governed-mock-note", max_length=200)
+
+
+TASK_INPUT_SCHEMAS: dict[str, type[BaseModel]] = {
+    "readonly_status_check": ReadonlyStatusCheckInput,
+    "l3_isolated_patch_demo": L3IsolatedPatchInput,
+    "mock_governed_change_demo": MockGovernedChangeInput,
+}
 
 
 def _serialize_user(user: AuthenticatedUser) -> dict[str, Any]:
@@ -138,11 +192,6 @@ class CopilotOrchestrator:
                 input_summary=inp,
             )
             try:
-                sleep_sec = float(inp.get("simulate_sleep_sec", 0.0))
-                if sleep_sec > 0:
-                    await asyncio.sleep(sleep_sec)
-                if inp.get("simulate_error"):
-                    raise RuntimeError("Simulated deterministic step failure.")
                 out = await self._tools.invoke(
                     user=user,
                     task_id=task_id,
@@ -176,9 +225,6 @@ class CopilotOrchestrator:
                 input_summary=inp,
             )
             try:
-                pctx = {}
-                if "git_branch_override" in inp:
-                    pctx["git_branch"] = str(inp["git_branch_override"])
                 out = await self._tools.invoke(
                     user=user,
                     task_id=task_id,
@@ -189,7 +235,6 @@ class CopilotOrchestrator:
                         "patch_note": str(inp.get("patch_note", "phase1-sandbox-patch")),
                     },
                     idempotency_key=f"{task_id}:step1:l3_patch",
-                    policy_context=pctx,
                 )
                 await self._trace.finish_step(step_id=step_id, status="SUCCEEDED", output_summary=out)
                 return {"final_output": out["result"]}
@@ -284,9 +329,6 @@ class CopilotOrchestrator:
                     idempotency_key=f"{task_id}:step3:draft_proposal",
                 )
                 proposal = dict(out["result"])
-                if inp.get("simulate_l4_failure"):
-                    proposal["proposed_payload"] = dict(proposal["proposed_payload"])
-                    proposal["proposed_payload"]["simulate_failure"] = str(inp["simulate_l4_failure"])
                 await self._trace.finish_step(step_id=step_id, status="SUCCEEDED", output_summary=proposal)
                 return {"proposal": proposal}
             except Exception as exc:
@@ -343,8 +385,6 @@ class CopilotOrchestrator:
             exec_user = _deserialize_user(resume_cmd["executor_user"])
             approval_id = str(resume_cmd.get("approval_id") or state["approval_id"])
             action_payload = dict(state["proposal"]["proposed_payload"])
-            if resume_cmd.get("execution_payload_override"):
-                action_payload.update(dict(resume_cmd["execution_payload_override"]))
 
             step_id = await self._trace.start_step(
                 task_id=task_id,
@@ -493,6 +533,28 @@ class CopilotOrchestrator:
                 message=f"Unsupported task_type '{task_type}'. Registered: {self.list_workflow_types()}",
                 http_status=400,
             )
+
+        schema_cls = TASK_INPUT_SCHEMAS.get(task_type)
+        if schema_cls is not None:
+            try:
+                validated_inp = schema_cls.model_validate(input_payload)
+                input_payload = validated_inp.model_dump(mode="json")
+            except ValidationError as exc:
+                err_msg = exc.errors()[0].get("msg", "invalid input_payload")
+                raise CopilotError(
+                    error_code="TASK_INPUT_VALIDATION_FAILED",
+                    message=f"Invalid input_payload for task_type '{task_type}': {err_msg}",
+                    http_status=422,
+                ) from exc
+        else:
+            try:
+                _reject_forbidden_keys(input_payload)
+            except ValueError as exc:
+                raise CopilotError(
+                    error_code="TASK_INPUT_VALIDATION_FAILED",
+                    message=str(exc),
+                    http_status=422,
+                ) from exc
 
         idem = idempotency_key or f"auto-{uuid.uuid4().hex}"
         async with self._get_lock():
@@ -692,7 +754,6 @@ class CopilotOrchestrator:
         task_id: str,
         user: AuthenticatedUser,
         approval_id: str,
-        execution_payload_override: dict[str, Any] | None = None,
     ) -> tuple[CopilotTaskRun, bool]:
         """Resume a WAITING_APPROVAL task from persistent SQLite checkpoint after re-verifying DB truth."""
         task = await self.get_task(tenant_id=tenant_id, task_id=task_id)
@@ -700,7 +761,7 @@ class CopilotOrchestrator:
         # Idempotent replay if task already SUCCEEDED via this exact consumed approval
         if task.status == TaskStatus.SUCCEEDED.value:
             ap = await self._approvals.get_approval(tenant_id=tenant_id, approval_id=approval_id)
-            if ap.task_id == task_id and ap.consumed_at is not None and not execution_payload_override:
+            if ap.task_id == task_id and ap.consumed_at is not None:
                 return task, True
             raise InvalidStateTransitionError(
                 entity="task",
@@ -772,7 +833,6 @@ class CopilotOrchestrator:
         resume_payload: dict[str, Any] = {
             "approval_id": approval_id,
             "executor_user": _serialize_user(user),
-            "execution_payload_override": execution_payload_override,
         }
 
         try:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -69,9 +70,11 @@ class PolicyEngine:
         *,
         approval_service: CopilotApprovalService,
         repo_root: Path,
+        git_branch_provider: Callable[[Path], str] = read_current_git_branch,
     ) -> None:
         self._approval_service = approval_service
         self._repo_root = repo_root
+        self._git_branch_provider = git_branch_provider
 
     async def authorize(
         self,
@@ -98,9 +101,9 @@ class PolicyEngine:
                 ),
             )
 
-        # 2. L3 isolated-branch guard (must never run on main/master or outside isolated branch)
+        # 2. L3 isolated-branch guard (must NEVER trust caller payload; always reads real repo branch)
         if permission_level == PermissionLevel.L3:
-            branch = str(ctx.get("git_branch") or read_current_git_branch(self._repo_root))
+            branch = str(self._git_branch_provider(self._repo_root))
             if not branch or branch in PROTECTED_GIT_BRANCHES:
                 return PolicyDecision(
                     allowed=False,

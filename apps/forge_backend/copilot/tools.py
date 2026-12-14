@@ -79,7 +79,6 @@ class ApplyGovernedChangeArgs(BaseModel):
     target_card_id: str = Field(..., min_length=2, max_length=64)
     change_summary: str = Field(..., min_length=2, max_length=240)
     dry_run_only: bool = True
-    simulate_failure: str | None = Field(default=None, max_length=64)
 
 
 class VerifyGovernedChangeArgs(BaseModel):
@@ -161,14 +160,6 @@ class CopilotToolRegistry:
             }
 
         async def _apply_governed_change(args: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
-            sim_fail = args.get("simulate_failure")
-            if sim_fail == "unknown_outcome":
-                raise UnknownSideEffectError("Simulated mid-flight interruption after side-effect dispatch.")
-            if sim_fail == "timeout":
-                await asyncio.sleep(5.0)
-            if sim_fail == "deterministic_error":
-                raise RuntimeError("Simulated deterministic L4 tool error after approval.")
-
             task_id = str(ctx["task_id"])
             self.mock_side_effect_counts[task_id] = self.mock_side_effect_counts.get(task_id, 0) + 1
             receipt_id = f"rcpt_{uuid.uuid4().hex[:12]}"

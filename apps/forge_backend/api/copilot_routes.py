@@ -33,7 +33,6 @@ class CopilotTaskResumeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     approval_id: str = Field(..., min_length=4, max_length=40)
-    execution_payload_override: dict[str, Any] | None = None
 
 
 class CopilotTaskCancelRequest(BaseModel):
@@ -238,7 +237,6 @@ def build_copilot_router(
             task_id=task_id,
             user=user,
             approval_id=req.approval_id,
-            execution_payload_override=req.execution_payload_override,
         )
         apr_id = await orchestrator.get_pending_approval_id(tenant_id=user.tenant_id, task_id=task.id)
         return _to_task_response(task, pending_approval_id=apr_id, idempotent_replay=replayed)
