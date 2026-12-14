@@ -30,6 +30,12 @@ class Settings(BaseSettings):
     seed_bundle_path: str = str(
         Path(__file__).resolve().parents[3] / "data" / "seed_datatables" / "default_bundle.json"
     )
+    tabletop_art_dir: str = str(
+        Path(__file__).resolve().parents[3] / "ue5_rift_echoes" / "RawAssets" / "TabletopArt"
+    )
+    forged_history_path: str = str(
+        Path(__file__).resolve().parents[3] / "ue5_rift_echoes" / "RawAssets" / "forged_cards_history.json"
+    )
 
 
 def get_settings() -> Settings:

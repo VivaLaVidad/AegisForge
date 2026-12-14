@@ -803,10 +803,9 @@ def create_app(
             "self_cost_hp": self_hp,
             "desc_zh": desc_zh,
         }
-        png_path = (
-            Path("D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt")
-            / f"T_{card_id}.png"
-        )
+        art_dir = Path(cfg.tabletop_art_dir)
+        art_dir.mkdir(parents=True, exist_ok=True)
+        png_path = art_dir / f"T_{card_id}.png"
         render_card_png(card_def, png_path)
         journal_entry = append_forged_card_journal(
             {
@@ -818,7 +817,8 @@ def create_app(
                 "crn_delta_win_rate": delta_wr,
                 "backlash_applied": has_backlash,
                 "drawback": drawback,
-            }
+            },
+            path=Path(cfg.forged_history_path),
         )
         return {
             "card": card_def,
@@ -908,10 +908,9 @@ def create_app(
             "break_power": 2,
             "desc_zh": desc_zh,
         }
-        png_path = (
-            Path("D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt")
-            / f"T_{card_id}.png"
-        )
+        art_dir = Path(cfg.tabletop_art_dir)
+        art_dir.mkdir(parents=True, exist_ok=True)
+        png_path = art_dir / f"T_{card_id}.png"
         render_card_png(card_def, png_path)
         journal_entry = append_forged_card_journal(
             {
@@ -921,7 +920,8 @@ def create_app(
                 "card_id": card_id,
                 "name_zh": fused_name,
                 "crn_delta_win_rate": delta_wr,
-            }
+            },
+            path=Path(cfg.forged_history_path),
         )
         return {
             "card": card_def,
