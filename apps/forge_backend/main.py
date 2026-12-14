@@ -10,6 +10,13 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
+from apps.forge_backend.api.copilot_routes import build_copilot_router, copilot_error_response
+from apps.forge_backend.copilot.approvals import CopilotApprovalService
+from apps.forge_backend.copilot.orchestrator import CopilotOrchestrator
+from apps.forge_backend.copilot.policy import PolicyEngine
+from apps.forge_backend.copilot.state_machine import CopilotError
+from apps.forge_backend.copilot.tools import CopilotToolRegistry
+from apps.forge_backend.copilot.trace import CopilotTraceService
 from apps.forge_backend.agents.config_validator import ConfigValidator
 from apps.forge_backend.agents.mystery_arena import (
     CombatTruthGraphInterrogator,
@@ -262,6 +269,26 @@ def create_app(
         sandbox_mode=cfg.sandbox_mode,
     )
     mcp_handler = JSONRPCMCPHandler(mcp_registry)
+    repo_root = Path(cfg.seed_bundle_path).resolve().parents[2]
+    copilot_trace = CopilotTraceService(db_manager.session_factory)
+    copilot_approvals = CopilotApprovalService(
+        db_manager.session_factory,
+        default_ttl_seconds=cfg.copilot_default_approval_ttl_seconds,
+    )
+    copilot_policy = PolicyEngine(approval_service=copilot_approvals, repo_root=repo_root)
+    copilot_tools = CopilotToolRegistry(
+        session_factory=db_manager.session_factory,
+        policy_engine=copilot_policy,
+        repo_root=repo_root,
+    )
+    copilot_orchestrator = CopilotOrchestrator(
+        session_factory=db_manager.session_factory,
+        checkpoint_db_path=cfg.copilot_checkpoint_db_path,
+        trace_service=copilot_trace,
+        approval_service=copilot_approvals,
+        tool_registry=copilot_tools,
+        default_approval_ttl_seconds=cfg.copilot_default_approval_ttl_seconds,
+    )
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -275,12 +302,37 @@ def create_app(
         version="2.0.0",
         lifespan=lifespan,
     )
+
+    @app.middleware("http")
+    async def attach_request_id(request: Request, call_next):
+        import uuid as _uuid
+
+        req_id = request.headers.get("X-Request-ID") or f"req_{_uuid.uuid4().hex[:16]}"
+        request.state.request_id = req_id
+        resp = await call_next(request)
+        resp.headers["X-Request-ID"] = req_id
+        return resp
+
+    app.add_exception_handler(CopilotError, copilot_error_response)
+    app.include_router(
+        build_copilot_router(
+            orchestrator=copilot_orchestrator,
+            approval_service=copilot_approvals,
+            trace_service=copilot_trace,
+        )
+    )
+
     app.state.settings = cfg
     app.state.db = db_manager
     app.state.adapter = adapter
     app.state.governance = governance_svc
     app.state.mcp_registry = mcp_registry
     app.state.mcp_handler = mcp_handler
+    app.state.copilot_orchestrator = copilot_orchestrator
+    app.state.copilot_approvals = copilot_approvals
+    app.state.copilot_policy = copilot_policy
+    app.state.copilot_tools = copilot_tools
+    app.state.copilot_trace = copilot_trace
 
     @app.get("/health")
     async def health() -> dict[str, Any]:

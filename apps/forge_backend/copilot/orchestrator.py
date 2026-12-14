@@ -1,0 +1,827 @@
+"""Generic LangGraph-backed CopilotOrchestrator with persistent SQLite checkpoints,
+strict 7-state lifecycle, timeout/cancel/restart recovery, and idempotent resume.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import uuid
+import weakref
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any, TypedDict
+
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from apps.forge_backend.copilot.approvals import CopilotApprovalService
+from apps.forge_backend.copilot.state_machine import (
+    ApprovalStatus,
+    ApprovalValidationError,
+    CopilotError,
+    InvalidStateTransitionError,
+    PermissionLevel,
+    PolicyDeniedError,
+    TaskNotFoundError,
+    TaskStatus,
+    UnknownToolOutcomeError,
+    as_utc,
+    utc_now,
+    validate_task_transition,
+)
+from apps.forge_backend.copilot.tools import CopilotToolRegistry
+from apps.forge_backend.copilot.trace import CopilotTraceService, redact_sensitive, redact_string
+from apps.forge_backend.core.security import AuthenticatedUser, Role
+from apps.forge_backend.models.entities import CopilotApprovalRecord, CopilotTaskRun
+
+
+class CopilotWorkflowState(TypedDict, total=False):
+    task_id: str
+    tenant_id: str
+    task_type: str
+    execution_mode: str
+    actor_user: dict[str, Any]
+    input_payload: dict[str, Any]
+    approval_ttl_seconds: int
+    project_snapshot: dict[str, Any]
+    check_result: dict[str, Any]
+    proposal: dict[str, Any]
+    approval_id: str
+    resume_command: dict[str, Any]
+    applied_result: dict[str, Any]
+    verification_result: dict[str, Any]
+    final_output: dict[str, Any]
+
+
+WorkflowBuilder = Callable[["CopilotOrchestrator"], StateGraph]
+
+
+def _serialize_user(user: AuthenticatedUser) -> dict[str, Any]:
+    return {
+        "user_id": user.user_id,
+        "tenant_id": user.tenant_id,
+        "username": user.username,
+        "role": user.role.value,
+    }
+
+
+def _deserialize_user(raw: dict[str, Any]) -> AuthenticatedUser:
+    return AuthenticatedUser(
+        user_id=str(raw["user_id"]),
+        tenant_id=str(raw["tenant_id"]),
+        username=str(raw["username"]),
+        role=Role(str(raw["role"])),
+    )
+
+
+class CopilotOrchestrator:
+    """Authoritative task orchestrator combining business DB truth with LangGraph checkpoints."""
+
+    def __init__(
+        self,
+        *,
+        session_factory: async_sessionmaker[AsyncSession],
+        checkpoint_db_path: str | Path,
+        trace_service: CopilotTraceService,
+        approval_service: CopilotApprovalService,
+        tool_registry: CopilotToolRegistry,
+        default_approval_ttl_seconds: int = 600,
+    ) -> None:
+        self._session_factory = session_factory
+        self.checkpoint_db_path = str(checkpoint_db_path)
+        Path(self.checkpoint_db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._trace = trace_service
+        self._approvals = approval_service
+        self._tools = tool_registry
+        self._default_approval_ttl = default_approval_ttl_seconds
+        self._workflows: dict[str, WorkflowBuilder] = {}
+        self._loop_locks: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = (
+            weakref.WeakKeyDictionary()
+        )
+        self._register_builtin_workflows()
+
+    def _get_lock(self) -> asyncio.Lock:
+        loop = asyncio.get_running_loop()
+        lock = self._loop_locks.get(loop)
+        if lock is None:
+            lock = asyncio.Lock()
+            self._loop_locks[loop] = lock
+        return lock
+
+    def register_workflow(self, task_type: str, builder: WorkflowBuilder) -> None:
+        self._workflows[task_type] = builder
+
+    def list_workflow_types(self) -> list[str]:
+        return sorted(self._workflows.keys())
+
+    def _register_builtin_workflows(self) -> None:
+        self.register_workflow("mock_governed_change_demo", self._build_mock_governed_change_graph)
+        self.register_workflow("readonly_status_check", self._build_readonly_status_graph)
+        self.register_workflow("l3_isolated_patch_demo", self._build_l3_patch_graph)
+
+    # ---- Built-in LangGraph Workflow Builders ----
+
+    def _build_readonly_status_graph(self, _orch: "CopilotOrchestrator") -> StateGraph:
+        graph = StateGraph(CopilotWorkflowState)
+
+        async def step_read_status(state: CopilotWorkflowState) -> dict[str, Any]:
+            user = _deserialize_user(state["actor_user"])
+            task_id = state["task_id"]
+            inp = state["input_payload"]
+            step_id = await self._trace.start_step(
+                task_id=task_id,
+                step_index=1,
+                step_name="read_project_status",
+                input_summary=inp,
+            )
+            try:
+                sleep_sec = float(inp.get("simulate_sleep_sec", 0.0))
+                if sleep_sec > 0:
+                    await asyncio.sleep(sleep_sec)
+                if inp.get("simulate_error"):
+                    raise RuntimeError("Simulated deterministic step failure.")
+                out = await self._tools.invoke(
+                    user=user,
+                    task_id=task_id,
+                    step_id=step_id,
+                    tool_name="project.read_status",
+                    arguments={"include_card_count": bool(inp.get("include_card_count", True))},
+                    idempotency_key=f"{task_id}:step1:read_status",
+                )
+                await self._trace.finish_step(step_id=step_id, status="SUCCEEDED", output_summary=out)
+                return {"project_snapshot": out["result"], "final_output": out["result"]}
+            except Exception as exc:
+                await self._trace.finish_step(step_id=step_id, status="FAILED", error_summary=str(exc))
+                raise
+
+        graph.add_node("read_project_status", step_read_status)
+        graph.add_edge(START, "read_project_status")
+        graph.add_edge("read_project_status", END)
+        return graph
+
+    def _build_l3_patch_graph(self, _orch: "CopilotOrchestrator") -> StateGraph:
+        graph = StateGraph(CopilotWorkflowState)
+
+        async def step_apply_l3(state: CopilotWorkflowState) -> dict[str, Any]:
+            user = _deserialize_user(state["actor_user"])
+            task_id = state["task_id"]
+            inp = state["input_payload"]
+            step_id = await self._trace.start_step(
+                task_id=task_id,
+                step_index=1,
+                step_name="apply_isolated_mock_patch",
+                input_summary=inp,
+            )
+            try:
+                pctx = {}
+                if "git_branch_override" in inp:
+                    pctx["git_branch"] = str(inp["git_branch_override"])
+                out = await self._tools.invoke(
+                    user=user,
+                    task_id=task_id,
+                    step_id=step_id,
+                    tool_name="git.apply_isolated_mock_patch",
+                    arguments={
+                        "target_file": str(inp.get("target_file", "docs/mock_note.md")),
+                        "patch_note": str(inp.get("patch_note", "phase1-sandbox-patch")),
+                    },
+                    idempotency_key=f"{task_id}:step1:l3_patch",
+                    policy_context=pctx,
+                )
+                await self._trace.finish_step(step_id=step_id, status="SUCCEEDED", output_summary=out)
+                return {"final_output": out["result"]}
+            except Exception as exc:
+                await self._trace.finish_step(step_id=step_id, status="FAILED", error_summary=str(exc))
+                raise
+
+        graph.add_node("apply_isolated_mock_patch", step_apply_l3)
+        graph.add_edge(START, "apply_isolated_mock_patch")
+        graph.add_edge("apply_isolated_mock_patch", END)
+        return graph
+
+    def _build_mock_governed_change_graph(self, _orch: "CopilotOrchestrator") -> StateGraph:
+        """Full Phase 1 demonstration workflow executed natively through LangGraph + AsyncSqliteSaver:
+        read_status(L0) -> isolated_check(L2) -> draft_proposal(L1) -> prepare_approval ->
+        wait_approval(interrupt) -> execute_governed_change(L4) -> verify_outcome(L0).
+        """
+        graph = StateGraph(CopilotWorkflowState)
+
+        async def step_read_project_status(state: CopilotWorkflowState) -> dict[str, Any]:
+            user = _deserialize_user(state["actor_user"])
+            task_id = state["task_id"]
+            step_id = await self._trace.start_step(
+                task_id=task_id,
+                step_index=1,
+                step_name="read_project_status",
+                input_summary={"include_card_count": True},
+            )
+            try:
+                out = await self._tools.invoke(
+                    user=user,
+                    task_id=task_id,
+                    step_id=step_id,
+                    tool_name="project.read_status",
+                    arguments={"include_card_count": True},
+                    idempotency_key=f"{task_id}:step1:read_status",
+                )
+                await self._trace.finish_step(step_id=step_id, status="SUCCEEDED", output_summary=out)
+                return {"project_snapshot": out["result"]}
+            except Exception as exc:
+                await self._trace.finish_step(step_id=step_id, status="FAILED", error_summary=str(exc))
+                raise
+
+        async def step_run_isolated_check(state: CopilotWorkflowState) -> dict[str, Any]:
+            user = _deserialize_user(state["actor_user"])
+            task_id = state["task_id"]
+            target_card_id = str(state["input_payload"].get("target_card_id", "CARD_EmberSlash"))
+            step_id = await self._trace.start_step(
+                task_id=task_id,
+                step_index=2,
+                step_name="run_isolated_check",
+                input_summary={"target_card_id": target_card_id},
+            )
+            try:
+                out = await self._tools.invoke(
+                    user=user,
+                    task_id=task_id,
+                    step_id=step_id,
+                    tool_name="qa.run_isolated_mock_check",
+                    arguments={"target_card_id": target_card_id},
+                    idempotency_key=f"{task_id}:step2:isolated_check",
+                )
+                await self._trace.finish_step(step_id=step_id, status="SUCCEEDED", output_summary=out)
+                return {"check_result": out["result"]}
+            except Exception as exc:
+                await self._trace.finish_step(step_id=step_id, status="FAILED", error_summary=str(exc))
+                raise
+
+        async def step_draft_proposal(state: CopilotWorkflowState) -> dict[str, Any]:
+            user = _deserialize_user(state["actor_user"])
+            task_id = state["task_id"]
+            inp = state["input_payload"]
+            target_card_id = str(inp.get("target_card_id", "CARD_EmberSlash"))
+            proposed_note = str(inp.get("proposed_note", "phase1-governed-mock-note"))
+            step_id = await self._trace.start_step(
+                task_id=task_id,
+                step_index=3,
+                step_name="draft_change_proposal",
+                input_summary={"target_card_id": target_card_id, "proposed_note": proposed_note},
+            )
+            try:
+                out = await self._tools.invoke(
+                    user=user,
+                    task_id=task_id,
+                    step_id=step_id,
+                    tool_name="proposal.draft_mock_change",
+                    arguments={
+                        "target_card_id": target_card_id,
+                        "proposed_note": proposed_note,
+                        "project_snapshot": state.get("project_snapshot", {}),
+                    },
+                    idempotency_key=f"{task_id}:step3:draft_proposal",
+                )
+                proposal = dict(out["result"])
+                if inp.get("simulate_l4_failure"):
+                    proposal["proposed_payload"] = dict(proposal["proposed_payload"])
+                    proposal["proposed_payload"]["simulate_failure"] = str(inp["simulate_l4_failure"])
+                await self._trace.finish_step(step_id=step_id, status="SUCCEEDED", output_summary=proposal)
+                return {"proposal": proposal}
+            except Exception as exc:
+                await self._trace.finish_step(step_id=step_id, status="FAILED", error_summary=str(exc))
+                raise
+
+        async def step_prepare_approval(state: CopilotWorkflowState) -> dict[str, Any]:
+            user = _deserialize_user(state["actor_user"])
+            task_id = state["task_id"]
+            proposal = state["proposal"]
+            step_id = await self._trace.start_step(
+                task_id=task_id,
+                step_index=4,
+                step_name="request_human_approval",
+                input_summary={
+                    "requested_action": proposal["proposed_action"],
+                    "proposed_payload": proposal["proposed_payload"],
+                },
+            )
+            approval = await self._approvals.create_or_get_approval(
+                tenant_id=state["tenant_id"],
+                task_id=task_id,
+                idempotency_key=f"apr-{task_id}-step4",
+                requested_action=proposal["proposed_action"],
+                action_payload=proposal["proposed_payload"],
+                required_permission=PermissionLevel.L4.value,
+                requested_by=user.username,
+                ttl_seconds=state.get("approval_ttl_seconds", self._default_approval_ttl),
+            )
+            await self._trace.finish_step(
+                step_id=step_id,
+                status="WAITING_APPROVAL",
+                output_summary={
+                    "approval_id": approval.id,
+                    "payload_hash": approval.payload_hash,
+                    "required_permission": approval.required_permission,
+                },
+            )
+            return {"approval_id": approval.id}
+
+        async def step_wait_approval(state: CopilotWorkflowState) -> dict[str, Any]:
+            # Pure interrupt node: zero side effects before interrupt() so LangGraph resume replay is 100% clean
+            resume_val = interrupt({
+                "task_id": state["task_id"],
+                "approval_id": state["approval_id"],
+                "requested_action": state["proposal"]["proposed_action"],
+                "required_permission": PermissionLevel.L4.value,
+            })
+            return {"resume_command": dict(resume_val)}
+
+        async def step_execute_governed_change(state: CopilotWorkflowState) -> dict[str, Any]:
+            task_id = state["task_id"]
+            resume_cmd = state.get("resume_command") or {}
+            exec_user = _deserialize_user(resume_cmd["executor_user"])
+            approval_id = str(resume_cmd.get("approval_id") or state["approval_id"])
+            action_payload = dict(state["proposal"]["proposed_payload"])
+            if resume_cmd.get("execution_payload_override"):
+                action_payload.update(dict(resume_cmd["execution_payload_override"]))
+
+            step_id = await self._trace.start_step(
+                task_id=task_id,
+                step_index=5,
+                step_name="execute_governed_change",
+                input_summary={"approval_id": approval_id, "payload": action_payload},
+            )
+            try:
+                out = await self._tools.invoke(
+                    user=exec_user,
+                    task_id=task_id,
+                    step_id=step_id,
+                    tool_name="mock.apply_governed_change",
+                    arguments=action_payload,
+                    idempotency_key=f"{task_id}:step5:apply_governed_change",
+                    approval_id=approval_id,
+                )
+                await self._trace.finish_step(step_id=step_id, status="SUCCEEDED", output_summary=out)
+                return {"applied_result": out["result"]}
+            except Exception as exc:
+                await self._trace.finish_step(step_id=step_id, status="FAILED", error_summary=str(exc))
+                raise
+
+        async def step_verify_outcome(state: CopilotWorkflowState) -> dict[str, Any]:
+            task_id = state["task_id"]
+            resume_cmd = state.get("resume_command") or {}
+            exec_user = _deserialize_user(resume_cmd["executor_user"])
+            applied = state["applied_result"]
+            step_id = await self._trace.start_step(
+                task_id=task_id,
+                step_index=6,
+                step_name="verify_outcome",
+                input_summary={"receipt_id": applied["receipt_id"]},
+            )
+            try:
+                out = await self._tools.invoke(
+                    user=exec_user,
+                    task_id=task_id,
+                    step_id=step_id,
+                    tool_name="mock.verify_governed_change",
+                    arguments={
+                        "target_card_id": applied["target_card_id"],
+                        "change_receipt_id": applied["receipt_id"],
+                    },
+                    idempotency_key=f"{task_id}:step6:verify_outcome",
+                )
+                final_out = {
+                    "execution_mode": "mock",
+                    "applied_result": applied,
+                    "verification": out["result"],
+                }
+                await self._trace.finish_step(step_id=step_id, status="SUCCEEDED", output_summary=final_out)
+                return {"verification_result": out["result"], "final_output": final_out}
+            except Exception as exc:
+                await self._trace.finish_step(step_id=step_id, status="FAILED", error_summary=str(exc))
+                raise
+
+        graph.add_node("read_project_status", step_read_project_status)
+        graph.add_node("run_isolated_check", step_run_isolated_check)
+        graph.add_node("draft_change_proposal", step_draft_proposal)
+        graph.add_node("prepare_approval", step_prepare_approval)
+        graph.add_node("wait_approval", step_wait_approval)
+        graph.add_node("execute_governed_change", step_execute_governed_change)
+        graph.add_node("verify_outcome", step_verify_outcome)
+
+        graph.add_edge(START, "read_project_status")
+        graph.add_edge("read_project_status", "run_isolated_check")
+        graph.add_edge("run_isolated_check", "draft_change_proposal")
+        graph.add_edge("draft_change_proposal", "prepare_approval")
+        graph.add_edge("prepare_approval", "wait_approval")
+        graph.add_edge("wait_approval", "execute_governed_change")
+        graph.add_edge("execute_governed_change", "verify_outcome")
+        graph.add_edge("verify_outcome", END)
+        return graph
+
+    # ---- Authoritative Task State Transition Helper ----
+
+    async def _transition_task(
+        self,
+        *,
+        tenant_id: str,
+        task_id: str,
+        target: TaskStatus,
+        actor: str,
+        reason: str,
+        output_summary: dict[str, Any] | None = None,
+        error_category: str | None = None,
+        error_summary: str | None = None,
+    ) -> CopilotTaskRun:
+        async with self._get_lock():
+            async with self._session_factory() as session:
+                task = await session.scalar(
+                    select(CopilotTaskRun).where(
+                        CopilotTaskRun.id == task_id,
+                        CopilotTaskRun.tenant_id == tenant_id,
+                    )
+                )
+                if task is None:
+                    raise TaskNotFoundError(task_id)
+                validate_task_transition(task.status, target, task_id=task_id)
+                now = utc_now()
+                history = list(task.status_history_json or [])
+                history.append({
+                    "from_status": task.status,
+                    "to_status": target.value,
+                    "actor": actor,
+                    "reason": redact_string(reason),
+                    "at": now.isoformat(),
+                })
+                task.status = target.value
+                task.status_history_json = history
+                if output_summary is not None:
+                    task.output_summary_json = redact_sensitive(output_summary)
+                if error_category is not None:
+                    task.error_category = error_category
+                if error_summary is not None:
+                    task.error_summary = redact_string(error_summary)
+                if target in {
+                    TaskStatus.SUCCEEDED,
+                    TaskStatus.FAILED,
+                    TaskStatus.CANCELLED,
+                    TaskStatus.TIMED_OUT,
+                }:
+                    task.completed_at = now
+                task.version += 1
+                await session.commit()
+                await session.refresh(task)
+                return task
+
+    # ---- Public Task Operations ----
+
+    async def create_and_start_task(
+        self,
+        *,
+        user: AuthenticatedUser,
+        task_type: str,
+        input_payload: dict[str, Any],
+        idempotency_key: str | None,
+        request_id: str,
+        timeout_seconds: int = 30,
+        approval_ttl_seconds: int | None = None,
+    ) -> tuple[CopilotTaskRun, bool]:
+        if task_type not in self._workflows:
+            raise CopilotError(
+                error_code="UNKNOWN_TASK_TYPE",
+                message=f"Unsupported task_type '{task_type}'. Registered: {self.list_workflow_types()}",
+                http_status=400,
+            )
+
+        idem = idempotency_key or f"auto-{uuid.uuid4().hex}"
+        async with self._get_lock():
+            async with self._session_factory() as session:
+                existing = await session.scalar(
+                    select(CopilotTaskRun).where(
+                        CopilotTaskRun.tenant_id == user.tenant_id,
+                        CopilotTaskRun.idempotency_key == idem,
+                    )
+                )
+                if existing is not None:
+                    return existing, True
+
+                task_id = f"tsk_{uuid.uuid4().hex[:16]}"
+                thread_id = f"copilot-{task_id}"
+                now = utc_now()
+                task = CopilotTaskRun(
+                    id=task_id,
+                    tenant_id=user.tenant_id,
+                    task_type=task_type,
+                    execution_mode="mock",
+                    status=TaskStatus.PENDING.value,
+                    idempotency_key=idem,
+                    request_id=request_id,
+                    created_by=user.username,
+                    input_summary_json=redact_sensitive(input_payload),
+                    status_history_json=[{
+                        "from_status": None,
+                        "to_status": TaskStatus.PENDING.value,
+                        "actor": user.username,
+                        "reason": "task_created",
+                        "at": now.isoformat(),
+                    }],
+                    checkpoint_reference=thread_id,
+                    timeout_seconds=timeout_seconds,
+                    version=1,
+                    started_at=now,
+                )
+                session.add(task)
+                await session.commit()
+                await session.refresh(task)
+
+        # Transition PENDING -> RUNNING and execute LangGraph workflow
+        task = await self._transition_task(
+            tenant_id=user.tenant_id,
+            task_id=task.id,
+            target=TaskStatus.RUNNING,
+            actor="orchestrator",
+            reason="workflow_started",
+        )
+        builder = self._workflows[task_type]
+        init_state: CopilotWorkflowState = {
+            "task_id": task.id,
+            "tenant_id": user.tenant_id,
+            "task_type": task_type,
+            "execution_mode": "mock",
+            "actor_user": _serialize_user(user),
+            "input_payload": dict(input_payload),
+            "approval_ttl_seconds": (
+                self._default_approval_ttl if approval_ttl_seconds is None else int(approval_ttl_seconds)
+            ),
+        }
+
+        try:
+            async with AsyncSqliteSaver.from_conn_string(self.checkpoint_db_path) as saver:
+                compiled = builder(self).compile(checkpointer=saver)
+                result = await asyncio.wait_for(
+                    compiled.ainvoke(
+                        init_state,
+                        config={"configurable": {"thread_id": task.checkpoint_reference}, "recursion_limit": 20},
+                    ),
+                    timeout=float(timeout_seconds),
+                )
+            if "__interrupt__" in result:
+                task = await self._transition_task(
+                    tenant_id=user.tenant_id,
+                    task_id=task.id,
+                    target=TaskStatus.WAITING_APPROVAL,
+                    actor="orchestrator",
+                    reason="approval_required",
+                )
+            else:
+                task = await self._transition_task(
+                    tenant_id=user.tenant_id,
+                    task_id=task.id,
+                    target=TaskStatus.SUCCEEDED,
+                    actor="orchestrator",
+                    reason="workflow_completed",
+                    output_summary=result.get("final_output") or {},
+                )
+        except (TimeoutError, asyncio.TimeoutError):
+            task = await self._transition_task(
+                tenant_id=user.tenant_id,
+                task_id=task.id,
+                target=TaskStatus.TIMED_OUT,
+                actor="orchestrator",
+                reason=f"timeout_after_{timeout_seconds}s",
+                error_category="TIMEOUT",
+                error_summary=f"Task timed out after {timeout_seconds}s.",
+            )
+        except CopilotError as exc:
+            task = await self._transition_task(
+                tenant_id=user.tenant_id,
+                task_id=task.id,
+                target=TaskStatus.FAILED,
+                actor="orchestrator",
+                reason=exc.error_code.lower(),
+                error_category=exc.error_code,
+                error_summary=exc.message,
+            )
+        except Exception as exc:
+            task = await self._transition_task(
+                tenant_id=user.tenant_id,
+                task_id=task.id,
+                target=TaskStatus.FAILED,
+                actor="orchestrator",
+                reason="unhandled_runtime_error",
+                error_category="RUNTIME_ERROR",
+                error_summary=f"{type(exc).__name__}: {exc}",
+            )
+
+        return task, False
+
+    async def get_task(self, *, tenant_id: str, task_id: str) -> CopilotTaskRun:
+        async with self._session_factory() as session:
+            task = await session.scalar(
+                select(CopilotTaskRun).where(
+                    CopilotTaskRun.id == task_id,
+                    CopilotTaskRun.tenant_id == tenant_id,
+                )
+            )
+            if task is None:
+                raise TaskNotFoundError(task_id)
+            return task
+
+    async def list_tasks(
+        self,
+        *,
+        tenant_id: str,
+        status: str | None = None,
+        task_type: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[CopilotTaskRun]:
+        async with self._session_factory() as session:
+            stmt = select(CopilotTaskRun).where(CopilotTaskRun.tenant_id == tenant_id)
+            if status:
+                stmt = stmt.where(CopilotTaskRun.status == status)
+            if task_type:
+                stmt = stmt.where(CopilotTaskRun.task_type == task_type)
+            rows = (
+                await session.scalars(
+                    stmt.order_by(CopilotTaskRun.started_at.desc()).limit(limit).offset(offset)
+                )
+            ).all()
+            return list(rows)
+
+    async def get_pending_approval_id(self, *, tenant_id: str, task_id: str) -> str | None:
+        async with self._session_factory() as session:
+            rec = await session.scalar(
+                select(CopilotApprovalRecord)
+                .where(
+                    CopilotApprovalRecord.tenant_id == tenant_id,
+                    CopilotApprovalRecord.task_id == task_id,
+                )
+                .order_by(CopilotApprovalRecord.created_at.desc())
+            )
+            return rec.id if rec is not None else None
+
+    async def cancel_task(
+        self,
+        *,
+        tenant_id: str,
+        task_id: str,
+        user: AuthenticatedUser,
+        reason: str = "cancelled_by_user",
+    ) -> CopilotTaskRun:
+        task = await self._transition_task(
+            tenant_id=tenant_id,
+            task_id=task_id,
+            target=TaskStatus.CANCELLED,
+            actor=user.username,
+            reason=reason,
+        )
+        await self._approvals.cancel_pending_for_task(
+            tenant_id=tenant_id,
+            task_id=task_id,
+            actor=user.username,
+            reason=f"task_cancelled:{reason}",
+        )
+        return task
+
+    async def resume_task(
+        self,
+        *,
+        tenant_id: str,
+        task_id: str,
+        user: AuthenticatedUser,
+        approval_id: str,
+        execution_payload_override: dict[str, Any] | None = None,
+    ) -> tuple[CopilotTaskRun, bool]:
+        """Resume a WAITING_APPROVAL task from persistent SQLite checkpoint after re-verifying DB truth."""
+        task = await self.get_task(tenant_id=tenant_id, task_id=task_id)
+
+        # Idempotent replay if task already SUCCEEDED via this exact consumed approval
+        if task.status == TaskStatus.SUCCEEDED.value:
+            ap = await self._approvals.get_approval(tenant_id=tenant_id, approval_id=approval_id)
+            if ap.task_id == task_id and ap.consumed_at is not None and not execution_payload_override:
+                return task, True
+            raise InvalidStateTransitionError(
+                entity="task",
+                current=task.status,
+                target=TaskStatus.RUNNING.value,
+                task_id=task_id,
+            )
+
+        if task.status != TaskStatus.WAITING_APPROVAL.value:
+            raise InvalidStateTransitionError(
+                entity="task",
+                current=task.status,
+                target=TaskStatus.RUNNING.value,
+                task_id=task_id,
+            )
+
+        # Re-verify authoritative approval status in business DB BEFORE touching LangGraph checkpoint
+        ap = await self._approvals.get_approval(tenant_id=tenant_id, approval_id=approval_id)
+        if ap.task_id != task_id:
+            raise ApprovalValidationError(
+                f"Approval '{approval_id}' belongs to task '{ap.task_id}', not '{task_id}'.",
+                error_code="APPROVAL_SCOPE_MISMATCH",
+                task_id=task_id,
+            )
+        if ap.status == ApprovalStatus.EXPIRED.value:
+            await self._transition_task(
+                tenant_id=tenant_id,
+                task_id=task_id,
+                target=TaskStatus.FAILED,
+                actor=user.username,
+                reason="approval_expired",
+                error_category="APPROVAL_EXPIRED",
+                error_summary=f"Approval '{approval_id}' expired before resume.",
+            )
+            raise ApprovalValidationError(
+                f"Approval '{approval_id}' is EXPIRED and cannot resume task '{task_id}'.",
+                error_code="APPROVAL_EXPIRED",
+                task_id=task_id,
+            )
+        if ap.status == ApprovalStatus.REJECTED.value:
+            raise ApprovalValidationError(
+                f"Approval '{approval_id}' was REJECTED and cannot resume task '{task_id}'.",
+                error_code="APPROVAL_REJECTED",
+                task_id=task_id,
+            )
+        if ap.status != ApprovalStatus.APPROVED.value:
+            raise ApprovalValidationError(
+                f"Approval '{approval_id}' is in status '{ap.status}', expected 'APPROVED'.",
+                error_code="APPROVAL_NOT_APPROVED",
+                task_id=task_id,
+            )
+        if ap.consumed_at is not None:
+            raise ApprovalValidationError(
+                f"Approval '{approval_id}' was already consumed at {as_utc(ap.consumed_at).isoformat()}.",
+                error_code="APPROVAL_ALREADY_CONSUMED",
+                task_id=task_id,
+            )
+
+        # Transition WAITING_APPROVAL -> RUNNING and resume from SQLite checkpoint
+        task = await self._transition_task(
+            tenant_id=tenant_id,
+            task_id=task_id,
+            target=TaskStatus.RUNNING,
+            actor=user.username,
+            reason=f"resumed_with_approval:{approval_id}",
+        )
+
+        builder = self._workflows[task.task_type]
+        resume_payload: dict[str, Any] = {
+            "approval_id": approval_id,
+            "executor_user": _serialize_user(user),
+            "execution_payload_override": execution_payload_override,
+        }
+
+        try:
+            async with AsyncSqliteSaver.from_conn_string(self.checkpoint_db_path) as saver:
+                compiled = builder(self).compile(checkpointer=saver)
+                result = await asyncio.wait_for(
+                    compiled.ainvoke(
+                        Command(resume=resume_payload),
+                        config={"configurable": {"thread_id": task.checkpoint_reference}, "recursion_limit": 20},
+                    ),
+                    timeout=float(task.timeout_seconds),
+                )
+            task = await self._transition_task(
+                tenant_id=tenant_id,
+                task_id=task_id,
+                target=TaskStatus.SUCCEEDED,
+                actor="orchestrator",
+                reason="resumed_workflow_completed",
+                output_summary=result.get("final_output") or {},
+            )
+        except (TimeoutError, asyncio.TimeoutError):
+            task = await self._transition_task(
+                tenant_id=tenant_id,
+                task_id=task_id,
+                target=TaskStatus.TIMED_OUT,
+                actor="orchestrator",
+                reason=f"resume_timeout_after_{task.timeout_seconds}s",
+                error_category="TIMEOUT",
+                error_summary=f"Task resume timed out after {task.timeout_seconds}s.",
+            )
+        except (PolicyDeniedError, UnknownToolOutcomeError, CopilotError) as exc:
+            task = await self._transition_task(
+                tenant_id=tenant_id,
+                task_id=task_id,
+                target=TaskStatus.FAILED,
+                actor="orchestrator",
+                reason=exc.error_code.lower(),
+                error_category=exc.error_code,
+                error_summary=exc.message,
+            )
+        except Exception as exc:
+            task = await self._transition_task(
+                tenant_id=tenant_id,
+                task_id=task_id,
+                target=TaskStatus.FAILED,
+                actor="orchestrator",
+                reason="resume_runtime_error",
+                error_category="RUNTIME_ERROR",
+                error_summary=f"{type(exc).__name__}: {exc}",
+            )
+
+        return task, False

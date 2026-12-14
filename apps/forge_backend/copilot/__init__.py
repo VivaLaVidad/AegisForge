@@ -1,6 +1,7 @@
 """Phase 1 CopilotOrchestrator, L0-L4 Policy Engine, Approval Service, and Trace Ledger."""
 
 from apps.forge_backend.copilot.approvals import CopilotApprovalService
+from apps.forge_backend.copilot.orchestrator import CopilotOrchestrator
 from apps.forge_backend.copilot.policy import PolicyDecision, PolicyEngine
 from apps.forge_backend.copilot.provider import DeterministicStubProvider, ProposalProvider
 from apps.forge_backend.copilot.state_machine import (
