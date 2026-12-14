@@ -191,7 +191,9 @@ def build_copilot_router(
         )
         if replayed:
             response.status_code = status.HTTP_200_OK
-        apr_id = await orchestrator.get_pending_approval_id(tenant_id=user.tenant_id, task_id=task.id)
+        apr_id = await orchestrator.get_pending_approval_id(
+            tenant_id=user.tenant_id, task_id=task.id, task_status=task.status
+        )
         return _to_task_response(task, pending_approval_id=apr_id, idempotent_replay=replayed)
 
     @router.get("/tasks", response_model=list[CopilotTaskResponse])
@@ -210,11 +212,8 @@ def build_copilot_router(
             limit=limit,
             offset=offset,
         )
-        out: list[CopilotTaskResponse] = []
-        for t in rows:
-            apr_id = await orchestrator.get_pending_approval_id(tenant_id=user.tenant_id, task_id=t.id)
-            out.append(_to_task_response(t, pending_approval_id=apr_id))
-        return out
+        apr_map = await orchestrator.get_pending_approval_ids_map(tenant_id=user.tenant_id, tasks=rows)
+        return [_to_task_response(t, pending_approval_id=apr_map.get(t.id)) for t in rows]
 
     @router.get("/tasks/{task_id}", response_model=CopilotTaskResponse)
     async def get_task(
@@ -222,7 +221,9 @@ def build_copilot_router(
         user: AuthenticatedUser = Depends(get_current_user),
     ) -> CopilotTaskResponse:
         task = await orchestrator.get_task(tenant_id=user.tenant_id, task_id=task_id, user=user)
-        apr_id = await orchestrator.get_pending_approval_id(tenant_id=user.tenant_id, task_id=task.id)
+        apr_id = await orchestrator.get_pending_approval_id(
+            tenant_id=user.tenant_id, task_id=task.id, task_status=task.status
+        )
         return _to_task_response(task, pending_approval_id=apr_id)
 
     @router.post("/tasks/{task_id}/resume", response_model=CopilotTaskResponse)
@@ -239,7 +240,9 @@ def build_copilot_router(
             user=user,
             approval_id=req.approval_id,
         )
-        apr_id = await orchestrator.get_pending_approval_id(tenant_id=user.tenant_id, task_id=task.id)
+        apr_id = await orchestrator.get_pending_approval_id(
+            tenant_id=user.tenant_id, task_id=task.id, task_status=task.status
+        )
         return _to_task_response(task, pending_approval_id=apr_id, idempotent_replay=replayed)
 
     @router.post("/tasks/{task_id}/cancel", response_model=CopilotTaskResponse)
@@ -256,7 +259,9 @@ def build_copilot_router(
             user=user,
             reason=req.reason,
         )
-        apr_id = await orchestrator.get_pending_approval_id(tenant_id=user.tenant_id, task_id=task.id)
+        apr_id = await orchestrator.get_pending_approval_id(
+            tenant_id=user.tenant_id, task_id=task.id, task_status=task.status
+        )
         return _to_task_response(task, pending_approval_id=apr_id)
 
     @router.get("/tasks/{task_id}/trace")

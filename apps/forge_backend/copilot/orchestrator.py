@@ -895,17 +895,101 @@ class CopilotOrchestrator:
             ).all()
             return list(rows)
 
-    async def get_pending_approval_id(self, *, tenant_id: str, task_id: str) -> str | None:
+    async def get_pending_approval_id(
+        self,
+        *,
+        tenant_id: str,
+        task_id: str,
+        task_status: str | None = None,
+    ) -> str | None:
+        if task_status is not None and task_status != TaskStatus.WAITING_APPROVAL.value:
+            return None
         async with self._session_factory() as session:
+            if task_status is None:
+                st = await session.scalar(
+                    select(CopilotTaskRun.status).where(
+                        CopilotTaskRun.id == task_id,
+                        CopilotTaskRun.tenant_id == tenant_id,
+                    )
+                )
+                if st != TaskStatus.WAITING_APPROVAL.value:
+                    return None
             rec = await session.scalar(
                 select(CopilotApprovalRecord)
                 .where(
                     CopilotApprovalRecord.tenant_id == tenant_id,
                     CopilotApprovalRecord.task_id == task_id,
+                    CopilotApprovalRecord.status == ApprovalStatus.PENDING.value,
+                    CopilotApprovalRecord.consumed_at.is_(None),
                 )
                 .order_by(CopilotApprovalRecord.created_at.desc())
             )
-            return rec.id if rec is not None else None
+            if rec is None:
+                return None
+            exp = as_utc(rec.expires_at)
+            if exp is not None and utc_now() >= exp:
+                await session.execute(
+                    update(CopilotApprovalRecord)
+                    .where(
+                        CopilotApprovalRecord.id == rec.id,
+                        CopilotApprovalRecord.tenant_id == tenant_id,
+                        CopilotApprovalRecord.status == ApprovalStatus.PENDING.value,
+                        CopilotApprovalRecord.version == rec.version,
+                    )
+                    .values(status=ApprovalStatus.EXPIRED.value, version=rec.version + 1)
+                )
+                await session.commit()
+                return None
+            return rec.id
+
+    async def get_pending_approval_ids_map(
+        self,
+        *,
+        tenant_id: str,
+        tasks: list[CopilotTaskRun],
+    ) -> dict[str, str | None]:
+        """Batch-resolve active PENDING approvals for WAITING_APPROVAL tasks in a single query."""
+        waiting_ids = [t.id for t in tasks if t.status == TaskStatus.WAITING_APPROVAL.value]
+        if not waiting_ids:
+            return {}
+        now = utc_now()
+        result: dict[str, str | None] = {}
+        async with self._session_factory() as session:
+            rows = (
+                await session.scalars(
+                    select(CopilotApprovalRecord)
+                    .where(
+                        CopilotApprovalRecord.tenant_id == tenant_id,
+                        CopilotApprovalRecord.task_id.in_(waiting_ids),
+                        CopilotApprovalRecord.status == ApprovalStatus.PENDING.value,
+                        CopilotApprovalRecord.consumed_at.is_(None),
+                    )
+                    .order_by(CopilotApprovalRecord.created_at.desc())
+                )
+            ).all()
+            expired_ids: list[str] = []
+            for rec in rows:
+                exp = as_utc(rec.expires_at)
+                if exp is not None and now >= exp:
+                    expired_ids.append(rec.id)
+                    continue
+                if rec.task_id not in result:
+                    result[rec.task_id] = rec.id
+            if expired_ids:
+                await session.execute(
+                    update(CopilotApprovalRecord)
+                    .where(
+                        CopilotApprovalRecord.tenant_id == tenant_id,
+                        CopilotApprovalRecord.id.in_(expired_ids),
+                        CopilotApprovalRecord.status == ApprovalStatus.PENDING.value,
+                    )
+                    .values(
+                        status=ApprovalStatus.EXPIRED.value,
+                        version=CopilotApprovalRecord.version + 1,
+                    )
+                )
+                await session.commit()
+        return result
 
     async def cancel_task(
         self,
