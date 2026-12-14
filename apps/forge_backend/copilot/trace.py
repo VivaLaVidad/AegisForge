@@ -1,0 +1,252 @@
+"""Sensitive-field redaction, canonical payload hashing, and JSON Trace export for Phase 1."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import uuid
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from apps.forge_backend.copilot.state_machine import TaskNotFoundError, as_utc, utc_now
+from apps.forge_backend.models.entities import (
+    CopilotApprovalRecord,
+    CopilotTaskRun,
+    CopilotTaskStep,
+    CopilotToolCall,
+)
+
+_SENSITIVE_KEY_TOKENS: tuple[str, ...] = (
+    "password",
+    "passwd",
+    "secret",
+    "token",
+    "api_key",
+    "apikey",
+    "authorization",
+    "cookie",
+    "private_key",
+    "access_key",
+    "credential",
+)
+
+_SECRET_VALUE_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"Bearer\s+[A-Za-z0-9._\-+/=]+", re.IGNORECASE),
+    re.compile(r"\bsk-[A-Za-z0-9_\-]{12,}\b"),
+    re.compile(r"\beyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\b"),
+)
+
+
+def canonical_payload_hash(payload: dict[str, Any]) -> str:
+    """Compute deterministic SHA-256 over canonical JSON for approval anti-tampering."""
+    serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
+def redact_string(text: str) -> str:
+    out = text
+    for pat in _SECRET_VALUE_PATTERNS:
+        out = pat.sub("[REDACTED_SECRET]", out)
+    return out
+
+
+def redact_sensitive(value: Any) -> Any:
+    """Recursively scrub sensitive keys and secret token patterns before persisting or exporting."""
+    if isinstance(value, dict):
+        cleaned: dict[str, Any] = {}
+        for k, v in value.items():
+            key_lower = str(k).lower()
+            if any(tok in key_lower for tok in _SENSITIVE_KEY_TOKENS):
+                cleaned[str(k)] = "[REDACTED]"
+            else:
+                cleaned[str(k)] = redact_sensitive(v)
+        return cleaned
+    if isinstance(value, list):
+        return [redact_sensitive(item) for item in value]
+    if isinstance(value, tuple):
+        return [redact_sensitive(item) for item in value]
+    if isinstance(value, str):
+        return redact_string(value)
+    return value
+
+
+def _iso(dt: Any) -> str | None:
+    norm = as_utc(dt)
+    return norm.isoformat() if norm is not None else None
+
+
+class CopilotTraceService:
+    """Persists step traces and exports full redacted JSON task traces."""
+
+    def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
+        self._session_factory = session_factory
+
+    async def start_step(
+        self,
+        *,
+        task_id: str,
+        step_index: int,
+        step_name: str,
+        input_summary: dict[str, Any],
+        retry_count: int = 0,
+    ) -> str:
+        step_id = f"stp_{uuid.uuid4().hex[:16]}"
+        async with self._session_factory() as session:
+            row = CopilotTaskStep(
+                id=step_id,
+                task_id=task_id,
+                step_index=step_index,
+                step_name=step_name,
+                status="RUNNING",
+                input_summary_json=redact_sensitive(input_summary),
+                retry_count=retry_count,
+                started_at=utc_now(),
+            )
+            session.add(row)
+            await session.commit()
+        return step_id
+
+    async def finish_step(
+        self,
+        *,
+        step_id: str,
+        status: str,
+        output_summary: dict[str, Any] | None = None,
+        error_summary: str | None = None,
+    ) -> None:
+        async with self._session_factory() as session:
+            row = await session.get(CopilotTaskStep, step_id)
+            if row is None:
+                return
+            row.status = status
+            if output_summary is not None:
+                row.output_summary_json = redact_sensitive(output_summary)
+            if error_summary is not None:
+                row.error_summary = redact_string(error_summary)
+            row.completed_at = utc_now()
+            await session.commit()
+
+    async def export_task_trace(self, *, tenant_id: str, task_id: str) -> dict[str, Any]:
+        """Export complete, redacted, self-contained JSON trace for audit & evaluation."""
+        async with self._session_factory() as session:
+            task = await session.scalar(
+                select(CopilotTaskRun).where(
+                    CopilotTaskRun.id == task_id,
+                    CopilotTaskRun.tenant_id == tenant_id,
+                )
+            )
+            if task is None:
+                raise TaskNotFoundError(task_id)
+
+            steps = (
+                await session.scalars(
+                    select(CopilotTaskStep)
+                    .where(CopilotTaskStep.task_id == task_id)
+                    .order_by(CopilotTaskStep.step_index.asc(), CopilotTaskStep.started_at.asc())
+                )
+            ).all()
+
+            tool_calls = (
+                await session.scalars(
+                    select(CopilotToolCall)
+                    .where(CopilotToolCall.task_id == task_id)
+                    .order_by(CopilotToolCall.created_at.asc())
+                )
+            ).all()
+
+            approvals = (
+                await session.scalars(
+                    select(CopilotApprovalRecord)
+                    .where(CopilotApprovalRecord.task_id == task_id)
+                    .order_by(CopilotApprovalRecord.created_at.asc())
+                )
+            ).all()
+
+        trace_doc: dict[str, Any] = {
+            "schema_version": "copilot-trace-v1",
+            "exported_at": utc_now().isoformat(),
+            "task": {
+                "task_id": task.id,
+                "task_type": task.task_type,
+                "execution_mode": task.execution_mode,
+                "status": task.status,
+                "request_id": task.request_id,
+                "created_by": task.created_by,
+                "idempotency_key": task.idempotency_key,
+                "checkpoint_reference": task.checkpoint_reference,
+                "input_summary": redact_sensitive(task.input_summary_json),
+                "output_summary": redact_sensitive(task.output_summary_json),
+                "error_category": task.error_category,
+                "error_summary": redact_string(task.error_summary) if task.error_summary else None,
+                "token_usage": None,  # Phase 1 never fabricates LLM token counts
+                "started_at": _iso(task.started_at),
+                "completed_at": _iso(task.completed_at),
+                "status_history": redact_sensitive(task.status_history_json),
+            },
+            "steps": [
+                {
+                    "step_id": s.id,
+                    "step_index": s.step_index,
+                    "step_name": s.step_name,
+                    "status": s.status,
+                    "input_summary": redact_sensitive(s.input_summary_json),
+                    "output_summary": redact_sensitive(s.output_summary_json),
+                    "retry_count": s.retry_count,
+                    "error_summary": redact_string(s.error_summary) if s.error_summary else None,
+                    "started_at": _iso(s.started_at),
+                    "completed_at": _iso(s.completed_at),
+                }
+                for s in steps
+            ],
+            "tool_calls": [
+                {
+                    "tool_call_id": tc.id,
+                    "step_id": tc.step_id,
+                    "actor_user_id": tc.actor_user_id,
+                    "tool_name": tc.tool_name,
+                    "idempotency_key": tc.idempotency_key,
+                    "arguments_summary": redact_sensitive(tc.arguments_summary_json),
+                    "payload_sha256": tc.payload_sha256,
+                    "permission_level": tc.permission_level,
+                    "authorization_result": tc.authorization_result,
+                    "authorization_reason": tc.authorization_reason,
+                    "approval_id": tc.approval_id,
+                    "execution_status": tc.execution_status,
+                    "result_summary": redact_sensitive(tc.result_summary_json),
+                    "duration_ms": tc.duration_ms,
+                    "error_summary": redact_string(tc.error_summary) if tc.error_summary else None,
+                    "created_at": _iso(tc.created_at),
+                }
+                for tc in tool_calls
+            ],
+            "approvals": [
+                {
+                    "approval_id": ap.id,
+                    "task_id": ap.task_id,
+                    "requested_action": ap.requested_action,
+                    "action_payload": redact_sensitive(ap.action_payload_json),
+                    "payload_hash": ap.payload_hash,
+                    "required_permission": ap.required_permission,
+                    "requested_by": ap.requested_by,
+                    "status": ap.status,
+                    "created_at": _iso(ap.created_at),
+                    "expires_at": _iso(ap.expires_at),
+                    "reviewed_by": ap.reviewed_by,
+                    "reviewed_at": _iso(ap.reviewed_at),
+                    "review_reason": redact_string(ap.review_reason) if ap.review_reason else None,
+                    "consumed_at": _iso(ap.consumed_at),
+                }
+                for ap in approvals
+            ],
+            "summary": {
+                "total_steps": len(steps),
+                "total_tool_calls": len(tool_calls),
+                "denied_tool_calls": sum(1 for tc in tool_calls if tc.authorization_result == "DENIED"),
+                "approvals_count": len(approvals),
+                "has_unknown_outcome": any(tc.execution_status == "UNKNOWN_OUTCOME" for tc in tool_calls),
+            },
+        }
+        return trace_doc
