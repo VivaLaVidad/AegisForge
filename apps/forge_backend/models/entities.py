@@ -228,6 +228,7 @@ class CopilotTaskRun(Base):
     execution_mode: Mapped[str] = mapped_column(String(16), nullable=False, default="mock")
     status: Mapped[str] = mapped_column(String(24), nullable=False, index=True, default="PENDING")
     idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    request_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     request_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     created_by: Mapped[str] = mapped_column(String(64), nullable=False)
     input_summary_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)

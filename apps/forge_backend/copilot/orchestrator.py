@@ -16,9 +16,11 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from apps.forge_backend.copilot.approvals import CopilotApprovalService
+from apps.forge_backend.copilot.canonical import compute_canonical_hash
 from apps.forge_backend.copilot.policy import (
     assert_can_cancel_task,
     assert_can_read_task,
@@ -28,6 +30,7 @@ from apps.forge_backend.copilot.state_machine import (
     ApprovalStatus,
     ApprovalValidationError,
     CopilotError,
+    IdempotencyConflictError,
     InvalidStateTransitionError,
     PermissionLevel,
     PolicyDeniedError,
@@ -35,6 +38,7 @@ from apps.forge_backend.copilot.state_machine import (
     TaskStatus,
     UnknownToolOutcomeError,
     as_utc,
+    is_unique_constraint_violation,
     utc_now,
     validate_task_transition,
 )
@@ -567,6 +571,30 @@ class CopilotOrchestrator:
                 ) from exc
 
         idem = idempotency_key or f"auto-{uuid.uuid4().hex}"
+        req_hash = compute_canonical_hash(
+            scope="task",
+            name=task_type,
+            payload={
+                "input_payload": input_payload,
+                "timeout_seconds": int(timeout_seconds),
+                "approval_ttl_seconds": (
+                    self._default_approval_ttl if approval_ttl_seconds is None else int(approval_ttl_seconds)
+                ),
+            },
+            schema_version="v1",
+        )
+
+        def _validate_existing_task(existing: CopilotTaskRun) -> CopilotTaskRun:
+            if existing.task_type != task_type or (
+                existing.request_hash is not None and existing.request_hash != req_hash
+            ):
+                raise IdempotencyConflictError(
+                    f"Idempotency key '{idem}' was already used with a different task_type or input payload.",
+                    task_id=existing.id,
+                    details={"idempotency_key": idem, "existing_task_type": existing.task_type},
+                )
+            return existing
+
         async with self._get_lock():
             async with self._session_factory() as session:
                 existing = await session.scalar(
@@ -576,7 +604,7 @@ class CopilotOrchestrator:
                     )
                 )
                 if existing is not None:
-                    return existing, True
+                    return _validate_existing_task(existing), True
 
                 task_id = f"tsk_{uuid.uuid4().hex[:16]}"
                 thread_id = f"copilot-{task_id}"
@@ -588,6 +616,7 @@ class CopilotOrchestrator:
                     execution_mode="mock",
                     status=TaskStatus.PENDING.value,
                     idempotency_key=idem,
+                    request_hash=req_hash,
                     request_id=request_id,
                     created_by=user.username,
                     input_summary_json=redact_sensitive(input_payload),
@@ -604,8 +633,22 @@ class CopilotOrchestrator:
                     started_at=now,
                 )
                 session.add(task)
-                await session.commit()
-                await session.refresh(task)
+                try:
+                    await session.commit()
+                    await session.refresh(task)
+                except IntegrityError as exc:
+                    await session.rollback()
+                    if not is_unique_constraint_violation(exc, "uq_copilot_task_tenant_idem"):
+                        raise
+                    winner = await session.scalar(
+                        select(CopilotTaskRun).where(
+                            CopilotTaskRun.tenant_id == user.tenant_id,
+                            CopilotTaskRun.idempotency_key == idem,
+                        )
+                    )
+                    if winner is None:
+                        raise
+                    return _validate_existing_task(winner), True
 
         # Transition PENDING -> RUNNING and execute LangGraph workflow
         task = await self._transition_task(

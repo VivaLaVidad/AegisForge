@@ -15,6 +15,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from apps.forge_backend.copilot.canonical import compute_canonical_hash
@@ -22,11 +23,15 @@ from apps.forge_backend.copilot.policy import PolicyEngine, read_current_git_bra
 from apps.forge_backend.copilot.provider import DeterministicStubProvider, ProposalProvider
 from apps.forge_backend.copilot.state_machine import (
     CopilotError,
+    IdempotencyConflictError,
     PermissionLevel,
     PolicyDeniedError,
+    ToolExecutionInProgressError,
     ToolExecutionStatus,
+    ToolPreviouslyFailedError,
     UnknownSideEffectError,
     UnknownToolOutcomeError,
+    is_unique_constraint_violation,
     utc_now,
 )
 from apps.forge_backend.copilot.trace import redact_sensitive, redact_string
@@ -319,6 +324,44 @@ class CopilotToolRegistry:
             session.add(row)
             await session.commit()
 
+    @staticmethod
+    def _resolve_existing_tool_call(
+        existing: CopilotToolCall,
+        *,
+        tool_name: str,
+        payload_hash: str,
+        idempotency_key: str,
+        task_id: str,
+    ) -> dict[str, Any]:
+        """Enforce strict payload/tool match and status semantics for idempotency hits."""
+        if existing.tool_name != tool_name or existing.payload_sha256 != payload_hash:
+            raise IdempotencyConflictError(
+                f"Tool idempotency_key '{idempotency_key}' was already bound to "
+                f"tool='{existing.tool_name}' with a different canonical payload.",
+                task_id=task_id,
+                details={
+                    "idempotency_key": idempotency_key,
+                    "existing_tool_name": existing.tool_name,
+                    "requested_tool_name": tool_name,
+                },
+            )
+        if existing.execution_status == ToolExecutionStatus.SUCCEEDED.value:
+            return {
+                "idempotent_replay": True,
+                "tool_call_id": existing.id,
+                "result": dict(existing.result_summary_json or {}),
+            }
+        if existing.execution_status == ToolExecutionStatus.UNKNOWN_OUTCOME.value:
+            raise UnknownToolOutcomeError(tool_name, idempotency_key, task_id=task_id)
+        if existing.execution_status == ToolExecutionStatus.STARTED.value:
+            raise ToolExecutionInProgressError(tool_name, idempotency_key, task_id=task_id)
+        if existing.execution_status == ToolExecutionStatus.FAILED.value:
+            raise ToolPreviouslyFailedError(tool_name, idempotency_key, task_id=task_id)
+        raise IdempotencyConflictError(
+            f"Tool idempotency_key '{idempotency_key}' is in non-replayable status '{existing.execution_status}'.",
+            task_id=task_id,
+        )
+
     async def invoke(
         self,
         *,
@@ -348,47 +391,7 @@ class CopilotToolRegistry:
             )
             raise PolicyDeniedError(reason, error_code="TOOL_NOT_WHITELISTED", task_id=task_id)
 
-        # 2. Idempotency & UNKNOWN_OUTCOME guard BEFORE executing or re-consuming approval
-        async with self._session_factory() as session:
-            existing = await session.scalar(
-                select(CopilotToolCall).where(
-                    CopilotToolCall.task_id == task_id,
-                    CopilotToolCall.idempotency_key == idempotency_key,
-                )
-            )
-            if existing is not None:
-                if existing.execution_status == ToolExecutionStatus.SUCCEEDED.value:
-                    return {
-                        "idempotent_replay": True,
-                        "tool_call_id": existing.id,
-                        "result": dict(existing.result_summary_json or {}),
-                    }
-                if existing.execution_status == ToolExecutionStatus.UNKNOWN_OUTCOME.value:
-                    raise UnknownToolOutcomeError(tool_name, idempotency_key, task_id=task_id)
-
-            # Enforce per-task call count budget
-            call_count = int(
-                await session.scalar(
-                    select(func.count(CopilotToolCall.id)).where(CopilotToolCall.task_id == task_id)
-                )
-                or 0
-            )
-            if call_count >= self._max_calls_per_task:
-                reason = f"Task '{task_id}' exceeded max tool calls limit ({self._max_calls_per_task})."
-                await self._record_denied(
-                    user=user,
-                    task_id=task_id,
-                    step_id=step_id,
-                    tool_name=tool_name,
-                    idempotency_key=idempotency_key,
-                    arguments=arguments,
-                    permission_level=spec.permission_level.value,
-                    reason=reason,
-                    approval_id=approval_id,
-                )
-                raise PolicyDeniedError(reason, error_code="TOOL_CALL_LIMIT_EXCEEDED", task_id=task_id)
-
-        # 3. Strict Pydantic argument validation (extra="forbid")
+        # 2. Strict Pydantic argument validation (extra="forbid") + unified canonical hash
         try:
             validated = spec.args_model.model_validate(arguments)
             clean_args = validated.model_dump(mode="json", exclude_none=True)
@@ -411,6 +414,56 @@ class CopilotToolRegistry:
                 http_status=422,
                 task_id=task_id,
             ) from exc
+
+        payload_hash = compute_canonical_hash(
+            scope="tool",
+            name=tool_name,
+            payload=clean_args,
+            schema_version=spec.schema_version,
+        )
+
+        # 3. Idempotency & UNKNOWN_OUTCOME guard BEFORE touching approval or executing
+        async with self._session_factory() as session:
+            existing = await session.scalar(
+                select(CopilotToolCall).where(
+                    CopilotToolCall.tenant_id == user.tenant_id,
+                    CopilotToolCall.task_id == task_id,
+                    CopilotToolCall.idempotency_key == idempotency_key,
+                )
+            )
+            if existing is not None:
+                return self._resolve_existing_tool_call(
+                    existing,
+                    tool_name=tool_name,
+                    payload_hash=payload_hash,
+                    idempotency_key=idempotency_key,
+                    task_id=task_id,
+                )
+
+            # Enforce per-task call count budget
+            call_count = int(
+                await session.scalar(
+                    select(func.count(CopilotToolCall.id)).where(
+                        CopilotToolCall.tenant_id == user.tenant_id,
+                        CopilotToolCall.task_id == task_id,
+                    )
+                )
+                or 0
+            )
+            if call_count >= self._max_calls_per_task:
+                reason = f"Task '{task_id}' exceeded max tool calls limit ({self._max_calls_per_task})."
+                await self._record_denied(
+                    user=user,
+                    task_id=task_id,
+                    step_id=step_id,
+                    tool_name=tool_name,
+                    idempotency_key=idempotency_key,
+                    arguments=clean_args,
+                    permission_level=spec.permission_level.value,
+                    reason=reason,
+                    approval_id=approval_id,
+                )
+                raise PolicyDeniedError(reason, error_code="TOOL_CALL_LIMIT_EXCEEDED", task_id=task_id)
 
         # 4. Deterministic PolicyEngine authorization (always audit DENIED calls)
         decision = await self._policy.authorize(
@@ -441,14 +494,8 @@ class CopilotToolRegistry:
                 task_id=task_id,
             )
 
-        # 5. Short TX 1: Persist STARTED row
+        # 5. Short TX 1: Persist STARTED row (with precise unique-key conflict recovery)
         tool_call_id = f"tcl_{uuid.uuid4().hex[:16]}"
-        payload_hash = compute_canonical_hash(
-            scope="tool",
-            name=tool_name,
-            payload=clean_args,
-            schema_version=spec.schema_version,
-        )
         async with self._session_factory() as session:
             row = CopilotToolCall(
                 id=tool_call_id,
@@ -469,7 +516,28 @@ class CopilotToolRegistry:
                 created_at=utc_now(),
             )
             session.add(row)
-            await session.commit()
+            try:
+                await session.commit()
+            except IntegrityError as exc:
+                await session.rollback()
+                if not is_unique_constraint_violation(exc, "uq_copilot_tool_task_idem"):
+                    raise
+                winner = await session.scalar(
+                    select(CopilotToolCall).where(
+                        CopilotToolCall.tenant_id == user.tenant_id,
+                        CopilotToolCall.task_id == task_id,
+                        CopilotToolCall.idempotency_key == idempotency_key,
+                    )
+                )
+                if winner is None:
+                    raise
+                return self._resolve_existing_tool_call(
+                    winner,
+                    tool_name=tool_name,
+                    payload_hash=payload_hash,
+                    idempotency_key=idempotency_key,
+                    task_id=task_id,
+                )
 
         # 6. Execute handler outside DB transaction with strict timeout
         t0 = time.perf_counter()

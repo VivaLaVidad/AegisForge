@@ -15,6 +15,7 @@ from apps.forge_backend.copilot.state_machine import UnknownSideEffectError, Unk
 from apps.forge_backend.core.config import Settings
 from apps.forge_backend.core.security import AuthenticatedUser, Role
 from apps.forge_backend.main import create_app
+from apps.forge_backend.models.entities import CopilotTaskRun
 from apps.forge_backend.rag.onnx_embedder import DeterministicHashEmbedder
 
 
@@ -186,18 +187,24 @@ def test_scenario_d_unknown_outcome_blocks_automatic_retry(tmp_path: Path) -> No
         unk_calls = [tc for tc in tr["tool_calls"] if tc["execution_status"] == "UNKNOWN_OUTCOME"]
         assert len(unk_calls) == 1
 
-        # Re-invoking the same tool with same idempotency_key is strictly blocked!
-        designer_user = AuthenticatedUser(
-            user_id="u_d", tenant_id=tr["task"]["task_id"], username="designer_demo", role=Role.LEAD_DESIGNER
-        )
+        # Re-invoking the same tool with same idempotency_key and original payload is strictly blocked!
+        orig_args = dict(unk_calls[0]["arguments_summary"])
+
         async def _retry_probe():
+            async with app.state.db.session_factory() as session:
+                task_row = await session.get(CopilotTaskRun, tid)
+                assert task_row is not None
+                real_tenant = task_row.tenant_id
+            designer_user = AuthenticatedUser(
+                user_id="u_d", tenant_id=real_tenant, username="designer_demo", role=Role.LEAD_DESIGNER
+            )
             try:
                 await app.state.copilot_tools.invoke(
                     user=designer_user,
                     task_id=tid,
                     step_id=None,
                     tool_name="mock.apply_governed_change",
-                    arguments={"target_card_id": "CARD_EmberSlash", "change_summary": "retry"},
+                    arguments=orig_args,
                     idempotency_key=f"{tid}:step5:apply_governed_change",
                     approval_id=apr_id,
                 )

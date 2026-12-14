@@ -9,6 +9,7 @@ from datetime import timedelta
 from typing import Any
 
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from apps.forge_backend.copilot.canonical import compute_canonical_hash
@@ -16,9 +17,11 @@ from apps.forge_backend.copilot.state_machine import (
     ApprovalNotFoundError,
     ApprovalStatus,
     ApprovalValidationError,
+    IdempotencyConflictError,
     PolicyDeniedError,
     TaskStatus,
     as_utc,
+    is_unique_constraint_violation,
     utc_now,
     validate_approval_transition,
     validate_task_transition,
@@ -80,6 +83,19 @@ class CopilotApprovalService:
         ttl = self._default_ttl_seconds if ttl_seconds is None else int(ttl_seconds)
         expires_at = now + timedelta(seconds=ttl)
 
+        def _verify_existing(existing: CopilotApprovalRecord) -> CopilotApprovalRecord:
+            if (
+                existing.task_id != task_id
+                or existing.requested_action != requested_action
+                or existing.payload_hash != payload_hash
+            ):
+                raise IdempotencyConflictError(
+                    f"Approval idempotency_key '{idempotency_key}' was already used with a different action or payload.",
+                    task_id=task_id,
+                    details={"idempotency_key": idempotency_key, "existing_approval_id": existing.id},
+                )
+            return existing
+
         async with self._get_lock():
             async with self._session_factory() as session:
                 existing = await session.scalar(
@@ -89,7 +105,7 @@ class CopilotApprovalService:
                     )
                 )
                 if existing is not None:
-                    return existing
+                    return _verify_existing(existing)
 
                 rec = CopilotApprovalRecord(
                     id=f"apr_{uuid.uuid4().hex[:16]}",
@@ -107,9 +123,23 @@ class CopilotApprovalService:
                     version=1,
                 )
                 session.add(rec)
-                await session.commit()
-                await session.refresh(rec)
-                return rec
+                try:
+                    await session.commit()
+                    await session.refresh(rec)
+                    return rec
+                except IntegrityError as exc:
+                    await session.rollback()
+                    if not is_unique_constraint_violation(exc, "uq_copilot_approval_tenant_idem"):
+                        raise
+                    winner = await session.scalar(
+                        select(CopilotApprovalRecord).where(
+                            CopilotApprovalRecord.tenant_id == tenant_id,
+                            CopilotApprovalRecord.idempotency_key == idempotency_key,
+                        )
+                    )
+                    if winner is None:
+                        raise
+                    return _verify_existing(winner)
 
     async def _expire_if_needed(self, session: AsyncSession, rec: CopilotApprovalRecord) -> bool:
         now = utc_now()

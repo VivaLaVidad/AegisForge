@@ -229,6 +229,86 @@ class UnknownToolOutcomeError(CopilotError):
         )
 
 
+class IdempotencyConflictError(CopilotError):
+    def __init__(
+        self,
+        message: str,
+        *,
+        task_id: str | None = None,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            error_code="IDEMPOTENCY_KEY_CONFLICT",
+            message=message,
+            http_status=409,
+            task_id=task_id,
+            details=details,
+        )
+
+
+class ToolExecutionInProgressError(CopilotError):
+    def __init__(self, tool_name: str, idempotency_key: str, *, task_id: str | None = None) -> None:
+        super().__init__(
+            error_code="TOOL_EXECUTION_IN_PROGRESS",
+            message=(
+                f"Tool '{tool_name}' (idempotency_key='{idempotency_key}') is currently in STARTED state "
+                "and cannot be replayed or re-executed concurrently."
+            ),
+            http_status=409,
+            task_id=task_id,
+            details={"tool_name": tool_name, "idempotency_key": idempotency_key},
+        )
+
+
+class ToolPreviouslyFailedError(CopilotError):
+    def __init__(self, tool_name: str, idempotency_key: str, *, task_id: str | None = None) -> None:
+        super().__init__(
+            error_code="TOOL_PREVIOUSLY_FAILED",
+            message=(
+                f"Tool '{tool_name}' (idempotency_key='{idempotency_key}') previously ended in FAILED state. "
+                "Use a new idempotency_key after inspecting the failure."
+            ),
+            http_status=409,
+            task_id=task_id,
+            details={"tool_name": tool_name, "idempotency_key": idempotency_key},
+        )
+
+
+class TaskCASConflictError(CopilotError):
+    def __init__(
+        self,
+        *,
+        task_id: str,
+        expected_status: str,
+        expected_version: int,
+    ) -> None:
+        super().__init__(
+            error_code="TASK_CAS_CONFLICT",
+            message=(
+                f"Concurrent state modification conflict on task '{task_id}' "
+                f"(expected status='{expected_status}', version={expected_version})."
+            ),
+            http_status=409,
+            task_id=task_id,
+            details={"expected_status": expected_status, "expected_version": expected_version},
+        )
+
+
+def is_unique_constraint_violation(exc: BaseException, constraint_hint: str) -> bool:
+    """Precisely detect expected unique-key violations without swallowing unrelated DB errors."""
+    orig = getattr(exc, "orig", exc)
+    pgcode = getattr(orig, "pgcode", None)
+    if pgcode == "23505":
+        return True
+    msg = str(orig).lower()
+    hint = constraint_hint.lower()
+    if "unique constraint failed" in msg:
+        return True
+    if hint and hint in msg and ("unique" in msg or "duplicate" in msg):
+        return True
+    return False
+
+
 def validate_task_transition(
     current: TaskStatus | str,
     target: TaskStatus | str,
