@@ -7,11 +7,13 @@ rule validation, combat kernel tests, and paired CRN statistical simulation.
 
 from __future__ import annotations
 
+import hashlib
+import json
+import math
+import unicodedata
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-
-from apps.forge_backend.copilot.canonical import compute_canonical_hash
 
 GAME_DATA_SCHEMA_VERSION = "liaozhai-game-data-v1"
 
@@ -347,14 +349,32 @@ class CanonicalGameDataBundle(BaseModel):
     events: EventsCatalogSpec
 
     def compute_bundle_sha256(self) -> str:
-        payload = {
-            "cards": [c.to_runtime_dict() for c in self.cards],
-            "bestiary": self.bestiary.to_runtime_dict(),
-            "events": self.events.to_runtime_dict(),
+        def _norm(v: Any) -> Any:
+            if v is None or isinstance(v, (bool, int)):
+                return v
+            if isinstance(v, float):
+                if math.isnan(v) or math.isinf(v):
+                    raise ValueError("Non-finite float forbidden in canonical bundle hash.")
+                if v == 0.0:
+                    return 0
+                return int(v) if v.is_integer() else v
+            if isinstance(v, str):
+                return unicodedata.normalize("NFC", v)
+            if isinstance(v, dict):
+                return {unicodedata.normalize("NFC", str(k)): _norm(val) for k, val in sorted(v.items())}
+            if isinstance(v, (list, tuple)):
+                return [_norm(item) for item in v]
+            raise TypeError(f"Unsupported type in canonical bundle hash: {type(v).__name__}")
+
+        envelope = {
+            "scope": "game_data_bundle",
+            "name": "liaozhai_wuxing",
+            "schema_version": self.schema_version,
+            "payload": {
+                "cards": [c.to_runtime_dict() for c in self.cards],
+                "bestiary": self.bestiary.to_runtime_dict(),
+                "events": self.events.to_runtime_dict(),
+            },
         }
-        return compute_canonical_hash(
-            scope="game_data_bundle",
-            name="liaozhai_wuxing",
-            payload=payload,
-            schema_version=self.schema_version,
-        )
+        raw = json.dumps(_norm(envelope), ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
