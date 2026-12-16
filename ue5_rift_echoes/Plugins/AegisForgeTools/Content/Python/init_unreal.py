@@ -27,7 +27,7 @@ def ensure_rift_table_gamemode_bound() -> bool:
         if not world:
             return False
         world_name = world.get_name()
-        if "RiftTable" not in world_name:
+        if "RiftTable" not in world_name and "Lanruo" not in world_name:
             return False
         ws = world.get_world_settings()
         if not ws:

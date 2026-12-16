@@ -1,0 +1,331 @@
+{
+  "status": "PASS",
+  "built_at_utc": "2026-12-16T16:36:46.156582Z",
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "level_id": "LVL_LanruoCourtyard_VS",
+  "level_name": "聊斋志异·五行铸剑：兰若寺荒庭",
+  "map_package_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "umap_disk_path": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\Content\\RiftTable\\Maps\\L_LanruoCourtyard_VS.umap",
+  "umap_size_bytes": 127040,
+  "before_exists": false,
+  "before_umap_sha256": null,
+  "after_umap_sha256": "c059651b174ec55fab17e8d96c1b72aebe1caca4b0798f170661edc71b349956",
+  "release_id": "rel_m1_copy_aligned_v1",
+  "manifest_sha256": "8f58cb6b181531e1edb2856ad77c6f36ffbdd1c4860d540c9504093460a91bc9",
+  "gamemode_wired": true,
+  "level_saved": true,
+  "total_world_actors": 57,
+  "spec_spawned_objects": 25,
+  "world_actor_labels": [
+    "ACT_EndTurnBell",
+    "ACT_ExitGate",
+    "ACT_ForgeAnvil",
+    "ACT_RewardAltar",
+    "BG_LanruoCourtyardWall",
+    "BG_LiaozhaiLanruoTemple",
+    "CAM_Tabletop_Main",
+    "CARD_HAND_0",
+    "CARD_HAND_1",
+    "CARD_HAND_2",
+    "CARD_HAND_3",
+    "CARD_HAND_4",
+    "CARD_HAND_5",
+    "CARD_HAND_6",
+    "CARD_REWARD_0",
+    "CARD_REWARD_1",
+    "CARD_REWARD_2",
+    "CARD_REWARD_3",
+    "ENEMY_SLOT_0",
+    "ENEMY_SLOT_1",
+    "ENEMY_SLOT_2",
+    "ENERGY_CRYSTAL_0",
+    "ENERGY_CRYSTAL_1",
+    "ENERGY_CRYSTAL_2",
+    "ENERGY_CRYSTAL_3",
+    "FOG_LanruoTwilight",
+    "FX_HeroShieldDome",
+    "FX_ImpactLight",
+    "FX_VFXBurstPlane",
+    "HERO_PAWN",
+    "LIGHT_Brazier_NE",
+    "LIGHT_Brazier_NW",
+    "LIGHT_CandleKey",
+    "LIGHT_CandlePool_L",
+    "LIGHT_CandlePool_R",
+    "LIGHT_CenterTable",
+    "LIGHT_CoolRimSky",
+    "PED_ENEMY_0",
+    "PED_ENEMY_1",
+    "PED_ENEMY_2",
+    "PED_HERO",
+    "PPV_LanruoCourtyardFilmic",
+    "PROP_CourtyardCandle_SW",
+    "PROP_CourtyardPillar_NE",
+    "PROP_CourtyardPillar_NW",
+    "PROP_DeckStack",
+    "PROP_LanruoBrazier_NE",
+    "PROP_LanruoBrazier_NW",
+    "PROP_LanruoLantern_E",
+    "PROP_LanruoLantern_W",
+    "PROP_LiaozhaiBook_SE",
+    "REG_CombatArena",
+    "REG_Entrance",
+    "REG_ExitGate",
+    "REG_RewardSanctum",
+    "TABLE_Frame",
+    "TABLE_Playmat"
+  ],
+  "spawned_records": [
+    {
+      "actor_label": "TABLE_Playmat",
+      "kind": "ARENA_FLOOR",
+      "location": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "asset": "/Game/RiftTable/Materials/MI_TablePlaymat"
+    },
+    {
+      "actor_label": "TABLE_Frame",
+      "kind": "ARENA_BORDER",
+      "location": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -6.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_TableFrame"
+    },
+    {
+      "actor_label": "BG_LiaozhaiLanruoTemple",
+      "kind": "BACKDROP",
+      "location": {
+        "x": 0.0,
+        "y": -520.0,
+        "z": 290.0
+      },
+      "asset": "/Game/RiftTable/Materials/MI_LiaozhaiBackdrop"
+    },
+    {
+      "actor_label": "BG_LanruoCourtyardWall",
+      "kind": "BACKDROP_WALL",
+      "location": {
+        "x": 0.0,
+        "y": -560.0,
+        "z": -10.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_BackdropWall"
+    },
+    {
+      "actor_label": "REG_Entrance",
+      "kind": "REGION_ENTRANCE",
+      "location": {
+        "x": -520.0,
+        "y": 20.0,
+        "z": 0.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_SpritePedestal"
+    },
+    {
+      "actor_label": "REG_CombatArena",
+      "kind": "REGION_COMBAT",
+      "location": {
+        "x": 0.0,
+        "y": 10.0,
+        "z": 0.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_SpritePedestal"
+    },
+    {
+      "actor_label": "REG_RewardSanctum",
+      "kind": "REGION_REWARD",
+      "location": {
+        "x": 0.0,
+        "y": -320.0,
+        "z": 0.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_SpritePedestal"
+    },
+    {
+      "actor_label": "REG_ExitGate",
+      "kind": "REGION_EXIT",
+      "location": {
+        "x": 560.0,
+        "y": -290.0,
+        "z": 0.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_SpritePedestal"
+    },
+    {
+      "actor_label": "HERO_PAWN",
+      "kind": "PLAYER_SPAWN",
+      "location": {
+        "x": -305.0,
+        "y": 28.0,
+        "z": 185.0
+      },
+      "asset": "/Game/RiftTable/Materials/MI_CHAR_Hero"
+    },
+    {
+      "actor_label": "ENEMY_SLOT_0",
+      "kind": "ENEMY_SPAWN",
+      "location": {
+        "x": 195.0,
+        "y": -85.0,
+        "z": 178.0
+      },
+      "asset": "/Game/RiftTable/Materials/MI_CHAR_PaintedSkin"
+    },
+    {
+      "actor_label": "ENEMY_SLOT_1",
+      "kind": "ENEMY_SPAWN",
+      "location": {
+        "x": 380.0,
+        "y": 95.0,
+        "z": 172.0
+      },
+      "asset": "/Game/RiftTable/Materials/MI_CHAR_Jiangshi"
+    },
+    {
+      "actor_label": "ACT_ForgeAnvil",
+      "kind": "INTERACTION_FORGE_ANVIL",
+      "location": {
+        "x": -515.0,
+        "y": 185.0,
+        "z": 4.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_ForgeAnvil"
+    },
+    {
+      "actor_label": "ACT_EndTurnBell",
+      "kind": "INTERACTION_TURN_BELL",
+      "location": {
+        "x": -485.0,
+        "y": 315.0,
+        "z": 4.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_TurnBell"
+    },
+    {
+      "actor_label": "PROP_DeckStack",
+      "kind": "INTERACTION_DECK_STACK",
+      "location": {
+        "x": -555.0,
+        "y": -140.0,
+        "z": 4.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_DeckStack"
+    },
+    {
+      "actor_label": "ACT_RewardAltar",
+      "kind": "INTERACTION_REWARD_ALTAR",
+      "location": {
+        "x": 0.0,
+        "y": -345.0,
+        "z": 4.0
+      },
+      "asset": "/Game/RiftTable/KayKit/chest_gold/StaticMeshes/chest_gold"
+    },
+    {
+      "actor_label": "ACT_ExitGate",
+      "kind": "INTERACTION_EXIT_GATE",
+      "location": {
+        "x": 560.0,
+        "y": -310.0,
+        "z": 4.0
+      },
+      "asset": "/Game/RiftTable/KayKit/wall_arched/StaticMeshes/wall_arched"
+    },
+    {
+      "actor_label": "PROP_LanruoBrazier_NW",
+      "kind": "PROP",
+      "location": {
+        "x": -565.0,
+        "y": -330.0,
+        "z": 4.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_BrassBrazier"
+    },
+    {
+      "actor_label": "PROP_LanruoBrazier_NE",
+      "kind": "PROP",
+      "location": {
+        "x": 415.0,
+        "y": -345.0,
+        "z": 4.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_BrassBrazier"
+    },
+    {
+      "actor_label": "PROP_LanruoLantern_W",
+      "kind": "PROP",
+      "location": {
+        "x": -615.0,
+        "y": 260.0,
+        "z": 120.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_ChineseLantern"
+    },
+    {
+      "actor_label": "PROP_LanruoLantern_E",
+      "kind": "PROP",
+      "location": {
+        "x": 615.0,
+        "y": 260.0,
+        "z": 120.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_ChineseLantern"
+    },
+    {
+      "actor_label": "PROP_CourtyardPillar_NW",
+      "kind": "PROP",
+      "location": {
+        "x": -630.0,
+        "y": -210.0,
+        "z": 0.0
+      },
+      "asset": "/Game/RiftTable/KayKit/pillar_decorated/StaticMeshes/pillar_decorated"
+    },
+    {
+      "actor_label": "PROP_CourtyardPillar_NE",
+      "kind": "PROP",
+      "location": {
+        "x": 630.0,
+        "y": -140.0,
+        "z": 0.0
+      },
+      "asset": "/Game/RiftTable/KayKit/pillar_decorated/StaticMeshes/pillar_decorated"
+    },
+    {
+      "actor_label": "PROP_CourtyardCandle_SW",
+      "kind": "PROP",
+      "location": {
+        "x": -330.0,
+        "y": 325.0,
+        "z": 4.0
+      },
+      "asset": "/Game/RiftTable/KayKit/candle_triple/StaticMeshes/candle_triple"
+    },
+    {
+      "actor_label": "PROP_LiaozhaiBook_SE",
+      "kind": "PROP",
+      "location": {
+        "x": 525.0,
+        "y": 250.0,
+        "z": 4.0
+      },
+      "asset": "/Game/RiftTable/Meshes/SM_SpellBook"
+    },
+    {
+      "actor_label": "CAM_Tabletop_Main",
+      "kind": "CAMERA",
+      "location": {
+        "x": 0.0,
+        "y": 960.0,
+        "z": 820.0
+      },
+      "asset": "CameraActor"
+    }
+  ],
+  "validation_passed": true
+}
