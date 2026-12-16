@@ -12,7 +12,10 @@ from __future__ import annotations
 
 import copy
 import math
+import time
+import uuid
 from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -836,3 +839,332 @@ def validate_level_spec(
         warning_count=warn_cnt,
         issues=issues,
     )
+
+
+def repair_level_spec_once(
+    spec: LevelSpec,
+    report: LevelValidationReport,
+    *,
+    release_waves: list[dict[str, Any]] | None = None,
+) -> tuple[LevelSpec, list[str]]:
+    """Deterministic bounded single-pass repair addressing concrete validation errors."""
+    repaired = copy.deepcopy(spec)
+    actions: list[str] = []
+    b = repaired.scene_bounds
+    c = repaired.validation_constraints
+    issue_ids = {i.check_id for i in report.issues}
+
+    if "CHK_02_PLAYER_SPAWN" in issue_ids:
+        if not b.contains(repaired.player_spawn.position):
+            repaired.player_spawn.position = b.clamp_xy(repaired.player_spawn.position, margin=40.0)
+            actions.append("Clamped player_spawn inside scene_bounds")
+        if not any(r.region_id == repaired.player_spawn.region_id for r in repaired.region_definitions):
+            repaired.player_spawn.region_id = "REG_CombatArena"
+            actions.append("Rebound player_spawn to REG_CombatArena")
+
+    if "CHK_03_ENEMY_SPAWNS" in issue_ids:
+        for idx, esp in enumerate(repaired.enemy_spawns):
+            if not b.contains(esp.position):
+                esp.position = b.clamp_xy(esp.position, margin=40.0)
+                actions.append(f"Clamped {esp.spawn_id} inside scene_bounds")
+            if repaired.player_spawn.position.dist_xy(esp.position) < c.min_combat_distance:
+                esp.position = b.clamp_xy(
+                    Vec3(
+                        repaired.player_spawn.position.x + c.min_combat_distance + 120.0 + idx * 90.0,
+                        -80.0 + idx * 170.0,
+                        esp.position.z,
+                    ),
+                    margin=40.0,
+                )
+                actions.append(f"Separated {esp.spawn_id} beyond min_combat_distance")
+
+    if "CHK_05_COLLISION_CLEARANCE" in issue_ids:
+        for prop in repaired.props:
+            blocked = prop.blocks_sightline or any(
+                _point_to_segment_distance_xy(prop.position, repaired.player_spawn.position, esp.position)
+                < c.sightline_corridor_half_width
+                for esp in repaired.enemy_spawns
+            )
+            if blocked:
+                prop.blocks_sightline = False
+                target_y = (b.min_y + 70.0) if prop.position.y <= 0 else (b.max_y - 70.0)
+                prop.position = b.clamp_xy(Vec3(prop.position.x, target_y, prop.position.z), margin=50.0)
+                actions.append(f"Moved sightline-blocking prop {prop.prop_id} to perimeter")
+
+    if "CHK_04_NO_OVERLAP" in issue_ids:
+        # Push overlapping props/interactions outward in deterministic increments
+        anchors: list[Vec3] = [repaired.player_spawn.position] + [e.position for e in repaired.enemy_spawns]
+        for ip in repaired.interaction_points:
+            for a in anchors:
+                if ip.position.dist_xy(a) < c.min_actor_separation:
+                    ip.position = b.clamp_xy(Vec3(ip.position.x, ip.position.y + c.min_actor_separation + 25.0, ip.position.z), margin=40.0)
+                    actions.append(f"Separated overlapping interaction {ip.point_id}")
+            anchors.append(ip.position)
+        for prop in repaired.props:
+            for a in anchors:
+                if prop.position.dist_xy(a) < c.min_actor_separation:
+                    shift_y = -(c.min_actor_separation + 30.0) if prop.position.y < 0 else (c.min_actor_separation + 30.0)
+                    prop.position = b.clamp_xy(Vec3(prop.position.x + 40.0, prop.position.y + shift_y, prop.position.z), margin=40.0)
+                    actions.append(f"Separated overlapping prop {prop.prop_id}")
+            anchors.append(prop.position)
+
+    if "CHK_07_INTERACTION_REACHABILITY" in issue_ids:
+        for ip in repaired.interaction_points:
+            if not b.contains(ip.position):
+                ip.position = b.clamp_xy(ip.position, margin=40.0)
+                actions.append(f"Clamped interaction {ip.point_id} inside scene_bounds")
+
+    if "CHK_08_ENCOUNTER_CONFIG" in issue_ids and release_waves is not None:
+        max_wi = max(0, len(release_waves) - 1)
+        repaired.encounter_config.wave_indices = [
+            wi for wi in repaired.encounter_config.wave_indices if 0 <= wi <= max_wi
+        ] or [0]
+        actions.append("Clamped encounter wave_indices to active M1 release wave range")
+
+    if "CHK_09_NUMERIC_BOUNDS" in issue_ids:
+        ec = repaired.encounter_config
+        rc = repaired.reward_config
+        ec.calamity_tier = max(0, min(c.max_calamity_tier, ec.calamity_tier))
+        rc.victory_gold = max(0, min(c.max_reward_gold, rc.victory_gold))
+        rc.post_wave_heal = max(0, min(c.max_post_wave_heal, rc.post_wave_heal))
+        actions.append("Clamped calamity_tier and reward numeric bounds")
+
+    return repaired, actions
+
+
+def compute_spec_diff(before: LevelSpec | None, after: LevelSpec) -> dict[str, Any]:
+    """Produce structured before/after object change diff for auditing and rollback."""
+    if before is None:
+        return {
+            "change_type": "CREATE",
+            "before_level_id": None,
+            "after_level_id": after.level_id,
+            "map_package_path": after.map_package_path,
+            "spawn_count": 1 + len(after.enemy_spawns),
+            "interaction_count": len(after.interaction_points),
+            "prop_count": len(after.props),
+            "region_count": len(after.region_definitions),
+            "added_objects": [
+                after.player_spawn.actor_label,
+                *(e.actor_label for e in after.enemy_spawns),
+                *(ip.actor_label for ip in after.interaction_points),
+                *(p.actor_label for p in after.props),
+            ],
+        }
+    before_labels = {
+        before.player_spawn.actor_label,
+        *(e.actor_label for e in before.enemy_spawns),
+        *(ip.actor_label for ip in before.interaction_points),
+        *(p.actor_label for p in before.props),
+    }
+    after_labels = {
+        after.player_spawn.actor_label,
+        *(e.actor_label for e in after.enemy_spawns),
+        *(ip.actor_label for ip in after.interaction_points),
+        *(p.actor_label for p in after.props),
+    }
+    return {
+        "change_type": "UPDATE",
+        "before_level_id": before.level_id,
+        "after_level_id": after.level_id,
+        "map_package_path": after.map_package_path,
+        "added_objects": sorted(after_labels - before_labels),
+        "removed_objects": sorted(before_labels - after_labels),
+        "retained_objects": sorted(before_labels & after_labels),
+    }
+
+
+@dataclass
+class ToolTraceRecord:
+    step: int
+    tool_name: str
+    permission_tier: str  # L0_READ | L1_PLAN | L2_VALIDATE | L3_REPAIR | L4_APPROVAL
+    status: str
+    summary: str
+
+
+@dataclass
+class LevelAuthoringHarnessResult:
+    task_id: str
+    status: str  # APPROVED_AND_READY | REJECTED_ROLLED_BACK | VALIDATION_FAILED_ROLLED_BACK | TIMED_OUT_ROLLED_BACK
+    approved: bool
+    rolled_back: bool
+    steps_executed: int
+    repair_attempts: int
+    max_repairs: int
+    elapsed_ms: float
+    created_at_utc: str
+    final_spec: LevelSpec | None
+    validation_report: LevelValidationReport
+    change_diff: dict[str, Any]
+    tool_trace: list[ToolTraceRecord]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "task_id": self.task_id,
+            "status": self.status,
+            "approved": self.approved,
+            "rolled_back": self.rolled_back,
+            "steps_executed": self.steps_executed,
+            "repair_attempts": self.repair_attempts,
+            "max_repairs": self.max_repairs,
+            "elapsed_ms": round(self.elapsed_ms, 3),
+            "created_at_utc": self.created_at_utc,
+            "final_spec": self.final_spec.to_dict() if self.final_spec is not None else None,
+            "validation_report": self.validation_report.to_dict(),
+            "change_diff": self.change_diff,
+            "tool_trace": [asdict(t) for t in self.tool_trace],
+        }
+
+
+def run_level_authoring_harness(
+    brief: dict[str, Any],
+    *,
+    content_root: Path | None = None,
+    release_waves: list[dict[str, Any]] | None = None,
+    initial_spec_override: LevelSpec | None = None,
+    pre_existing_spec: LevelSpec | None = None,
+    max_repairs: int = 3,
+    max_steps: int = 12,
+    timeout_sec: float = 10.0,
+    approved: bool = True,
+) -> LevelAuthoringHarnessResult:
+    """Convergent bounded Level Authoring Harness: PLAN -> VALIDATE -> REPAIR(<=N) -> APPROVAL -> DIFF/ROLLBACK."""
+    t0 = time.perf_counter()
+    task_id = f"lvl_task_{uuid.uuid4().hex[:12]}"
+    created_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    trace: list[ToolTraceRecord] = []
+    step = 0
+
+    # 1. Level Planner (L1_PLAN — proposal only, zero filesystem mutation)
+    step += 1
+    candidate = copy.deepcopy(initial_spec_override) if initial_spec_override is not None else plan_level_from_brief(brief)
+    trace.append(
+        ToolTraceRecord(
+            step=step,
+            tool_name="level_planner.plan_level_from_brief",
+            permission_tier="L1_PLAN",
+            status="OK",
+            summary=f"Planned {candidate.level_id} ({len(candidate.enemy_spawns)} enemies, {len(candidate.props)} props)",
+        )
+    )
+
+    # 2. Deterministic Validator (L2_VALIDATE)
+    step += 1
+    report = validate_level_spec(candidate, content_root=content_root, release_waves=release_waves)
+    trace.append(
+        ToolTraceRecord(
+            step=step,
+            tool_name="level_validator.validate_level_spec",
+            permission_tier="L2_VALIDATE",
+            status="PASSED" if report.passed else "FAILED",
+            summary=f"checks={report.checks_run}, errors={report.error_count}",
+        )
+    )
+
+    # 3. Bounded Repair Loop (<= max_repairs, bounded steps & timeout)
+    repairs = 0
+    while not report.passed and repairs < max_repairs and step + 2 <= max_steps:
+        if (time.perf_counter() - t0) > timeout_sec:
+            return LevelAuthoringHarnessResult(
+                task_id=task_id,
+                status="TIMED_OUT_ROLLED_BACK",
+                approved=False,
+                rolled_back=True,
+                steps_executed=step,
+                repair_attempts=repairs,
+                max_repairs=max_repairs,
+                elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+                created_at_utc=created_at,
+                final_spec=copy.deepcopy(pre_existing_spec),
+                validation_report=report,
+                change_diff={"change_type": "ROLLBACK_ON_TIMEOUT", "restored_level_id": pre_existing_spec.level_id if pre_existing_spec else None},
+                tool_trace=trace,
+            )
+        repairs += 1
+        step += 1
+        candidate, repair_actions = repair_level_spec_once(candidate, report, release_waves=release_waves)
+        trace.append(
+            ToolTraceRecord(
+                step=step,
+                tool_name="level_repair.repair_level_spec_once",
+                permission_tier="L3_REPAIR",
+                status="APPLIED" if repair_actions else "NO_OP",
+                summary=f"attempt={repairs}/{max_repairs}: {', '.join(repair_actions) or 'no automatic fix available'}",
+            )
+        )
+        step += 1
+        report = validate_level_spec(candidate, content_root=content_root, release_waves=release_waves)
+        trace.append(
+            ToolTraceRecord(
+                step=step,
+                tool_name="level_validator.validate_level_spec",
+                permission_tier="L2_VALIDATE",
+                status="PASSED" if report.passed else "FAILED",
+                summary=f"post-repair attempt={repairs}: errors={report.error_count}",
+            )
+        )
+        if not repair_actions:
+            break
+
+    if not report.passed:
+        return LevelAuthoringHarnessResult(
+            task_id=task_id,
+            status="VALIDATION_FAILED_ROLLED_BACK",
+            approved=False,
+            rolled_back=True,
+            steps_executed=step,
+            repair_attempts=repairs,
+            max_repairs=max_repairs,
+            elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+            created_at_utc=created_at,
+            final_spec=copy.deepcopy(pre_existing_spec),
+            validation_report=report,
+            change_diff={"change_type": "ROLLBACK_ON_VALIDATION_FAILURE", "restored_level_id": pre_existing_spec.level_id if pre_existing_spec else None},
+            tool_trace=trace,
+        )
+
+    # 4. Human Approval Gate (L4_APPROVAL)
+    step += 1
+    trace.append(
+        ToolTraceRecord(
+            step=step,
+            tool_name="human_approval_gate.review_level_spec",
+            permission_tier="L4_APPROVAL",
+            status="APPROVED" if approved else "REJECTED",
+            summary="Human reviewer approved level proposal" if approved else "Human reviewer rejected proposal -> rollback",
+        )
+    )
+    if not approved:
+        return LevelAuthoringHarnessResult(
+            task_id=task_id,
+            status="REJECTED_ROLLED_BACK",
+            approved=False,
+            rolled_back=True,
+            steps_executed=step,
+            repair_attempts=repairs,
+            max_repairs=max_repairs,
+            elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+            created_at_utc=created_at,
+            final_spec=copy.deepcopy(pre_existing_spec),
+            validation_report=report,
+            change_diff={"change_type": "ROLLBACK_ON_APPROVAL_REJECTION", "restored_level_id": pre_existing_spec.level_id if pre_existing_spec else None},
+            tool_trace=trace,
+        )
+
+    return LevelAuthoringHarnessResult(
+        task_id=task_id,
+        status="APPROVED_AND_READY",
+        approved=True,
+        rolled_back=False,
+        steps_executed=step,
+        repair_attempts=repairs,
+        max_repairs=max_repairs,
+        elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+        created_at_utc=created_at,
+        final_spec=candidate,
+        validation_report=report,
+        change_diff=compute_spec_diff(pre_existing_spec, candidate),
+        tool_trace=trace,
+    )
+

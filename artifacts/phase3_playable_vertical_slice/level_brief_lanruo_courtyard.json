@@ -1,0 +1,14 @@
+{
+  "level_id": "LVL_LanruoCourtyard_VS",
+  "level_name": "聊斋志异·五行铸剑：兰若寺荒庭",
+  "theme": "中国古典志怪 · 月夜兰若古寺 · 五行八卦铸剑牌桌",
+  "natural_language_prompt": "创建《聊斋志异·五行铸剑：兰若寺荒庭》首个可玩垂直切片关卡。包含荒庭山门入口、八卦五行斗法阵、玄铁铸剑祭坛与兰若古寺深院出口四大连通区域；复用M1已发布的rel_m1_copy_aligned_v1卡牌与妖魔波次，首波由画皮恶鬼与阴司纸人童镇守，击败守卫后触发奖励结算并可重复挑战；严禁阻挡中央战斗视野且所有坐标与资源引用必须通过10项确定性校验。",
+  "map_package_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "release_id": "rel_m1_copy_aligned_v1",
+  "calamity_tier": 0,
+  "wave_indices": [0, 1, 2, 3, 4],
+  "starting_archetype_default": "SWORD",
+  "victory_gold": 45,
+  "post_wave_heal": 16,
+  "reward_card_choices": 4
+}

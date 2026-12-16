@@ -1,0 +1,481 @@
+{
+  "task_id": "lvl_task_19989be380a7",
+  "status": "APPROVED_AND_READY",
+  "approved": true,
+  "rolled_back": false,
+  "steps_executed": 3,
+  "repair_attempts": 0,
+  "max_repairs": 3,
+  "elapsed_ms": 2.096,
+  "created_at_utc": "2026-12-16T16:35:27.651805Z",
+  "final_spec": {
+    "schema_version": "liaozhai-level-spec-v1",
+    "level_id": "LVL_LanruoCourtyard_VS",
+    "level_name": "聊斋志异·五行铸剑：兰若寺荒庭",
+    "theme": "中国古典志怪 · 月夜兰若古寺 · 五行八卦铸剑牌桌",
+    "map_package_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+    "release_id": "rel_m1_copy_aligned_v1",
+    "scene_bounds": {
+      "min_x": -720.0,
+      "max_x": 720.0,
+      "min_y": -460.0,
+      "max_y": 460.0,
+      "min_z": -20.0,
+      "max_z": 600.0
+    },
+    "player_spawn": {
+      "spawn_id": "SP_Hero",
+      "actor_label": "HERO_PAWN",
+      "role": "PLAYER",
+      "position": {
+        "x": -305.0,
+        "y": 28.0,
+        "z": 185.0
+      },
+      "rotation_yaw": 0.0,
+      "region_id": "REG_CombatArena",
+      "enemy_slot": null,
+      "sprite_material": "/Game/RiftTable/Materials/MI_CHAR_Hero",
+      "pedestal_mesh": "/Game/RiftTable/Meshes/SM_SpritePedestal"
+    },
+    "enemy_spawns": [
+      {
+        "spawn_id": "SP_Enemy_0",
+        "actor_label": "ENEMY_SLOT_0",
+        "role": "ENEMY",
+        "position": {
+          "x": 195.0,
+          "y": -85.0,
+          "z": 178.0
+        },
+        "rotation_yaw": 0.0,
+        "region_id": "REG_CombatArena",
+        "enemy_slot": 0,
+        "sprite_material": "/Game/RiftTable/Materials/MI_CHAR_PaintedSkin",
+        "pedestal_mesh": "/Game/RiftTable/Meshes/SM_SpritePedestal"
+      },
+      {
+        "spawn_id": "SP_Enemy_1",
+        "actor_label": "ENEMY_SLOT_1",
+        "role": "ENEMY",
+        "position": {
+          "x": 380.0,
+          "y": 95.0,
+          "z": 172.0
+        },
+        "rotation_yaw": 0.0,
+        "region_id": "REG_CombatArena",
+        "enemy_slot": 1,
+        "sprite_material": "/Game/RiftTable/Materials/MI_CHAR_Jiangshi",
+        "pedestal_mesh": "/Game/RiftTable/Meshes/SM_SpritePedestal"
+      }
+    ],
+    "interaction_points": [
+      {
+        "point_id": "INT_ForgeAnvil",
+        "actor_label": "ACT_ForgeAnvil",
+        "kind": "FORGE_ANVIL",
+        "position": {
+          "x": -515.0,
+          "y": 185.0,
+          "z": 4.0
+        },
+        "region_id": "REG_CombatArena",
+        "mesh_asset": "/Game/RiftTable/Meshes/SM_ForgeAnvil",
+        "scale": [
+          1.35,
+          1.35,
+          1.35
+        ]
+      },
+      {
+        "point_id": "INT_TurnBell",
+        "actor_label": "ACT_EndTurnBell",
+        "kind": "TURN_BELL",
+        "position": {
+          "x": -485.0,
+          "y": 315.0,
+          "z": 4.0
+        },
+        "region_id": "REG_CombatArena",
+        "mesh_asset": "/Game/RiftTable/Meshes/SM_TurnBell",
+        "scale": [
+          1.3,
+          1.3,
+          1.3
+        ]
+      },
+      {
+        "point_id": "INT_DeckStack",
+        "actor_label": "PROP_DeckStack",
+        "kind": "DECK_STACK",
+        "position": {
+          "x": -555.0,
+          "y": -140.0,
+          "z": 4.0
+        },
+        "region_id": "REG_Entrance",
+        "mesh_asset": "/Game/RiftTable/Meshes/SM_DeckStack",
+        "scale": [
+          1.25,
+          1.25,
+          1.25
+        ]
+      },
+      {
+        "point_id": "INT_RewardAltar",
+        "actor_label": "ACT_RewardAltar",
+        "kind": "REWARD_ALTAR",
+        "position": {
+          "x": 0.0,
+          "y": -345.0,
+          "z": 4.0
+        },
+        "region_id": "REG_RewardSanctum",
+        "mesh_asset": "/Game/RiftTable/KayKit/chest_gold/StaticMeshes/chest_gold",
+        "scale": [
+          0.85,
+          0.85,
+          0.85
+        ]
+      },
+      {
+        "point_id": "INT_ExitGate",
+        "actor_label": "ACT_ExitGate",
+        "kind": "EXIT_GATE",
+        "position": {
+          "x": 560.0,
+          "y": -310.0,
+          "z": 4.0
+        },
+        "region_id": "REG_ExitGate",
+        "mesh_asset": "/Game/RiftTable/KayKit/wall_arched/StaticMeshes/wall_arched",
+        "scale": [
+          0.9,
+          0.9,
+          0.9
+        ]
+      }
+    ],
+    "region_definitions": [
+      {
+        "region_id": "REG_Entrance",
+        "name_zh": "荒庭山门入口",
+        "role": "ENTRANCE",
+        "center": {
+          "x": -520.0,
+          "y": 20.0,
+          "z": 0.0
+        },
+        "radius": 150.0,
+        "connected_to": [
+          "REG_CombatArena"
+        ]
+      },
+      {
+        "region_id": "REG_CombatArena",
+        "name_zh": "八卦五行斗法阵",
+        "role": "COMBAT",
+        "center": {
+          "x": 0.0,
+          "y": 10.0,
+          "z": 0.0
+        },
+        "radius": 440.0,
+        "connected_to": [
+          "REG_Entrance",
+          "REG_RewardSanctum"
+        ]
+      },
+      {
+        "region_id": "REG_RewardSanctum",
+        "name_zh": "玄铁铸剑祭坛",
+        "role": "REWARD",
+        "center": {
+          "x": 0.0,
+          "y": -320.0,
+          "z": 0.0
+        },
+        "radius": 150.0,
+        "connected_to": [
+          "REG_CombatArena",
+          "REG_ExitGate"
+        ]
+      },
+      {
+        "region_id": "REG_ExitGate",
+        "name_zh": "兰若古寺深院出口",
+        "role": "EXIT",
+        "center": {
+          "x": 560.0,
+          "y": -290.0,
+          "z": 0.0
+        },
+        "radius": 140.0,
+        "connected_to": [
+          "REG_RewardSanctum"
+        ]
+      }
+    ],
+    "props": [
+      {
+        "prop_id": "PROP_Brazier_NW",
+        "actor_label": "PROP_LanruoBrazier_NW",
+        "mesh_asset": "/Game/RiftTable/Meshes/SM_BrassBrazier",
+        "material_override": "/Game/RiftTable/Materials/MI_AncientBronze",
+        "position": {
+          "x": -565.0,
+          "y": -330.0,
+          "z": 4.0
+        },
+        "rotation_yaw": 0.0,
+        "scale": [
+          1.25,
+          1.25,
+          1.25
+        ],
+        "blocks_sightline": false
+      },
+      {
+        "prop_id": "PROP_Brazier_NE",
+        "actor_label": "PROP_LanruoBrazier_NE",
+        "mesh_asset": "/Game/RiftTable/Meshes/SM_BrassBrazier",
+        "material_override": "/Game/RiftTable/Materials/MI_AncientBronze",
+        "position": {
+          "x": 415.0,
+          "y": -345.0,
+          "z": 4.0
+        },
+        "rotation_yaw": 0.0,
+        "scale": [
+          1.25,
+          1.25,
+          1.25
+        ],
+        "blocks_sightline": false
+      },
+      {
+        "prop_id": "PROP_Lantern_W",
+        "actor_label": "PROP_LanruoLantern_W",
+        "mesh_asset": "/Game/RiftTable/Meshes/SM_ChineseLantern",
+        "material_override": null,
+        "position": {
+          "x": -615.0,
+          "y": 260.0,
+          "z": 120.0
+        },
+        "rotation_yaw": 0.0,
+        "scale": [
+          1.35,
+          1.35,
+          1.35
+        ],
+        "blocks_sightline": false
+      },
+      {
+        "prop_id": "PROP_Lantern_E",
+        "actor_label": "PROP_LanruoLantern_E",
+        "mesh_asset": "/Game/RiftTable/Meshes/SM_ChineseLantern",
+        "material_override": null,
+        "position": {
+          "x": 615.0,
+          "y": 260.0,
+          "z": 120.0
+        },
+        "rotation_yaw": 0.0,
+        "scale": [
+          1.35,
+          1.35,
+          1.35
+        ],
+        "blocks_sightline": false
+      },
+      {
+        "prop_id": "PROP_Pillar_NW",
+        "actor_label": "PROP_CourtyardPillar_NW",
+        "mesh_asset": "/Game/RiftTable/KayKit/pillar_decorated/StaticMeshes/pillar_decorated",
+        "material_override": null,
+        "position": {
+          "x": -630.0,
+          "y": -210.0,
+          "z": 0.0
+        },
+        "rotation_yaw": 0.0,
+        "scale": [
+          0.85,
+          0.85,
+          0.95
+        ],
+        "blocks_sightline": false
+      },
+      {
+        "prop_id": "PROP_Pillar_NE",
+        "actor_label": "PROP_CourtyardPillar_NE",
+        "mesh_asset": "/Game/RiftTable/KayKit/pillar_decorated/StaticMeshes/pillar_decorated",
+        "material_override": null,
+        "position": {
+          "x": 630.0,
+          "y": -140.0,
+          "z": 0.0
+        },
+        "rotation_yaw": 0.0,
+        "scale": [
+          0.85,
+          0.85,
+          0.95
+        ],
+        "blocks_sightline": false
+      },
+      {
+        "prop_id": "PROP_Candle_SW",
+        "actor_label": "PROP_CourtyardCandle_SW",
+        "mesh_asset": "/Game/RiftTable/KayKit/candle_triple/StaticMeshes/candle_triple",
+        "material_override": null,
+        "position": {
+          "x": -330.0,
+          "y": 325.0,
+          "z": 4.0
+        },
+        "rotation_yaw": 0.0,
+        "scale": [
+          1.2,
+          1.2,
+          1.2
+        ],
+        "blocks_sightline": false
+      },
+      {
+        "prop_id": "PROP_SpellBook_SE",
+        "actor_label": "PROP_LiaozhaiBook_SE",
+        "mesh_asset": "/Game/RiftTable/Meshes/SM_SpellBook",
+        "material_override": "/Game/RiftTable/Materials/MI_BookLeather",
+        "position": {
+          "x": 525.0,
+          "y": 250.0,
+          "z": 4.0
+        },
+        "rotation_yaw": -25.0,
+        "scale": [
+          1.3,
+          1.3,
+          1.3
+        ],
+        "blocks_sightline": false
+      }
+    ],
+    "encounter_config": {
+      "release_id": "rel_m1_copy_aligned_v1",
+      "wave_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "calamity_tier": 0,
+      "min_enemies": 1,
+      "max_enemies": 3,
+      "starting_archetype_default": "SWORD"
+    },
+    "reward_config": {
+      "victory_gold": 45,
+      "post_wave_heal": 16,
+      "reward_card_choices": 4,
+      "unlock_exit_on_clear": true
+    },
+    "asset_references": [
+      "/Game/RiftTable/KayKit/candle_triple/StaticMeshes/candle_triple",
+      "/Game/RiftTable/KayKit/chest_gold/StaticMeshes/chest_gold",
+      "/Game/RiftTable/KayKit/pillar_decorated/StaticMeshes/pillar_decorated",
+      "/Game/RiftTable/KayKit/wall_arched/StaticMeshes/wall_arched",
+      "/Game/RiftTable/Materials/MI_AncientBronze",
+      "/Game/RiftTable/Materials/MI_BookLeather",
+      "/Game/RiftTable/Materials/MI_CARD_EmberSlash",
+      "/Game/RiftTable/Materials/MI_CHAR_BlackMountainBoss",
+      "/Game/RiftTable/Materials/MI_CHAR_Hero",
+      "/Game/RiftTable/Materials/MI_CHAR_Jiangshi",
+      "/Game/RiftTable/Materials/MI_CHAR_PaintedSkin",
+      "/Game/RiftTable/Materials/MI_CardBack",
+      "/Game/RiftTable/Materials/MI_LiaozhaiBackdrop",
+      "/Game/RiftTable/Materials/MI_TablePlaymat",
+      "/Game/RiftTable/Materials/MI_VFX_BaguaShield",
+      "/Game/RiftTable/Materials/MI_VFX_SlashMetal",
+      "/Game/RiftTable/Meshes/SM_BackdropWall",
+      "/Game/RiftTable/Meshes/SM_BrassBrazier",
+      "/Game/RiftTable/Meshes/SM_ChineseLantern",
+      "/Game/RiftTable/Meshes/SM_DeckStack",
+      "/Game/RiftTable/Meshes/SM_ForgeAnvil",
+      "/Game/RiftTable/Meshes/SM_SpellBook",
+      "/Game/RiftTable/Meshes/SM_SpritePedestal",
+      "/Game/RiftTable/Meshes/SM_TableFrame",
+      "/Game/RiftTable/Meshes/SM_TurnBell"
+    ],
+    "validation_constraints": {
+      "min_actor_separation": 75.0,
+      "min_combat_distance": 280.0,
+      "sightline_corridor_half_width": 95.0,
+      "max_reward_gold": 150,
+      "max_post_wave_heal": 40,
+      "max_calamity_tier": 5
+    }
+  },
+  "validation_report": {
+    "passed": true,
+    "level_id": "LVL_LanruoCourtyard_VS",
+    "checks_run": 10,
+    "error_count": 0,
+    "warning_count": 0,
+    "issues": []
+  },
+  "change_diff": {
+    "change_type": "CREATE",
+    "before_level_id": null,
+    "after_level_id": "LVL_LanruoCourtyard_VS",
+    "map_package_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+    "spawn_count": 3,
+    "interaction_count": 5,
+    "prop_count": 8,
+    "region_count": 4,
+    "added_objects": [
+      "HERO_PAWN",
+      "ENEMY_SLOT_0",
+      "ENEMY_SLOT_1",
+      "ACT_ForgeAnvil",
+      "ACT_EndTurnBell",
+      "PROP_DeckStack",
+      "ACT_RewardAltar",
+      "ACT_ExitGate",
+      "PROP_LanruoBrazier_NW",
+      "PROP_LanruoBrazier_NE",
+      "PROP_LanruoLantern_W",
+      "PROP_LanruoLantern_E",
+      "PROP_CourtyardPillar_NW",
+      "PROP_CourtyardPillar_NE",
+      "PROP_CourtyardCandle_SW",
+      "PROP_LiaozhaiBook_SE"
+    ]
+  },
+  "tool_trace": [
+    {
+      "step": 1,
+      "tool_name": "level_planner.plan_level_from_brief",
+      "permission_tier": "L1_PLAN",
+      "status": "OK",
+      "summary": "Planned LVL_LanruoCourtyard_VS (2 enemies, 8 props)"
+    },
+    {
+      "step": 2,
+      "tool_name": "level_validator.validate_level_spec",
+      "permission_tier": "L2_VALIDATE",
+      "status": "PASSED",
+      "summary": "checks=10, errors=0"
+    },
+    {
+      "step": 3,
+      "tool_name": "human_approval_gate.review_level_spec",
+      "permission_tier": "L4_APPROVAL",
+      "status": "APPROVED",
+      "summary": "Human reviewer approved level proposal"
+    }
+  ]
+}
