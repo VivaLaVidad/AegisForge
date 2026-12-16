@@ -14,10 +14,12 @@ from apps.forge_backend.game_data.release.manifest import (
     ReleaseStatus,
     validate_release_transition,
 )
+from apps.forge_backend.game_data.release.release_manager import ContentReleaseManager
 
 __all__ = [
     "ALLOWED_RELEASE_TRANSITIONS",
     "ActiveReleasePointer",
+    "ContentReleaseManager",
     "ContentReleaseManifest",
     "CorruptedReleaseError",
     "ReleaseAlreadyExistsError",

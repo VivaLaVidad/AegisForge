@@ -1,0 +1,12 @@
+{
+  "active_release_id": "rel_m1_baseline_v0",
+  "content_version": "1.0.0-baseline",
+  "schema_version": "liaozhai-game-data-v1",
+  "bundle_sha256": "daefc4e86041dd751133869835e2d390ec6b9c1ad8c6b045c12b71ecb4c522ee",
+  "manifest_sha256": "e1b446de9003b52cfa740d29a5385ea8153fef648920aa2b9491cc7084aa766e",
+  "switched_at": "2026-12-16T14:43:46.233733Z",
+  "switched_by": "m1-foundation",
+  "previous_release_id": null,
+  "switch_reason": "Initial M1 baseline active release",
+  "switch_type": "PUBLISH"
+}

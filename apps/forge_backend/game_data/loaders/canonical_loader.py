@@ -65,7 +65,20 @@ class CanonicalGameDataLoader:
             manifest_path = snap_dir / "manifest.json"
             if not manifest_path.is_file():
                 raise CanonicalDataSourceError(f"Active release '{release_id}' missing manifest.json.")
+            expected_manifest_sha = ptr.get("manifest_sha256")
+            if expected_manifest_sha:
+                actual_manifest_sha = _sha256_file(manifest_path)
+                if actual_manifest_sha != expected_manifest_sha:
+                    raise CanonicalDataSourceError(
+                        f"manifest.json SHA-256 mismatch for active release '{release_id}': "
+                        f"expected={expected_manifest_sha}, actual={actual_manifest_sha}."
+                    )
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if manifest.get("release_status") != "PUBLISHED" or manifest.get("validation_status") != "PASSED":
+                raise CanonicalDataSourceError(
+                    f"Active release '{release_id}' is not PUBLISHED/PASSED "
+                    f"(status={manifest.get('release_status')}, validation={manifest.get('validation_status')})."
+                )
             file_hashes: dict[str, str] = dict(manifest.get("file_sha256") or {})
             entity_files: dict[str, str] = dict(manifest.get("entity_files") or {})
             for key, rel_fname in entity_files.items():
