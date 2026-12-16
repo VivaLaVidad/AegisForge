@@ -18,9 +18,11 @@ import json
 import math
 import os
 import re
+import threading
 import time
 import unicodedata
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -508,3 +510,581 @@ class ManifestIntegrityVerifier:
                 total_ms=total_ms,
             ),
         )
+
+
+_CARD_ID_RE = re.compile(r"^CARD_[A-Z][A-Za-z0-9_]{2,48}$")
+
+SUPPORTED_ELEMENTS: frozenset[str] = frozenset(
+    {"METAL", "WOOD", "WATER", "FIRE", "EARTH", "PACT_GOLD"}
+)
+SUPPORTED_TARGETS: frozenset[str] = frozenset({"SINGLE_ENEMY", "ALL_ENEMIES", "SELF"})
+SUPPORTED_STATUS_CMDS: frozenset[str] = frozenset(
+    {
+        "NONE",
+        "MARK_FIRE",
+        "MARK_WATER",
+        "MARK_WATER_ALL",
+        "MARK_METAL",
+        "MARK_WOOD",
+        "MARK_EARTH",
+        "CHAIN_6",
+        "SHATTER_SHIELD",
+        "DOUBLE_BURN",
+        "TEMPER",
+        "THORNS_12",
+        "SHIFT_WEAK",
+        "FLOW_DRAW",
+        "KILL_MAXHP",
+        "SELF_BURN_3",
+        "SHIELD_SLAM",
+    }
+)
+_KNOWN_CARD_FIELDS: frozenset[str] = frozenset(
+    {
+        "card_id",
+        "name_zh",
+        "tag_zh",
+        "element",
+        "cost",
+        "target",
+        "damage",
+        "shield",
+        "draw",
+        "energy_gain",
+        "apply_status",
+        "temper_mult",
+        "desc_zh",
+        "starter_count",
+        "hits",
+        "apply_burn",
+        "retain",
+        "break_power",
+        "self_cost_hp",
+    }
+)
+_FORBIDDEN_ENTITY_KEYS: frozenset[str] = frozenset(
+    {
+        "git_branch_override",
+        "execution_payload_override",
+        "simulate_failure",
+        "simulate_error",
+        "simulate_sleep_sec",
+        "simulate_l4_failure",
+        "__proto__",
+        "constructor",
+        "prototype",
+        "eval",
+        "exec",
+        "shell_cmd",
+        "python_code",
+        "override",
+        "hp_cost",
+    }
+)
+
+
+def _is_forbidden_key(key: str) -> bool:
+    kl = key.lower()
+    return (
+        kl in _FORBIDDEN_ENTITY_KEYS
+        or kl.endswith("_override")
+        or kl.startswith("simulate_")
+        or kl.startswith("__")
+    )
+
+
+def _require_int_range(
+    raw: dict[str, Any],
+    field_name: str,
+    lo: int,
+    hi: int,
+    *,
+    default: int | None = None,
+    entity_id: str,
+) -> int | None:
+    if field_name not in raw or raw[field_name] is None:
+        return default
+    val = raw[field_name]
+    if isinstance(val, bool) or not isinstance(val, int) or not (lo <= val <= hi):
+        raise ReleaseVerificationError(
+            ReleaseErrorCode.INVALID_ENTITY_DATA,
+            f"Card '{entity_id}' has invalid integer field '{field_name}'={val!r} (expected [{lo}, {hi}]).",
+            failed_file="card_catalog.json",
+            entity_id=entity_id,
+        )
+    return val
+
+
+@dataclass(frozen=True)
+class RuntimeCardEntity:
+    """Immutable UE 5.9 runtime DTO for a Canonical Card with full M1 release provenance."""
+
+    card_id: str
+    name_zh: str
+    tag_zh: str
+    element: str
+    cost: int
+    target: str
+    damage: int
+    shield: int
+    draw: int
+    energy_gain: int
+    apply_status: str
+    temper_mult: float
+    desc_zh: str
+    starter_count: int
+    hits: int | None = None
+    apply_burn: int | None = None
+    retain: bool | None = None
+    break_power: int | None = None
+    self_cost_hp: int | None = None
+    extensions: dict[str, Any] = field(default_factory=dict)
+    # Release provenance (attached by RuntimeCardFactory, not mutated by gameplay)
+    release_id: str = ""
+    content_version: str = ""
+    manifest_sha256: str = ""
+    schema_version: str = SUPPORTED_SCHEMA_VERSION
+
+    def to_runtime_dict(self) -> dict[str, Any]:
+        """Export exact runtime dict compatible with rift_table_game.py and liaozhai_combat_kernel."""
+        out: dict[str, Any] = {
+            "card_id": self.card_id,
+            "name_zh": self.name_zh,
+            "tag_zh": self.tag_zh,
+            "element": self.element,
+            "cost": self.cost,
+            "target": self.target,
+            "damage": self.damage,
+            "shield": self.shield,
+            "draw": self.draw,
+            "energy_gain": self.energy_gain,
+            "apply_status": self.apply_status,
+            "temper_mult": self.temper_mult,
+            "desc_zh": self.desc_zh,
+            "starter_count": self.starter_count,
+        }
+        if self.hits is not None:
+            out["hits"] = self.hits
+        if self.apply_burn is not None:
+            out["apply_burn"] = self.apply_burn
+        if self.retain is not None:
+            out["retain"] = self.retain
+        if self.break_power is not None:
+            out["break_power"] = self.break_power
+        if self.self_cost_hp is not None:
+            out["self_cost_hp"] = self.self_cost_hp
+        for k, v in self.extensions.items():
+            if k not in out:
+                out[k] = v
+        return out
+
+
+class RuntimeCardFactory:
+    """Strictly maps verified Canonical Card dicts into immutable UE 5.9 RuntimeCardEntity objects."""
+
+    def build_cards(self, verified: VerifiedReleasePayload) -> dict[str, RuntimeCardEntity]:
+        if not verified.raw_cards:
+            raise ReleaseVerificationError(
+                ReleaseErrorCode.EMPTY_RELEASE,
+                f"Release '{verified.release_id}' contains zero cards.",
+                failed_file="card_catalog.json",
+            )
+
+        cards: dict[str, RuntimeCardEntity] = {}
+        for idx, raw in enumerate(verified.raw_cards):
+            if not isinstance(raw, dict):
+                raise ReleaseVerificationError(
+                    ReleaseErrorCode.INVALID_ENTITY_DATA,
+                    f"Card entry at index {idx} is not a JSON object.",
+                    failed_file="card_catalog.json",
+                )
+
+            card_id = raw.get("card_id")
+            if not isinstance(card_id, str) or not _CARD_ID_RE.match(card_id):
+                raise ReleaseVerificationError(
+                    ReleaseErrorCode.INVALID_ENTITY_DATA,
+                    f"Card entry at index {idx} has invalid card_id={card_id!r}.",
+                    failed_file="card_catalog.json",
+                    entity_id=str(card_id),
+                )
+            if card_id in cards:
+                raise ReleaseVerificationError(
+                    ReleaseErrorCode.DUPLICATE_ENTITY_ID,
+                    f"Duplicate card_id '{card_id}' in release '{verified.release_id}'.",
+                    failed_file="card_catalog.json",
+                    entity_id=card_id,
+                )
+
+            extensions: dict[str, Any] = {}
+            for k, v in raw.items():
+                ks = str(k)
+                if _is_forbidden_key(ks):
+                    raise ReleaseVerificationError(
+                        ReleaseErrorCode.INVALID_ENTITY_DATA,
+                        f"Card '{card_id}' contains forbidden or unsafe key '{ks}'.",
+                        failed_file="card_catalog.json",
+                        entity_id=card_id,
+                    )
+                if ks not in _KNOWN_CARD_FIELDS:
+                    extensions[ks] = v
+
+            for req_str in ("name_zh", "tag_zh", "desc_zh"):
+                sv = raw.get(req_str)
+                if not isinstance(sv, str) or not sv.strip():
+                    raise ReleaseVerificationError(
+                        ReleaseErrorCode.INVALID_ENTITY_DATA,
+                        f"Card '{card_id}' missing required string field '{req_str}'.",
+                        failed_file="card_catalog.json",
+                        entity_id=card_id,
+                    )
+
+            element = raw.get("element")
+            if not isinstance(element, str) or element not in SUPPORTED_ELEMENTS:
+                raise ReleaseVerificationError(
+                    ReleaseErrorCode.INVALID_ENTITY_DATA,
+                    f"Card '{card_id}' has unsupported element={element!r}.",
+                    failed_file="card_catalog.json",
+                    entity_id=card_id,
+                )
+
+            target = raw.get("target")
+            if not isinstance(target, str) or target not in SUPPORTED_TARGETS:
+                raise ReleaseVerificationError(
+                    ReleaseErrorCode.INVALID_ENTITY_DATA,
+                    f"Card '{card_id}' has unsupported target={target!r}.",
+                    failed_file="card_catalog.json",
+                    entity_id=card_id,
+                )
+
+            apply_status = raw.get("apply_status", "NONE")
+            if not isinstance(apply_status, str) or apply_status not in SUPPORTED_STATUS_CMDS:
+                raise ReleaseVerificationError(
+                    ReleaseErrorCode.INVALID_ENTITY_DATA,
+                    f"Card '{card_id}' uses unsupported gameplay effect '{apply_status}'; "
+                    "unknown effects are strictly rejected from playable runtime content.",
+                    failed_file="card_catalog.json",
+                    entity_id=card_id,
+                )
+
+            cost = _require_int_range(raw, "cost", 0, 5, entity_id=card_id)
+            if cost is None:
+                raise ReleaseVerificationError(
+                    ReleaseErrorCode.INVALID_ENTITY_DATA,
+                    f"Card '{card_id}' missing required integer 'cost'.",
+                    failed_file="card_catalog.json",
+                    entity_id=card_id,
+                )
+            damage = _require_int_range(raw, "damage", 0, 100, default=0, entity_id=card_id)
+            shield = _require_int_range(raw, "shield", 0, 100, default=0, entity_id=card_id)
+            draw = _require_int_range(raw, "draw", 0, 5, default=0, entity_id=card_id)
+            energy_gain = _require_int_range(raw, "energy_gain", 0, 3, default=0, entity_id=card_id)
+            starter_count = _require_int_range(raw, "starter_count", 0, 4, default=0, entity_id=card_id)
+            hits = _require_int_range(raw, "hits", 1, 6, default=None, entity_id=card_id)
+            apply_burn = _require_int_range(raw, "apply_burn", 0, 30, default=None, entity_id=card_id)
+            break_power = _require_int_range(raw, "break_power", 1, 5, default=None, entity_id=card_id)
+            self_cost_hp = _require_int_range(raw, "self_cost_hp", 0, 30, default=None, entity_id=card_id)
+
+            raw_tm = raw.get("temper_mult", 1.0)
+            if isinstance(raw_tm, bool) or not isinstance(raw_tm, (int, float)) or math.isnan(float(raw_tm)) or not (1.0 <= float(raw_tm) <= 3.0):
+                raise ReleaseVerificationError(
+                    ReleaseErrorCode.INVALID_ENTITY_DATA,
+                    f"Card '{card_id}' has invalid temper_mult={raw_tm!r}.",
+                    failed_file="card_catalog.json",
+                    entity_id=card_id,
+                )
+
+            raw_retain = raw.get("retain")
+            if raw_retain is not None and not isinstance(raw_retain, bool):
+                raise ReleaseVerificationError(
+                    ReleaseErrorCode.INVALID_ENTITY_DATA,
+                    f"Card '{card_id}' has non-boolean retain={raw_retain!r}.",
+                    failed_file="card_catalog.json",
+                    entity_id=card_id,
+                )
+
+            cards[card_id] = RuntimeCardEntity(
+                card_id=card_id,
+                name_zh=raw["name_zh"],
+                tag_zh=raw["tag_zh"],
+                element=element,
+                cost=cost,
+                target=target,
+                damage=damage if damage is not None else 0,
+                shield=shield if shield is not None else 0,
+                draw=draw if draw is not None else 0,
+                energy_gain=energy_gain if energy_gain is not None else 0,
+                apply_status=apply_status,
+                temper_mult=float(raw_tm),
+                desc_zh=raw["desc_zh"],
+                starter_count=starter_count if starter_count is not None else 0,
+                hits=hits,
+                apply_burn=apply_burn,
+                retain=raw_retain,
+                break_power=break_power,
+                self_cost_hp=self_cost_hp,
+                extensions=extensions,
+                release_id=verified.release_id,
+                content_version=verified.content_version,
+                manifest_sha256=verified.manifest_sha256,
+                schema_version=verified.schema_version,
+            )
+
+        return cards
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+@dataclass(frozen=True)
+class RuntimeReleaseSnapshot:
+    """Complete immutable runtime snapshot swapped atomically into RuntimeContentRegistry."""
+
+    release_id: str
+    content_version: str
+    schema_version: str
+    manifest_sha256: str
+    bundle_sha256: str
+    cards: dict[str, RuntimeCardEntity]
+    waves: tuple[dict[str, Any], ...]
+    events: tuple[dict[str, Any], ...]
+    vertical_slice_card_id: str
+    loaded_at_utc: str
+    location_source: str
+
+
+@dataclass(frozen=True)
+class ReleaseLoadResult:
+    """Structured result & observability payload for every load/switch attempt."""
+
+    ok: bool
+    error_code: ReleaseErrorCode
+    error_message: str = ""
+    failed_file: str | None = None
+    failed_entity_id: str | None = None
+    active_release_id: str | None = None
+    content_version: str | None = None
+    schema_version: str | None = None
+    manifest_sha256: str | None = None
+    bundle_sha256: str | None = None
+    card_count: int = 0
+    wave_count: int = 0
+    event_count: int = 0
+    used_last_known_good: bool = False
+    location_source: str = ""
+    loaded_at_utc: str = field(default_factory=_utc_now_iso)
+    timing: LoadTimingMetrics = field(default_factory=LoadTimingMetrics)
+
+    def to_log_dict(self) -> dict[str, Any]:
+        return {
+            "ok": self.ok,
+            "error_code": self.error_code.value,
+            "error_message": self.error_message,
+            "failed_file": self.failed_file,
+            "failed_entity_id": self.failed_entity_id,
+            "active_release_id": self.active_release_id,
+            "content_version": self.content_version,
+            "schema_version": self.schema_version,
+            "manifest_sha256": self.manifest_sha256,
+            "bundle_sha256": self.bundle_sha256,
+            "card_count": self.card_count,
+            "wave_count": self.wave_count,
+            "event_count": self.event_count,
+            "used_last_known_good": self.used_last_known_good,
+            "location_source": self.location_source,
+            "loaded_at_utc": self.loaded_at_utc,
+            "timing": self.timing.to_dict(),
+        }
+
+
+class RuntimeContentRegistry:
+    """Thread-safe, fail-closed UE 5.9 runtime registry with atomic swap & Last-Known-Good protection."""
+
+    def __init__(
+        self,
+        *,
+        project_dir: Path | None = None,
+        locator: ReleaseLocator | None = None,
+        verifier: ManifestIntegrityVerifier | None = None,
+        card_factory: RuntimeCardFactory | None = None,
+    ) -> None:
+        self._lock = threading.RLock()
+        self._locator = locator or ReleaseLocator(project_dir=project_dir)
+        self._verifier = verifier or ManifestIntegrityVerifier()
+        self._card_factory = card_factory or RuntimeCardFactory()
+        self._active_snapshot: RuntimeReleaseSnapshot | None = None
+        self._last_load_result: ReleaseLoadResult | None = None
+
+    @property
+    def active_snapshot(self) -> RuntimeReleaseSnapshot | None:
+        with self._lock:
+            return self._active_snapshot
+
+    @property
+    def last_load_result(self) -> ReleaseLoadResult | None:
+        with self._lock:
+            return self._last_load_result
+
+    def load_active_release(self, *, releases_root: Path | str | None = None) -> ReleaseLoadResult:
+        """Load, verify, build, and atomically activate the current M1 Active Release.
+
+        On failure:
+        - NEVER installs a half-loaded snapshot.
+        - If a valid Last-Known-Good snapshot is already active, preserves it untouched and sets
+          `used_last_known_good=True` while reporting the exact failure `error_code` & `failed_file`.
+        - If no valid snapshot is active yet, leaves registry empty (fail-closed, zero silent fallback).
+        """
+        t0 = time.perf_counter()
+        location = self._locator.locate(releases_root=releases_root)
+        try:
+            verified = self._verifier.verify_and_read(location)
+
+            t_build0 = time.perf_counter()
+            cards = self._card_factory.build_cards(verified)
+            waves_raw = verified.raw_bestiary.get("waves", [])
+            events_raw = verified.raw_events.get("events", [])
+            if not isinstance(waves_raw, list) or not isinstance(events_raw, list):
+                raise ReleaseVerificationError(
+                    ReleaseErrorCode.INVALID_ENTITY_DATA,
+                    "Bestiary 'waves' and Events 'events' must be JSON arrays.",
+                    failed_file="liaozhai_bestiary.json",
+                )
+            # Normalize UE5 base_pos tuple format without mutating verified raw dicts
+            norm_waves: list[dict[str, Any]] = []
+            for w in waves_raw:
+                wcopy = dict(w)
+                enemies_copy: list[dict[str, Any]] = []
+                for e in wcopy.get("enemies", []):
+                    ecopy = dict(e)
+                    bp = ecopy.get("base_pos", [260.0, 0.0, 1.0])
+                    ecopy["base_pos"] = (float(bp[0]), float(bp[1]), float(bp[2]))
+                    enemies_copy.append(ecopy)
+                wcopy["enemies"] = enemies_copy
+                norm_waves.append(wcopy)
+
+            norm_events = tuple(dict(ev) for ev in events_raw)
+            build_ms = (time.perf_counter() - t_build0) * 1000.0
+            total_ms = (time.perf_counter() - t0) * 1000.0
+
+            timing = LoadTimingMetrics(
+                pointer_ms=verified.timing.pointer_ms,
+                manifest_ms=verified.timing.manifest_ms,
+                hash_ms=verified.timing.hash_ms,
+                parse_ms=verified.timing.parse_ms,
+                build_ms=build_ms,
+                total_ms=total_ms,
+            )
+            loaded_at = _utc_now_iso()
+            new_snapshot = RuntimeReleaseSnapshot(
+                release_id=verified.release_id,
+                content_version=verified.content_version,
+                schema_version=verified.schema_version,
+                manifest_sha256=verified.manifest_sha256,
+                bundle_sha256=verified.bundle_sha256,
+                cards=cards,
+                waves=tuple(norm_waves),
+                events=norm_events,
+                vertical_slice_card_id=location.vertical_slice_card_id,
+                loaded_at_utc=loaded_at,
+                location_source=location.source_kind,
+            )
+            result = ReleaseLoadResult(
+                ok=True,
+                error_code=ReleaseErrorCode.OK,
+                active_release_id=new_snapshot.release_id,
+                content_version=new_snapshot.content_version,
+                schema_version=new_snapshot.schema_version,
+                manifest_sha256=new_snapshot.manifest_sha256,
+                bundle_sha256=new_snapshot.bundle_sha256,
+                card_count=len(new_snapshot.cards),
+                wave_count=len(new_snapshot.waves),
+                event_count=len(new_snapshot.events),
+                used_last_known_good=False,
+                location_source=location.source_kind,
+                loaded_at_utc=loaded_at,
+                timing=timing,
+            )
+            with self._lock:
+                self._active_snapshot = new_snapshot
+                self._last_load_result = result
+            return result
+        except ReleaseVerificationError as exc:
+            total_ms = (time.perf_counter() - t0) * 1000.0
+            with self._lock:
+                lkg = self._active_snapshot
+                result = ReleaseLoadResult(
+                    ok=False,
+                    error_code=exc.error_code,
+                    error_message=exc.message,
+                    failed_file=exc.failed_file,
+                    failed_entity_id=exc.entity_id,
+                    active_release_id=lkg.release_id if lkg is not None else None,
+                    content_version=lkg.content_version if lkg is not None else None,
+                    schema_version=lkg.schema_version if lkg is not None else None,
+                    manifest_sha256=lkg.manifest_sha256 if lkg is not None else None,
+                    bundle_sha256=lkg.bundle_sha256 if lkg is not None else None,
+                    card_count=len(lkg.cards) if lkg is not None else 0,
+                    wave_count=len(lkg.waves) if lkg is not None else 0,
+                    event_count=len(lkg.events) if lkg is not None else 0,
+                    used_last_known_good=(lkg is not None),
+                    location_source=location.source_kind,
+                    timing=LoadTimingMetrics(total_ms=total_ms),
+                )
+                self._last_load_result = result
+            return result
+        except Exception as exc:
+            total_ms = (time.perf_counter() - t0) * 1000.0
+            with self._lock:
+                lkg = self._active_snapshot
+                result = ReleaseLoadResult(
+                    ok=False,
+                    error_code=ReleaseErrorCode.IO_ERROR,
+                    error_message=f"Unexpected runtime adapter failure: {exc}",
+                    active_release_id=lkg.release_id if lkg is not None else None,
+                    content_version=lkg.content_version if lkg is not None else None,
+                    schema_version=lkg.schema_version if lkg is not None else None,
+                    manifest_sha256=lkg.manifest_sha256 if lkg is not None else None,
+                    bundle_sha256=lkg.bundle_sha256 if lkg is not None else None,
+                    card_count=len(lkg.cards) if lkg is not None else 0,
+                    wave_count=len(lkg.waves) if lkg is not None else 0,
+                    event_count=len(lkg.events) if lkg is not None else 0,
+                    used_last_known_good=(lkg is not None),
+                    location_source=location.source_kind,
+                    timing=LoadTimingMetrics(total_ms=total_ms),
+                )
+                self._last_load_result = result
+            return result
+
+    def get_card(self, card_id: str) -> RuntimeCardEntity | None:
+        with self._lock:
+            snap = self._active_snapshot
+            return snap.cards.get(card_id) if snap is not None else None
+
+    def get_vertical_slice_card(self) -> RuntimeCardEntity | None:
+        with self._lock:
+            snap = self._active_snapshot
+            if snap is None:
+                return None
+            return snap.cards.get(snap.vertical_slice_card_id)
+
+    def export_runtime_catalog_dicts(self) -> dict[str, dict[str, Any]]:
+        with self._lock:
+            snap = self._active_snapshot
+            if snap is None:
+                return {}
+            return {cid: ent.to_runtime_dict() for cid, ent in snap.cards.items()}
+
+    def export_runtime_waves(self) -> list[dict[str, Any]]:
+        with self._lock:
+            snap = self._active_snapshot
+            if snap is None:
+                return []
+            return [dict(w) for w in snap.waves]
+
+    def export_runtime_events(self) -> list[dict[str, Any]]:
+        with self._lock:
+            snap = self._active_snapshot
+            if snap is None:
+                return []
+            return [dict(ev) for ev in snap.events]
+
