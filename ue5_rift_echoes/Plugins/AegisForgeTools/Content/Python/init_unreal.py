@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import runpy
+
 import unreal
 
 from aegis_tools import _registration
@@ -62,3 +65,10 @@ except Exception as exc:
     unreal.log_warning(f"[AegisForgeTools] register_slate_post_tick_callback failed: {exc}")
 
 unreal.log("[AegisForgeTools] Registered AegisForgeToolset & RiftTable PIE GameMode auto-binder.")
+
+_startup_script = os.environ.get("AEGISFORGE_STARTUP_PY_SCRIPT", "").strip()
+if _startup_script:
+    try:
+        runpy.run_path(_startup_script, run_name="__main__")
+    except Exception as _exc:
+        unreal.log_error(f"[AegisForgeTools] Startup script '{_startup_script}' failed: {_exc}")

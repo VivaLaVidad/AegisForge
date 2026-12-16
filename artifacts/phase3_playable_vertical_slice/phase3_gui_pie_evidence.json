@@ -1,0 +1,151 @@
+{
+  "status": "PASS",
+  "execution_mode": "UE5_INTERACTIVE_GUI_PIE_D3D12",
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "map_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "duration_sec": 88.89,
+  "video_frames_captured": 40,
+  "captured_shots": {
+    "01_scene_lanruo_courtyard": "D:\\Workspace\\AegisForge\\artifacts\\phase3_playable_vertical_slice\\screenshots\\01_scene_lanruo_courtyard.png",
+    "02_pie_class_select": "D:\\Workspace\\AegisForge\\artifacts\\phase3_playable_vertical_slice\\screenshots\\02_pie_class_select.png",
+    "03_pie_wave1_combat": "D:\\Workspace\\AegisForge\\artifacts\\phase3_playable_vertical_slice\\screenshots\\03_pie_wave1_combat.png",
+    "04_pie_card_hover_emberslash": "D:\\Workspace\\AegisForge\\artifacts\\phase3_playable_vertical_slice\\screenshots\\04_pie_card_hover_emberslash.png",
+    "05_pie_combat_action": "D:\\Workspace\\AegisForge\\artifacts\\phase3_playable_vertical_slice\\screenshots\\05_pie_combat_action.png",
+    "06_pie_combat_result": "D:\\Workspace\\AegisForge\\artifacts\\phase3_playable_vertical_slice\\screenshots\\06_pie_combat_result.png"
+  },
+  "events": [
+    {
+      "stage": "01_scene_lanruo_courtyard",
+      "ts": 7.77,
+      "extra": {
+        "map": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+        "world": "L_LanruoCourtyard_VS"
+      }
+    },
+    {
+      "stage": "02_pie_class_select",
+      "ts": 23.21,
+      "extra": {
+        "phase": "CLASS_SELECT",
+        "release_id": "rel_m1_copy_aligned_v1",
+        "manifest_sha256": "8f58cb6b181531e1",
+        "card_count": 24
+      }
+    },
+    {
+      "stage": "03_pie_wave1_combat",
+      "ts": 38.39,
+      "extra": {
+        "phase": "PLAYER_TURN",
+        "wave_idx": 0,
+        "hero_hp": 80,
+        "energy": 3,
+        "hand": [
+          "CARD_EmberSlash",
+          "CARD_ClockShield",
+          "CARD_EmberSlash",
+          "CARD_SwiftBlade",
+          "CARD_BronzeArc"
+        ],
+        "enemies": [
+          {
+            "name": "画皮恶鬼",
+            "hp": 34,
+            "shield": 0
+          },
+          {
+            "name": "阴司纸人童",
+            "hp": 22,
+            "shield": 0
+          }
+        ],
+        "release_id": "rel_m1_copy_aligned_v1"
+      }
+    },
+    {
+      "stage": "04_pie_card_hover_emberslash",
+      "ts": 45.23,
+      "extra": {
+        "selected_idx": 0,
+        "hovered_idx": null,
+        "card_id": "CARD_EmberSlash",
+        "tag_zh": "【火行】克金 · 木生火×1.65",
+        "desc_zh": "造成14点离火伤害并挂【火印】。\n火克金破防！对【木印】触发木生火×1.65！",
+        "release_id": "rel_m1_copy_aligned_v1"
+      }
+    },
+    {
+      "stage": "05_pie_combat_action",
+      "ts": 56.22,
+      "extra": {
+        "phase": "PLAYER_TURN",
+        "hero_hp": 80,
+        "hero_shield": 0,
+        "energy": 3,
+        "combo_mult": 1.32,
+        "ember_play": {
+          "card_id": "CARD_EmberSlash",
+          "target": "画皮恶鬼",
+          "hp_before": 34,
+          "hp_after": 34,
+          "burn_stacks": 0
+        },
+        "enemies": [
+          {
+            "name": "画皮恶鬼",
+            "hp": 0,
+            "burn": 5
+          },
+          {
+            "name": "阴司纸人童",
+            "hp": 22,
+            "burn": 0
+          }
+        ]
+      }
+    },
+    {
+      "stage": "06_pie_combat_result",
+      "ts": 80.55,
+      "extra": {
+        "phase": "HEX_CHOICE",
+        "wave_idx": 0,
+        "hero_hp": 90,
+        "gold": 65,
+        "enemies_alive": 0,
+        "release_provenance": {
+          "release_id": "rel_m1_copy_aligned_v1",
+          "manifest_sha256": "8f58cb6b181531e1edb2856ad77c6f36ffbdd1c4860d540c9504093460a91bc9",
+          "bundle_sha256": "3e6fb492dfe528dfbe1ff07bfdddabc3476c7622fd779e739e5deb6683b96853",
+          "load_ok": true,
+          "error_code": "OK",
+          "used_last_known_good": false,
+          "card_count": 24,
+          "vertical_slice_card_id": "CARD_EmberSlash"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "ember_play": {
+      "card_id": "CARD_EmberSlash",
+      "target": "画皮恶鬼",
+      "hp_before": 34,
+      "hp_after": 34,
+      "burn_stacks": 0
+    },
+    "hero_hp_before_enemy_turn": null,
+    "hero_hp_after_enemy_turn": 90,
+    "restart_verified": true,
+    "release_provenance": {
+      "release_id": "rel_m1_copy_aligned_v1",
+      "manifest_sha256": "8f58cb6b181531e1edb2856ad77c6f36ffbdd1c4860d540c9504093460a91bc9",
+      "bundle_sha256": "3e6fb492dfe528dfbe1ff07bfdddabc3476c7622fd779e739e5deb6683b96853",
+      "load_ok": true,
+      "error_code": "OK",
+      "used_last_known_good": false,
+      "card_count": 24,
+      "vertical_slice_card_id": "CARD_EmberSlash"
+    }
+  }
+}
