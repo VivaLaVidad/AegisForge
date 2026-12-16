@@ -1,0 +1,21 @@
+{
+  "suite": "tests/test_phase3_playable_slice_eval_harness.py",
+  "game_version": "AegisForge-Phase3-LanruoCourtyard-VS",
+  "release_id": "rel_m1_copy_aligned_v1",
+  "manifest_sha256": "8f58cb6b181531e1edb2856ad77c6f36ffbdd1c4860d540c9504093460a91bc9",
+  "map_package_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "umap_sha256": "c059651b174ec55fab17e8d96c1b72aebe1caca4b0798f170661edc71b349956",
+  "command": "python -m pytest tests/test_phase3_playable_slice_eval_harness.py -v",
+  "exit_code": 0,
+  "passed": 34,
+  "failed": 0,
+  "skipped": 0,
+  "duration_sec": 0.25,
+  "categories": {
+    "ue5_scene_asset_and_build_integrity": 4,
+    "deterministic_10_point_level_validator": 12,
+    "bounded_agent_harness_repair_and_rollback": 5,
+    "full_gameplay_loop_shared_kernel_eval": 13
+  },
+  "human_ux_metrics_note": "Real human player satisfaction, fun, and retention require manual playtest and are explicitly marked NOT_VERIFIED (never fabricated as automated metrics)."
+}
