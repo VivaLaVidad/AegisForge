@@ -683,6 +683,20 @@ class RiftTableRuntime:
             except Exception:
                 pass
 
+    def get_release_provenance_summary(self) -> dict[str, Any]:
+        """Return verifiable runtime Release ID, Manifest Hash, and vertical-slice card state."""
+        res = self.release_load_result
+        return {
+            "release_id": self.active_release_id,
+            "manifest_sha256": self.active_manifest_sha256,
+            "bundle_sha256": res.bundle_sha256 or "",
+            "load_ok": bool(res.ok),
+            "error_code": res.error_code.value,
+            "used_last_known_good": bool(res.used_last_known_good),
+            "card_count": len(self.catalog),
+            "vertical_slice_card_id": self.vertical_slice_card.card_id if self.vertical_slice_card else None,
+        }
+
     def is_unlocked(self, feature: str) -> bool:
         """Progressive AAA Complexity Curve across Waves 1 -> 5 (press [F9] anytime to unlock all)."""
         if self.unlock_all_mode:
@@ -2147,6 +2161,8 @@ class RiftTableRuntime:
                     self._damage_enemy(_enm, amt, d_elem, hit_tag_holder[0] if hit_idx == 0 else "", big=is_big)
 
             # Build suffix after resolving reaction/weakness/break via shared kernel
+            _hp_before = int(enm["hp"])
+            _shd_before = int(enm["shield"])
             kres = resolve_card_on_target(
                 card,
                 enm,
@@ -2162,6 +2178,14 @@ class RiftTableRuntime:
                 crit_chance=crit_chance,
                 damage_sink=_sink,
             )
+            if self.vertical_slice_card is not None and card.get("card_id") == self.vertical_slice_card.card_id:
+                unreal.log(
+                    f"[AegisForgeRelease] Vertical slice card executed in gameplay: "
+                    f"card_id={card['card_id']} release_id={self.active_release_id} "
+                    f"manifest_sha256={self.active_manifest_sha256[:16]} "
+                    f"target={enm.get('name', '?')} hp={_hp_before}->{enm['hp']} "
+                    f"shield={_shd_before}->{enm['shield']} reaction={kres.get('reaction_kind')}"
+                )
             self.shift_weak_next = False
             if kres["burn_added"] > 0:
                 self._add_float_text(enm["base_pos"], f"+{kres['burn_added']}层业火灼烧!", (1.0, 0.52, 0.16, 1.0), 2.8)
@@ -3439,6 +3463,12 @@ class RiftTableHUD(unreal.HUD):
         status_pills = [
             (f"第{max(1, sess.current_layer + 1)}/10层 · {CALAMITY_TIERS[sess.calamity_tier]['name']}", "UI_Btn_Crimson" if sess.calamity_tier > 0 else "UI_Btn_Dark"),
             (f"铜钱:{sess.gold} | Lv.{sess.hero_level}", "UI_Btn_Gold"),
+            (
+                f"Release:{sess.active_release_id} | {sess.active_manifest_sha256[:8]} | {len(sess.catalog)}卡"
+                if (sess.release_load_result.ok or sess.release_load_result.used_last_known_good)
+                else f"RELEASE ERROR:{sess.release_load_result.error_code.value}",
+                "UI_Btn_Jade" if sess.release_load_result.ok else "UI_Btn_Crimson",
+            ),
         ]
         if sess.is_unlocked("forge"):
             status_pills.append((f"神兵 {cur_w['name']} | 矿石:{sess.forge_ore}", "UI_Btn_Gold"))
@@ -3808,6 +3838,24 @@ class RiftTableHUD(unreal.HUD):
                 elif syn_tag:
                     self._draw_ui_tex("UI_Btn_Crimson", x + dw * 0.5 - 66.0, y - 34.0, 132.0, 28.0)
                     self._draw_shadow_text(syn_tag, unreal.LinearColor(1.0, 0.95, 0.68, 1.0), x + dw * 0.5 - 56.0, y - 30.0, 1.02)
+
+            # 9A-2. LIVE RUNTIME CANONICAL CARD INSPECTOR (renders verified M1 Release fields & copy directly on hover/select)
+            if preview_card is not None:
+                ins_w = min(w - 80.0, 660.0)
+                ins_h = 104.0
+                ins_x = (w - ins_w) * 0.5
+                ins_y = max(136.0, base_y - 166.0)
+                self._draw_ui_tex("UI_Frame_Tutorial", ins_x, ins_y, ins_w, ins_h)
+                c_hdr = (
+                    f"【{preview_card.get('name_zh', '')}】({preview_card.get('card_id', '')})  "
+                    f"费:{preview_card.get('cost', 0)}  攻:{preview_card.get('damage', 0)}  "
+                    f"盾:{preview_card.get('shield', 0)}  效:{preview_card.get('apply_status', 'NONE')}"
+                )
+                c_desc = str(preview_card.get("desc_zh", "")).replace("\n", " ")
+                c_src = f"M1 Release: {sess.active_release_id}  |  Manifest: {sess.active_manifest_sha256[:12]}  |  {preview_card.get('tag_zh', '')}"
+                self._draw_shadow_text(c_hdr, unreal.LinearColor(1.0, 0.92, 0.56, 1.0), ins_x + 22.0, ins_y + 12.0, 1.08)
+                self._draw_shadow_text(c_desc, unreal.LinearColor(0.96, 0.96, 0.92, 1.0), ins_x + 22.0, ins_y + 42.0, 0.98)
+                self._draw_shadow_text(c_src, unreal.LinearColor(0.56, 0.94, 0.82, 1.0), ins_x + 22.0, ins_y + 72.0, 0.90)
 
         # 9B. CAST CARD FLY-OUT GHOST ANIMATION!
         if sess.cast_card_anim is not None:
