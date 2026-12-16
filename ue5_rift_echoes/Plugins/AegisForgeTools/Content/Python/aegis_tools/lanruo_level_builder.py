@@ -39,7 +39,7 @@ def _spawn_static_mesh(
     actor = actor_sub.spawn_actor_from_class(
         unreal.StaticMeshActor,
         unreal.Vector(float(loc[0]), float(loc[1]), float(loc[2])),
-        unreal.Rotator(roll=float(rot[0]), pitch=float(rot[1]), yaw=float(rot[2])),
+        unreal.Rotator(roll=float(rot[2]), pitch=float(rot[0]), yaw=float(rot[1])),
     )
     actor.set_actor_label(label)
     actor.set_actor_scale3d(unreal.Vector(float(scale[0]), float(scale[1]), float(scale[2])))
@@ -94,9 +94,26 @@ def build_level_from_spec(
     level_sub = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 
     try:
-        ok_new = level_sub.new_level(spec.map_package_path)
-        if not ok_new:
-            raise RuntimeError(f"LevelEditorSubsystem.new_level failed for {spec.map_package_path}")
+        if asset_sub.does_asset_exist(spec.map_package_path):
+            ok_load = level_sub.load_level(spec.map_package_path)
+            if not ok_load:
+                raise RuntimeError(f"LevelEditorSubsystem.load_level failed for {spec.map_package_path}")
+            for existing in list(actor_sub.get_all_level_actors()):
+                cls_name = existing.get_class().get_name()
+                if cls_name not in {
+                    "WorldSettings",
+                    "Brush",
+                    "DefaultPhysicsVolume",
+                    "GameplayDebuggerCategoryReplicator",
+                }:
+                    try:
+                        actor_sub.destroy_actor(existing)
+                    except Exception:
+                        pass
+        else:
+            ok_new = level_sub.new_level(spec.map_package_path)
+            if not ok_new:
+                raise RuntimeError(f"LevelEditorSubsystem.new_level failed for {spec.map_package_path}")
 
         plane_mesh = asset_sub.load_asset("/Engine/BasicShapes/Plane")
         mat_playmat = asset_sub.load_asset("/Game/RiftTable/Materials/MI_TablePlaymat")
@@ -153,13 +170,13 @@ def build_level_from_spec(
             plane_mesh,
             mat_backdrop,
             "BG_LiaozhaiLanruoTemple",
-            (0.0, -520.0, 290.0),
+            (0.0, -1180.0, 440.0),
             rot=(0.0, 0.0, 76.0),
-            scale=(19.5, 11.2, 1.0),
+            scale=(33.6, 18.9, 1.0),
             tags=["LanruoCourtyard", "Backdrop"],
             no_collision=True,
         )
-        _rec("BG_LiaozhaiLanruoTemple", "BACKDROP", (0.0, -520.0, 290.0), "/Game/RiftTable/Materials/MI_LiaozhaiBackdrop")
+        _rec("BG_LiaozhaiLanruoTemple", "BACKDROP", (0.0, -1180.0, 440.0), "/Game/RiftTable/Materials/MI_LiaozhaiBackdrop")
 
         if mesh_backdrop_wall is not None:
             _spawn_static_mesh(
@@ -167,11 +184,11 @@ def build_level_from_spec(
                 mesh_backdrop_wall,
                 None,
                 "BG_LanruoCourtyardWall",
-                (0.0, -560.0, -10.0),
+                (0.0, -1260.0, -80.0),
                 scale=(1.15, 1.0, 1.1),
                 tags=["LanruoCourtyard", "BackdropWall"],
             )
-            _rec("BG_LanruoCourtyardWall", "BACKDROP_WALL", (0.0, -560.0, -10.0), "/Game/RiftTable/Meshes/SM_BackdropWall")
+            _rec("BG_LanruoCourtyardWall", "BACKDROP_WALL", (0.0, -1260.0, -80.0), "/Game/RiftTable/Meshes/SM_BackdropWall")
 
         # 2. Region Markers (Entrance / CombatArena / RewardSanctum / ExitGate)
         for reg_def in spec.region_definitions:
@@ -334,7 +351,7 @@ def build_level_from_spec(
                 p_mat,
                 prop.actor_label,
                 p_loc,
-                rot=(0.0, 0.0, prop.rotation_yaw),
+                rot=(0.0, prop.rotation_yaw, 0.0),
                 scale=prop.scale,
                 tags=["LevelProp", prop.prop_id],
             )

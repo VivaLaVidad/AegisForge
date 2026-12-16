@@ -1,15 +1,15 @@
 {
   "status": "PASS",
-  "built_at_utc": "2026-12-16T16:36:46.156582Z",
+  "built_at_utc": "2026-12-16T16:51:25.488591Z",
   "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
   "level_id": "LVL_LanruoCourtyard_VS",
   "level_name": "聊斋志异·五行铸剑：兰若寺荒庭",
   "map_package_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
   "umap_disk_path": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\Content\\RiftTable\\Maps\\L_LanruoCourtyard_VS.umap",
-  "umap_size_bytes": 127040,
-  "before_exists": false,
-  "before_umap_sha256": null,
-  "after_umap_sha256": "c059651b174ec55fab17e8d96c1b72aebe1caca4b0798f170661edc71b349956",
+  "umap_size_bytes": 127229,
+  "before_exists": true,
+  "before_umap_sha256": "c059651b174ec55fab17e8d96c1b72aebe1caca4b0798f170661edc71b349956",
+  "after_umap_sha256": "b7377b2e77587cfa324d41bed63db6d86bbc9682e4ec2c5e39c10aafc1cbbe09",
   "release_id": "rel_m1_copy_aligned_v1",
   "manifest_sha256": "8f58cb6b181531e1edb2856ad77c6f36ffbdd1c4860d540c9504093460a91bc9",
   "gamemode_wired": true,
@@ -101,8 +101,8 @@
       "kind": "BACKDROP",
       "location": {
         "x": 0.0,
-        "y": -520.0,
-        "z": 290.0
+        "y": -1180.0,
+        "z": 440.0
       },
       "asset": "/Game/RiftTable/Materials/MI_LiaozhaiBackdrop"
     },
@@ -111,8 +111,8 @@
       "kind": "BACKDROP_WALL",
       "location": {
         "x": 0.0,
-        "y": -560.0,
-        "z": -10.0
+        "y": -1260.0,
+        "z": -80.0
       },
       "asset": "/Game/RiftTable/Meshes/SM_BackdropWall"
     },
