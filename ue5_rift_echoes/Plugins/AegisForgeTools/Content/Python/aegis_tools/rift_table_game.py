@@ -47,10 +47,15 @@ from aegis_tools.liaozhai_systems import (
     generate_shop_stock,
     make_upgraded_card,
 )
+from aegis_tools.runtime_release_adapter import (
+    ReleaseLoadResult,
+    RuntimeCardEntity,
+    RuntimeContentRegistry,
+)
 
-CARD_CATALOG_PATH = Path("D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/card_catalog.json")
-BESTIARY_PATH = Path("D:/Workspace/AegisForge/data/liaozhai_bestiary.json")
-EVENTS_PATH = Path("D:/Workspace/AegisForge/data/liaozhai_events.json")
+_UE_PROJECT_DIR = Path(__file__).resolve().parents[5]
+_CONTENT_REGISTRY = RuntimeContentRegistry(project_dir=_UE_PROJECT_DIR)
+_INITIAL_RELEASE_RESULT: ReleaseLoadResult | None = None
 TEX_PKG = "/Game/RiftTable/Textures"
 MAT_PKG = "/Game/RiftTable/Materials"
 MESH_PKG = "/Game/RiftTable/Meshes"
@@ -79,15 +84,33 @@ def _ue_key(name: str) -> unreal.Key:
     return k
 
 
+def _ensure_release_loaded(*, force_reload: bool = False) -> ReleaseLoadResult:
+    """Load and verify the active M1 Content Release via RuntimeContentRegistry (fail-closed)."""
+    global _INITIAL_RELEASE_RESULT
+    if not force_reload and _INITIAL_RELEASE_RESULT is not None and _CONTENT_REGISTRY.active_snapshot is not None:
+        return _INITIAL_RELEASE_RESULT
+    res = _CONTENT_REGISTRY.load_active_release()
+    _INITIAL_RELEASE_RESULT = res
+    log_payload = json.dumps(res.to_log_dict(), ensure_ascii=False)
+    if res.ok:
+        unreal.log(f"[AegisForgeRelease] Loaded M1 Active Release: {log_payload}")
+    else:
+        unreal.log_error(f"[AegisForgeRelease] Release verification FAILED (fail-closed): {log_payload}")
+    return res
+
+
 def _load_card_catalog() -> dict[str, dict[str, Any]]:
-    raw = json.loads(CARD_CATALOG_PATH.read_text(encoding="utf-8"))
-    return {c["card_id"]: c for c in raw}
+    res = _ensure_release_loaded()
+    if not res.ok and not res.used_last_known_good:
+        return {}
+    return _CONTENT_REGISTRY.export_runtime_catalog_dicts()
 
 
 def _load_liaozhai_events() -> list[dict[str, Any]]:
-    if EVENTS_PATH.is_file():
-        return list(json.loads(EVENTS_PATH.read_text(encoding="utf-8")).get("events", []))
-    return []
+    res = _ensure_release_loaded()
+    if not res.ok and not res.used_last_known_good:
+        return []
+    return _CONTENT_REGISTRY.export_runtime_events()
 
 
 def _vlerp(v1: unreal.Vector, v2: unreal.Vector, t: float) -> unreal.Vector:
@@ -147,16 +170,10 @@ WX_KE = {
 WX_WEAK_TO = {v[0]: k for k, v in WX_KE.items()}  # defender_elem -> attacker_elem that counters it
 
 def _load_liaozhai_waves() -> list[dict[str, Any]]:
-    if BESTIARY_PATH.is_file():
-        data = json.loads(BESTIARY_PATH.read_text(encoding="utf-8"))
-        waves = data.get("waves", [])
-        if waves:
-            for w in waves:
-                for e in w.get("enemies", []):
-                    bp = e.get("base_pos", [260.0, 0.0, 1.0])
-                    e["base_pos"] = (float(bp[0]), float(bp[1]), float(bp[2]))
-            return waves
-    return []
+    res = _ensure_release_loaded()
+    if not res.ok and not res.used_last_known_good:
+        return []
+    return _CONTENT_REGISTRY.export_runtime_waves()
 
 
 WAVES_CONFIG = _load_liaozhai_waves() or [
@@ -323,7 +340,21 @@ class RiftTableRuntime:
     def __init__(self, pc: unreal.PlayerController) -> None:
         self.pc = pc
         self.world = pc.get_world()
-        self.catalog = _load_card_catalog()
+        self.content_registry = _CONTENT_REGISTRY
+        self.release_load_result: ReleaseLoadResult = _ensure_release_loaded(force_reload=True)
+        self.active_release_id: str = self.release_load_result.active_release_id or "UNVERIFIED"
+        self.active_manifest_sha256: str = self.release_load_result.manifest_sha256 or ""
+        self.vertical_slice_card: RuntimeCardEntity | None = self.content_registry.get_vertical_slice_card()
+        self.catalog = self.content_registry.export_runtime_catalog_dicts()
+        if self.vertical_slice_card is not None:
+            self.catalog[self.vertical_slice_card.card_id] = self.vertical_slice_card.to_runtime_dict()
+            unreal.log(
+                f"[AegisForgeRelease] Vertical slice card bound: "
+                f"card_id={self.vertical_slice_card.card_id}, "
+                f"release_id={self.vertical_slice_card.release_id}, "
+                f"manifest_sha256={self.vertical_slice_card.manifest_sha256[:16]}, "
+                f"tag={self.vertical_slice_card.tag_zh}"
+            )
         self.cn_font = unreal.load_asset(FONT_CN_PATH) or unreal.load_asset("/Engine/EngineFonts/Roboto")
 
         # Load custom physical-modeling Guofeng WAV combat SFX + seamless 32s Lanruo Temple Guqin/Xiao BGM
