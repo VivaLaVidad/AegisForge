@@ -75,7 +75,13 @@ def _partition_safe_extensions(
     cleaned: dict[str, Any] = {}
     for k, v in data.items():
         kl = str(k).lower()
-        if kl in _FORBIDDEN_ENTITY_KEYS or kl.startswith("simulate_") or kl.startswith("__"):
+        if (
+            kl in _FORBIDDEN_ENTITY_KEYS
+            or kl == "override"
+            or kl.endswith("_override")
+            or kl.startswith("simulate_")
+            or kl.startswith("__")
+        ):
             raise ValueError(f"Forbidden or unsafe entity field '{k}' is rejected by schema policy.")
         if k in known_fields:
             cleaned[k] = v
@@ -84,7 +90,13 @@ def _partition_safe_extensions(
     if existing_ext:
         for ek in existing_ext:
             ekl = str(ek).lower()
-            if ekl in _FORBIDDEN_ENTITY_KEYS or ekl.startswith("simulate_") or ekl.startswith("__"):
+            if (
+                ekl in _FORBIDDEN_ENTITY_KEYS
+                or ekl == "override"
+                or ekl.endswith("_override")
+                or ekl.startswith("simulate_")
+                or ekl.startswith("__")
+            ):
                 raise ValueError(f"Forbidden or unsafe extension field '{ek}' is rejected by schema policy.")
         cleaned["extensions"] = existing_ext
     return cleaned
