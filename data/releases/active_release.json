@@ -1,12 +1,12 @@
 {
-  "active_release_id": "rel_m1_baseline_v0",
-  "content_version": "1.0.0-baseline",
+  "active_release_id": "rel_m1_copy_aligned_v1",
+  "content_version": "1.0.1-copy-aligned",
   "schema_version": "liaozhai-game-data-v1",
-  "bundle_sha256": "daefc4e86041dd751133869835e2d390ec6b9c1ad8c6b045c12b71ecb4c522ee",
-  "manifest_sha256": "e1b446de9003b52cfa740d29a5385ea8153fef648920aa2b9491cc7084aa766e",
-  "switched_at": "2026-12-16T14:43:46.233733Z",
+  "bundle_sha256": "3e6fb492dfe528dfbe1ff07bfdddabc3476c7622fd779e739e5deb6683b96853",
+  "manifest_sha256": "8f58cb6b181531e1edb2856ad77c6f36ffbdd1c4860d540c9504093460a91bc9",
+  "switched_at": "2026-12-16T14:46:30.675369Z",
   "switched_by": "m1-foundation",
-  "previous_release_id": null,
-  "switch_reason": "Initial M1 baseline active release",
+  "previous_release_id": "rel_m1_baseline_v0",
+  "switch_reason": "Promote copy-aligned canonical card catalog",
   "switch_type": "PUBLISH"
 }

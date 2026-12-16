@@ -1,0 +1,106 @@
+{
+  "schema_version": "liaozhai-events-v1.0",
+  "source": "清·蒲松龄《聊斋志异》奇遇事件数据表",
+  "events": [
+    {
+      "id": "EVT_XIAOQIAN",
+      "title": "兰若奇遇 · 《聂小倩》夜访孤寺",
+      "lore": "月色如霜，白衣女子轻叩禅门：「树妖姥姥今夜将驱百鬼夺君魂魄，小女子愿以幽兰灵力相助。」",
+      "options": [
+        {
+          "label": "护送小倩离寺 · 结契【灵侍 · 聂小倩】",
+          "effect_desc": "收服聂小倩助战：每回合结束自动【幽兰摄魂】全体9伤 + 下回合额外+1能量！",
+          "action": "RECRUIT_XIAOQIAN",
+          "tint": "JADE"
+        },
+        {
+          "label": "寻访兰若旧藏 · 夺取秘银矿藏",
+          "effect_desc": "立即获得 +4 锻造矿石 + 遗物【白玉骨灰坛】(每回合自动+10护盾)",
+          "action": "XIAOQIAN_TREASURE",
+          "tint": "GOLD"
+        },
+        {
+          "label": "借幽冥鬼火淬剑 · 舍血铸锋",
+          "effect_desc": "失去 12 点生命，神兵直接 +1 锻阶且所有攻击牌永久 +5 伤害！",
+          "action": "BLOOD_TEMPER",
+          "tint": "CRIMSON"
+        }
+      ]
+    },
+    {
+      "id": "EVT_YINGNING",
+      "title": "荒园奇遇 · 《婴宁》拈花一笑",
+      "lore": "破败古园梅树下，青衣少女拈花浅笑，举手间万藤生辉，竟是千年灵狐化形。",
+      "options": [
+        {
+          "label": "邀婴宁同行 · 结契【灵侍 · 婴宁】",
+          "effect_desc": "收服婴宁助战：每回合结束自动【曼陀罗花雨】全体10木伤并挂【木】印(轻松木生火×2)！",
+          "action": "RECRUIT_YINGNING",
+          "tint": "JADE"
+        },
+        {
+          "label": "采食百年仙灵芝 · 脱胎换骨",
+          "effect_desc": "生命上限永久 +15，且英雄立即恢复至 100% 满生命！",
+          "action": "FULL_HEAL_MAXHP",
+          "tint": "GOLD"
+        },
+        {
+          "label": "讨教狐仙灵符 · 触发海克斯强化",
+          "effect_desc": "立刻开启一次【海克斯棱彩三选一】，大幅质变当前流派！",
+          "action": "TRIGGER_HEX",
+          "tint": "PURPLE"
+        }
+      ]
+    },
+    {
+      "id": "EVT_LAOSHAN",
+      "title": "仙山奇遇 · 《崂山道士》月夜穿墙",
+      "lore": "老道士剪纸为月，笑问来客：「世人求速成之术，却不知大道在于顺应五行。你欲求何法？」",
+      "options": [
+        {
+          "label": "诚心修习穿墙术 · 获【穿墙玄符】",
+          "effect_desc": "获得传说遗物【穿墙玄符】：每回合首张出牌不消耗能量，且能量上限+1！",
+          "action": "RELIC_WALLWALK",
+          "tint": "GOLD"
+        },
+        {
+          "label": "求赐天雷符箓 · 铁砧超频充能",
+          "effect_desc": "立即获得 +3 矿石，每场战斗开局铁砧大招直接满格 3/3！",
+          "action": "RELIC_THUNDER_SEAL",
+          "tint": "PURPLE"
+        },
+        {
+          "label": "静心吐纳养元 · 稳健回春",
+          "effect_desc": "恢复 35 点生命值，且永久强化所有攻击牌 +4 基础伤害！",
+          "action": "REST_AND_EDGE",
+          "tint": "JADE"
+        }
+      ]
+    },
+    {
+      "id": "EVT_LUPAN_HEART",
+      "title": "十殿奇遇 · 《陆判》阴司换心",
+      "lore": "青面陆判官手执朱砂笔，朗声大笑：「尔虽凡胎，胆气过人！可敢让本官为你换一颗七窍玲珑心？」",
+      "options": [
+        {
+          "label": "坦然换心 · 获【七窍玲珑心】",
+          "effect_desc": "失去 14 生命，获得传说遗物【七窍玲珑心】：每回合多抽+1牌且全伤害+6！",
+          "action": "RELIC_LINGLONG_HEART",
+          "tint": "CRIMSON"
+        },
+        {
+          "label": "请朱砂笔点化龙泉 · 神兵跃升",
+          "effect_desc": "神兵立即免费升阶 +1，并立刻触发 AI 现场锻造 1 张五行神卡入牌库！",
+          "action": "JUDGE_FORGE_BLESS",
+          "tint": "GOLD"
+        },
+        {
+          "label": "谢绝换心 · 讨要阴司还魂丹",
+          "effect_desc": "生命上限永久 +20，恢复 40 生命值并获得 +2 矿石！",
+          "action": "SOUL_PILL",
+          "tint": "JADE"
+        }
+      ]
+    }
+  ]
+}
