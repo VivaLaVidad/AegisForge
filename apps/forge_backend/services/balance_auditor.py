@@ -17,7 +17,10 @@ import random
 from pathlib import Path
 from typing import Any
 
-from apps.forge_backend.services.card_art_renderer import CARD_CATALOG
+from apps.forge_backend.game_data.loaders.canonical_loader import (
+    load_canonical_bestiary_waves,
+    load_canonical_card_dicts,
+)
 from apps.liaozhai_combat_kernel.resolver import (
     FIRST_STRIKE_WEAPON_BONUS,
     WX_KE as KERNEL_WX_KE,
@@ -27,7 +30,6 @@ from apps.liaozhai_combat_kernel.resolver import (
     resolve_card_on_target,
 )
 
-BESTIARY_PATH = Path("D:/Workspace/AegisForge/data/liaozhai_bestiary.json")
 SPRITE_QA_PATH = Path("D:/Workspace/AegisForge/data/aigc_sprite_qa_manifest.json")
 VFX_QA_PATH = Path("D:/Workspace/AegisForge/data/aigc_vfx_qa_manifest.json")
 
@@ -38,9 +40,7 @@ FIRST_STRIKE_BONUS = FIRST_STRIKE_WEAPON_BONUS
 
 
 def _load_bestiary_waves() -> list[dict[str, Any]]:
-    if BESTIARY_PATH.is_file():
-        return list(json.loads(BESTIARY_PATH.read_text(encoding="utf-8")).get("waves", []))
-    return []
+    return load_canonical_bestiary_waves()
 
 
 def _simulate_single_run(
@@ -340,7 +340,7 @@ def _simulate_single_run(
 def run_liaozhai_balance_audit(runs: int = 500, seed: int = 2026) -> dict[str, Any]:
     """Execute 500-run CRN balance audit & generate verified AI Agent auto-tuning patch proposals."""
     waves = _load_bestiary_waves()
-    catalog = {c["card_id"]: c for c in CARD_CATALOG}
+    catalog = {c["card_id"]: c for c in load_canonical_card_dicts()}
     n_runs = max(50, min(2000, int(runs)))
 
     wins = 0

@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from apps.forge_backend.copilot.canonical import compute_canonical_hash
 from apps.forge_backend.copilot.policy import PolicyEngine, read_current_git_branch
 from apps.forge_backend.copilot.provider import DeterministicStubProvider, ProposalProvider
+from apps.forge_backend.game_data.loaders.canonical_loader import CanonicalGameDataLoader
 from apps.forge_backend.copilot.state_machine import (
     CopilotError,
     IdempotencyConflictError,
@@ -123,9 +124,9 @@ class CopilotToolRegistry:
         async def _read_project_status(args: dict[str, Any], _ctx: dict[str, Any]) -> dict[str, Any]:
             card_count = 0
             if args.get("include_card_count", True):
-                cat_path = self._repo_root / "ue5_rift_echoes" / "RawAssets" / "card_catalog.json"
-                if cat_path.is_file():
-                    card_count = len(json.loads(cat_path.read_text(encoding="utf-8")))
+                loader = CanonicalGameDataLoader(repo_root=self._repo_root)
+                if (loader.releases_root / "active_release.json").is_file() or loader.canonical_dir.is_dir():
+                    card_count = len(loader.load_card_dicts())
             return {
                 "execution_mode": "real_readonly",
                 "git_branch": read_current_git_branch(self._repo_root),
@@ -141,10 +142,10 @@ class CopilotToolRegistry:
             )
 
         async def _run_isolated_mock_check(args: dict[str, Any], _ctx: dict[str, Any]) -> dict[str, Any]:
-            cat_path = self._repo_root / "ue5_rift_echoes" / "RawAssets" / "card_catalog.json"
+            loader = CanonicalGameDataLoader(repo_root=self._repo_root)
             exists = False
-            if cat_path.is_file():
-                cards = json.loads(cat_path.read_text(encoding="utf-8"))
+            if (loader.releases_root / "active_release.json").is_file() or loader.canonical_dir.is_dir():
+                cards = loader.load_card_dicts()
                 exists = any(c.get("card_id") == args["target_card_id"] for c in cards)
             return {
                 "execution_mode": "mock",
