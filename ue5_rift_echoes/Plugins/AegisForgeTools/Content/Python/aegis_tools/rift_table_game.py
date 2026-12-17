@@ -689,6 +689,7 @@ class RiftTableRuntime:
         self.fire_played_this_turn = False
         self.bonus_card_dmg = 0
         self.boss_enraged = False
+        self.boss_blood_moon_active = False
 
         # Level-Up XP + LOL Hextech ARAM 3-Choice Augment State
         self.hero_level = 1
@@ -1203,6 +1204,7 @@ class RiftTableRuntime:
         self.last_turn_elements = []
         self.bonus_card_dmg = 0
         self.boss_enraged = False
+        self.boss_blood_moon_active = False
         self.director_scale = 1.00
         self.hero_level = 1
         self.hero_xp = 0
@@ -1223,6 +1225,28 @@ class RiftTableRuntime:
         self.map_preview_open = False
         self.bag_view_open = False
         self.bag_items_used_this_run = 0
+        self.boss_enraged = False
+        self.boss_blood_moon_active = False
+        # Phase 4D Chapter Atmosphere & Backdrop Swap: Wave 4-5 shifts to Black Mountain Netherworld Shrine!
+        is_nether = (self.wave_idx >= 3) and (not self.tutorial.is_active)
+        bg_act = self.actors.get("BG_LiaozhaiLanruoTemple") or self.actors.get("BG_LanruoCourtyardWall")
+        if bg_act is not None:
+            mc_bg = self._mesh_comp(bg_act)
+            target_bg_mat = self._get_mat(f"{MAT_PKG}/MI_BG_BlackMountainShrine" if is_nether else f"{MAT_PKG}/MI_BG_LiaozhaiLanruoTemple")
+            if mc_bg and target_bg_mat and mc_bg.get_num_materials() > 0:
+                try:
+                    mc_bg.set_material(0, target_bg_mat)
+                except Exception:
+                    pass
+        for cl in getattr(self, "candle_lights", []):
+            if cl is not None:
+                try:
+                    plc = cl.point_light_component
+                    plc.set_light_color(
+                        unreal.LinearColor(0.95, 0.28, 0.24, 1.0) if is_nether else unreal.LinearColor(1.0, 0.78, 0.42, 1.0)
+                    )
+                except Exception:
+                    pass
         self.fusion_used_this_combat = False
         self.fusion_preview_pair = None
         self.bag_items = [
@@ -2038,6 +2062,28 @@ class RiftTableRuntime:
             self.draw_pile = select_wave1_guaranteed_cards(self.draw_pile)
         self.hand = []
         self.discard_pile = []
+        self.boss_enraged = False
+        self.boss_blood_moon_active = False
+        # Phase 4D Chapter Atmosphere & Backdrop Swap: Wave 4-5 shifts to Black Mountain Netherworld Shrine!
+        is_nether = (self.wave_idx >= 3) and (not self.tutorial.is_active)
+        bg_act = self.actors.get("BG_LiaozhaiLanruoTemple") or self.actors.get("BG_LanruoCourtyardWall")
+        if bg_act is not None:
+            mc_bg = self._mesh_comp(bg_act)
+            target_bg_mat = self._get_mat(f"{MAT_PKG}/MI_BG_BlackMountainShrine" if is_nether else f"{MAT_PKG}/MI_BG_LiaozhaiLanruoTemple")
+            if mc_bg and target_bg_mat and mc_bg.get_num_materials() > 0:
+                try:
+                    mc_bg.set_material(0, target_bg_mat)
+                except Exception:
+                    pass
+        for cl in getattr(self, "candle_lights", []):
+            if cl is not None:
+                try:
+                    plc = cl.point_light_component
+                    plc.set_light_color(
+                        unreal.LinearColor(0.95, 0.28, 0.24, 1.0) if is_nether else unreal.LinearColor(1.0, 0.78, 0.42, 1.0)
+                    )
+                except Exception:
+                    pass
         self.fusion_used_this_combat = False
         self.fusion_preview_pair = None
         self._begin_player_turn()
@@ -2930,6 +2976,7 @@ class RiftTableRuntime:
             and enm["hp"] <= enm["max_hp"] * 0.5
         ):
             self.boss_enraged = True
+            self.boss_blood_moon_active = True
             enm["shield"] += 30
             enm["atk"] += 6
             enm["intent_type"] = "HEAVY"
@@ -3469,6 +3516,13 @@ class RiftTableRuntime:
                     }
                 self.discard_pile.append("CARD_CursedPaper")
                 self._add_float_text(self.hero_base_loc, "冥纸缠手! 弃牌堆塞入1张【阴司冥纸】!", (0.85, 0.65, 1.0, 1.0), 2.8)
+            # Phase 4D Boss Blood-Moon Rule: living summoned/revived Wraith heals Boss +8 HP each turn!
+            if self.boss_blood_moon_active and "BOSS" not in enm["name"]:
+                boss_e = next((b for b in self._living_enemies() if "BOSS" in b["name"]), None)
+                if boss_e is not None and boss_e["hp"] < boss_e["max_hp"]:
+                    boss_e["hp"] = min(boss_e["max_hp"], boss_e["hp"] + 8)
+                    self._spawn_impact_fx(boss_e["base_pos"], "WOOD")
+                    self._add_float_text(boss_e["base_pos"], "血月献祭 +8生命! (先斩鬼卒!)", (1.0, 0.35, 0.45, 1.0), 2.7)
             dmg = int(enm["intent_val"])
             if "FROST" in enm["statuses"]:
                 dmg = max(4, int(round(dmg * 0.7)))
@@ -4597,6 +4651,33 @@ class RiftTableHUD(unreal.HUD):
                     unreal.Vector2D(0.5, 0.5),
                 )
 
+        # Phase 4D Visual Polish: Persistent Hero Bagua Shield Halo + Mirror Ward Ring + Blood-Moon Vignette!
+        if sess.boss_blood_moon_active and sess.phase in {"PLAYER_TURN", "ENEMY_TURN"}:
+            bm_a = 0.08 + 0.04 * math.sin(sess.elapsed_time * 3.0)
+            self.draw_rect(unreal.LinearColor(0.55, 0.04, 0.06, bm_a), 0.0, 80.0, w, h - 80.0)
+        if sess.hero_shield > 0 and sess.phase in {"PLAYER_TURN", "ENEMY_TURN"}:
+            hsc = self.project(unreal.Vector(sess.hero_base_loc.x, sess.hero_base_loc.y, sess.hero_base_loc.z + 10.0))
+            sh_tex = sess.vfx_tex_cache.get("VFX_BaguaShield")
+            if sh_tex is not None:
+                pulse_s = 230.0 + 12.0 * math.sin(sess.elapsed_time * 3.5)
+                self.draw_texture(
+                    sh_tex, hsc.x - pulse_s * 0.5, hsc.y - pulse_s * 0.5, pulse_s, pulse_s,
+                    0.0, 0.0, 1.0, 1.0, unreal.LinearColor(0.32, 0.52, 0.46, 0.42),
+                    unreal.BlendMode.BLEND_ADDITIVE, 1.0, False, sess.elapsed_time * 22.0, unreal.Vector2D(0.5, 0.5),
+                )
+        for enm in sess.enemies:
+            if enm["hp"] > 0 and enm.get("mirror_ward"):
+                msc = self.project(unreal.Vector(enm["base_pos"].x, enm["base_pos"].y, enm["base_pos"].z + 20.0))
+                mrad = 92.0 + 6.0 * math.sin(sess.elapsed_time * 5.0)
+                mcol = unreal.LinearColor(0.55, 0.96, 1.0, 0.85)
+                for si in range(16):
+                    a0, a1 = math.tau * si / 16, math.tau * (si + 1) / 16
+                    self.draw_line(
+                        msc.x + math.cos(a0) * mrad, msc.y + math.sin(a0) * mrad * 0.72,
+                        msc.x + math.cos(a1) * mrad, msc.y + math.sin(a1) * mrad * 0.72,
+                        mcol, 3.2,
+                    )
+
         # Multi-layered expanding elemental shockwave rings + spark particle bursts!
         for rg in sess.vfx_rings:
             sc_r = self.project(rg["loc"])
@@ -4910,8 +4991,8 @@ class RiftTableHUD(unreal.HUD):
                     self._draw_ui_tex("UI_Btn_Crimson", x + dw * 0.5 - 66.0, y - 34.0, 132.0, 28.0)
                     self._draw_shadow_text(syn_tag, unreal.LinearColor(1.0, 0.95, 0.68, 1.0), x + dw * 0.5 - 56.0, y - 30.0, 1.02)
 
-            # 9A-2. LIVE RUNTIME CANONICAL CARD INSPECTOR (renders verified M1 Release fields & copy directly on hover/select)
-            if preview_card is not None:
+            # 9A-2. LIVE RUNTIME CANONICAL CARD INSPECTOR (auto-hidden when modals are open!)
+            if preview_card is not None and (not sess.bag_view_open) and (not sess.map_preview_open) and (sess.fusion_preview_pair is None):
                 ins_w = min(w - 80.0, 660.0)
                 ins_h = 104.0
                 ins_x = (w - ins_w) * 0.5
