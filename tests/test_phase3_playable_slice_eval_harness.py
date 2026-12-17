@@ -27,6 +27,7 @@ PHASE3_ART_DIR = REPO_ROOT / "artifacts" / "phase3_playable_vertical_slice"
 if str(UE_PY_ROOT) not in sys.path:
     sys.path.insert(0, str(UE_PY_ROOT))
 
+from aegis_tools import _headless_unreal_shim as headless_ue  # noqa: E402
 from aegis_tools.level_authoring import (  # noqa: E402
     LevelSpec,
     Vec3,
@@ -35,6 +36,7 @@ from aegis_tools.level_authoring import (  # noqa: E402
     validate_level_spec,
 )
 from aegis_tools.liaozhai_systems import ARCHETYPES, generate_10_layer_act_map, generate_shop_stock  # noqa: E402
+from aegis_tools.rift_table_game import RiftTableRuntime  # noqa: E402
 from aegis_tools.runtime_release_adapter import RuntimeContentRegistry  # noqa: E402
 from apps.liaozhai_combat_kernel.resolver import (  # noqa: E402
     apply_damage_to_enemy,
@@ -42,6 +44,32 @@ from apps.liaozhai_combat_kernel.resolver import (  # noqa: E402
     resolve_card_on_target,
     select_wave1_guaranteed_cards,
 )
+
+
+def _new_headless_runtime(*, with_level_spec: bool = True) -> RiftTableRuntime:
+    """Instantiate real `RiftTableRuntime` with pure value-type shim (ZERO business logic mocks)."""
+    actors = [
+        headless_ue.Actor("HERO_PAWN", headless_ue.Vector(-320.0, 10.0, 182.0)),
+        headless_ue.Actor("ENEMY_SLOT_0", headless_ue.Vector(190.0, -85.0, 178.0)),
+        headless_ue.Actor("ENEMY_SLOT_1", headless_ue.Vector(380.0, 95.0, 172.0)),
+        headless_ue.Actor("ACT_EndTurnBell", headless_ue.Vector(-430.0, 165.0, 4.0)),
+        headless_ue.Actor("ACT_ForgeAnvil", headless_ue.Vector(-435.0, 25.0, 4.0)),
+        headless_ue.Actor("PROP_DeckStack", headless_ue.Vector(430.0, 185.0, 4.0)),
+        headless_ue.Actor("ACT_RewardAltar", headless_ue.Vector(0.0, -250.0, 4.0)),
+        headless_ue.Actor("ACT_ExitGate", headless_ue.Vector(470.0, -225.0, 4.0)),
+    ]
+    world = headless_ue.HeadlessWorld("L_LanruoCourtyard_VS", actors=actors)
+    pc = headless_ue.PlayerController(world=world)
+    spec_path = (PHASE3_ART_DIR / "generated_level_spec.json") if with_level_spec else None
+    return RiftTableRuntime(pc, level_spec_path=spec_path)
+
+
+def _step_until(sess: RiftTableRuntime, predicate, *, max_steps: int = 120, dt: float = 0.1) -> bool:
+    for _ in range(max_steps):
+        if predicate():
+            return True
+        sess.tick(dt)
+    return bool(predicate())
 
 
 def _load_release_context() -> tuple[RuntimeContentRegistry, dict, list[dict]]:
@@ -329,12 +357,31 @@ def test_eval_27_play_emberslash_vs_fire_weakness_enemy_deals_exact_x125() -> No
 
 
 def test_eval_28_enemy_turn_attack_absorbs_hero_shield_first() -> None:
-    hero_hp, hero_shield = 80, 12
-    enm_atk = 15
-    absorbed = min(hero_shield, enm_atk)
-    hero_shield -= absorbed
-    hero_hp -= (enm_atk - absorbed)
-    assert hero_shield == 0 and hero_hp == 77
+    """Real business call: RiftTableRuntime.end_player_turn -> _step_action_queue -> _step_enemy_turn."""
+    sess = _new_headless_runtime()
+    sess.select_archetype(0)  # SWORD: 80 HP, Wave 1 enemies: 画皮恶鬼(atk=7), 阴司纸人童(atk=5)
+    assert sess.phase == "PLAYER_TURN" and len(sess.enemies) == 2
+
+    # Case 1: Shield (10) partially absorbs multi-enemy Turn 1 attacks (7 + 5 = 12 -> 0 shield, 78 HP)
+    sess.hero_shield = 10
+    sess.end_player_turn()
+    assert sess.phase == "END_RESOLVE"
+    assert _step_until(sess, lambda: sess.phase == "PLAYER_TURN" and sess.turn_num == 2)
+    enemy_evs = [e for e in sess.combat_events if e["type"] == "ENEMY_ACTION_RESOLVED"]
+    assert len(enemy_evs) == 2
+    assert enemy_evs[0]["enemy_name"] == "画皮恶鬼"
+    assert enemy_evs[0]["shield_absorbed"] == 7 and enemy_evs[0]["hp_loss"] == 0
+    assert enemy_evs[1]["enemy_name"] == "阴司纸人童"
+    assert enemy_evs[1]["shield_absorbed"] == 3 and enemy_evs[1]["hp_loss"] == 2
+    assert sess.hero_hp == 78 and sess.hero_shield == 0
+
+    # Case 2: Boundary condition shield == 0 takes full enemy attack damage directly to HP
+    sess.hero_shield = 0
+    sess.enemies[0]["intent_type"], sess.enemies[0]["intent_val"] = "ATK", 7
+    sess.enemies[1]["intent_type"], sess.enemies[1]["intent_val"] = "ATK", 5
+    sess.end_player_turn()
+    assert _step_until(sess, lambda: sess.phase == "PLAYER_TURN" and sess.turn_num == 3)
+    assert sess.hero_hp == 66 and sess.hero_shield == 0
 
 
 def test_eval_29_end_of_turn_burn_tick_kills_low_hp_enemy_and_decays() -> None:
@@ -344,35 +391,85 @@ def test_eval_29_end_of_turn_burn_tick_kills_low_hp_enemy_and_decays() -> None:
 
 
 def test_eval_30_full_wave1_encounter_reaches_victory_and_grants_configured_reward() -> None:
-    _reg, catalog, waves = _load_release_context()
-    spec = _base_spec()
-    enemies = []
-    for sp in waves[0]["enemies"]:
-        e = dict(sp)
-        e.update({"max_hp": e["hp"], "max_stagger": e["stagger"], "broken": False, "statuses": list(e.get("initial_statuses", [])), "burn_stacks": 0})
-        enemies.append(e)
+    """Real business call: _play_card -> tick/_resolve_card_impact -> _on_wave_cleared -> _finish_wave_clear_transition -> _pick_reward."""
+    sess = _new_headless_runtime(with_level_spec=True)
+    sess.select_archetype(0)  # gold=65, forge_ore=2
+    gold_start = sess.gold
+    ore_start = sess.forge_ore
+    deck_len_start = len(sess.master_deck)
 
-    # Play CARD_EmberSlash repeatedly until both Wave-1 enemies defeated
-    card = catalog["CARD_EmberSlash"]
-    plays = 0
-    while any(e["hp"] > 0 for e in enemies) and plays < 10:
-        tgt = next(e for e in enemies if e["hp"] > 0)
-        resolve_card_on_target(
-            card, tgt, combo_mult=1.0, temper_mult=1.0, base_dmg=card["damage"],
-            weapon_level=0, is_first_strike=False, shift_weak_next=False,
-        )
-        plays += 1
-    assert all(e["hp"] == 0 for e in enemies)
-    gold_after = 65 + spec.reward_config.victory_gold
-    assert gold_after == 110
+    # Defeat both Wave 1 enemies via real _play_card + tick flight settlement
+    for _ in range(12):
+        if sess.phase in {"HEX_CHOICE", "REWARD", "VICTORY"}:
+            break
+        if sess.phase != "PLAYER_TURN":
+            sess.tick(0.1)
+            continue
+        living = [e for e in sess.enemies if e["hp"] > 0]
+        if not living:
+            break
+        aff = next((i for i, cid in enumerate(sess.hand) if int(sess.catalog[cid]["cost"]) <= sess.energy and int(sess.catalog[cid].get("damage", 0)) > 0), None)
+        if aff is not None:
+            sess._play_card(aff, living[0])
+            assert _step_until(sess, lambda: sess.flying_card is None)
+        else:
+            sess.end_player_turn()
+            assert _step_until(sess, lambda: sess.phase in {"PLAYER_TURN", "HEX_CHOICE", "REWARD", "DEFEAT"})
+
+    if sess.phase == "HEX_CHOICE":
+        sess._pick_hex_augment(0)
+
+    assert sess.phase == "REWARD"
+    assert all(e["hp"] == 0 for e in sess.enemies)
+    # LevelSpec reward_config drives real gold (+45 -> 110) & bonus ore (+2) & 3+1 reward choices!
+    assert sess.gold == gold_start + 45 == 110
+    assert sess.forge_ore >= ore_start + 2
+    assert len(sess.reward_choices) == 4
+    wave_evs = [e for e in sess.combat_events if e["type"] == "WAVE_CLEARED"]
+    assert len(wave_evs) == 1 and wave_evs[0]["gold_gain"] == 45
+
+    # Pick reward card via real _pick_reward(0) -> adds card to master_deck & enters ACT_MAP
+    sess._pick_reward(0)
+    assert len(sess.master_deck) == deck_len_start + 1
+    assert sess.phase == "ACT_MAP"
 
 
 def test_eval_31_encounter_reaches_defeat_when_hero_hp_drops_to_zero() -> None:
-    hero_hp = 10
-    for _ in range(3):
-        hero_hp = max(0, hero_hp - 5)
-    phase = "DEFEAT" if hero_hp <= 0 else "PLAYER_TURN"
-    assert hero_hp == 0 and phase == "DEFEAT"
+    """Real business call: enemy turn reduces Hero HP to 0 -> _enter_defeat -> no double settlement -> post-death ops blocked."""
+    sess = _new_headless_runtime()
+    sess.select_archetype(0)
+    sess.hero_hp = 10
+    sess.hero_shield = 0
+    # Also test simultaneous fatal blow + thorns kill edge case: hero MUST end in DEFEAT, never HEX_CHOICE/REWARD!
+    sess.hero_thorns = 99
+    sess.enemies[0]["hp"] = 5
+    sess.enemies[0]["intent_type"], sess.enemies[0]["intent_val"] = "ATK", 12
+    sess.enemies[1]["intent_type"], sess.enemies[1]["intent_val"] = "ATK", 8
+
+    sess.end_player_turn()
+    assert _step_until(sess, lambda: sess.phase == "DEFEAT")
+    assert sess.hero_hp == 0
+    assert sess.phase == "DEFEAT"
+    assert sess.banner_active == "UI_Banner_Defeat"
+    assert sess.enemy_turn_queue == [] and sess.action_queue == [] and sess.hex_choices == []
+
+    # Verify zero duplicate settlement on extra ticks or repeated _enter_defeat()
+    sess._step_enemy_turn(1.0)
+    sess._enter_defeat("duplicate_attempt")
+    defeat_evs = [e for e in sess.combat_events if e["type"] == "RUN_DEFEAT"]
+    assert len(defeat_evs) == 1
+
+    # Verify illegal post-death actions are strictly ignored
+    snapshot = (sess.phase, sess.hero_hp, sess.hero_shield, sess.energy, sess.forge_ore, list(sess.hand))
+    sess._play_card(0, sess.enemies[0])
+    sess.bagua_mulligan_hand()
+    sess.shift_card_element()
+    sess.upgrade_hero_weapon()
+    sess.tribulation_forge_weapon()
+    sess.unleash_stolen_skin()
+    sess.unleash_forge_ultimate()
+    sess.fuse_two_hand_cards(0, 1)
+    assert (sess.phase, sess.hero_hp, sess.hero_shield, sess.energy, sess.forge_ore, list(sess.hand)) == snapshot
 
 
 def test_eval_32_shop_and_10_layer_act_map_generate_valid_connected_progression() -> None:
@@ -392,11 +489,137 @@ def test_eval_33_enemy_damage_helper_never_produces_negative_hp_or_shield() -> N
 
 
 def test_eval_34_clean_restart_resets_wave_hp_gold_and_preserves_verified_release_id() -> None:
-    reg, catalog, _waves = _load_release_context()
-    # Simulate mid-run mutated session state -> restart restores archetype baseline cleanly
-    arch = ARCHETYPES[0]
-    state = {"wave_idx": 3, "hero_hp": 12, "gold": 199, "phase": "DEFEAT", "release_id": reg.active_snapshot.release_id}
-    # Restart reset
-    state.update({"wave_idx": 0, "hero_hp": arch["hp"], "gold": arch["gold"], "phase": "PLAYER_TURN"})
-    assert state["wave_idx"] == 0 and state["hero_hp"] == 80 and state["gold"] == 65
-    assert state["release_id"] == "rel_m1_copy_aligned_v1" and "CARD_EmberSlash" in catalog
+    """Real business call: RiftTableRuntime.start_new_run() consecutively resets all state with zero residue."""
+    sess = _new_headless_runtime()
+    sess.select_archetype(0)
+    # Mutate every major runtime field into dirty mid-run / post-defeat state
+    sess.wave_idx = 3
+    sess.turn_num = 6
+    sess.hero_hp = 0
+    sess.hero_shield = 19
+    sess.gold = 210
+    sess.weapon_level = 3
+    sess.combo_mult = 2.1
+    sess.phase = "DEFEAT"
+    sess.flying_card = {"card": {"card_id": "CARD_EmberSlash"}, "t": 0.05, "duration": 0.16}
+    sess.enemy_turn_queue = list(sess.enemies)
+    sess.hex_augments = [{"id": "HEX_ECHO", "name": "test"}]
+
+    # First restart into CLASS_SELECT
+    sess.start_new_run(open_class_select=True)
+    assert sess.phase == "CLASS_SELECT"
+    assert sess.wave_idx == 0 and sess.turn_num == 1
+    assert sess.hero_hp == 80 and sess.hero_max_hp == 80 and sess.hero_shield == 0
+    assert sess.gold == 65 and sess.weapon_level == 0 and sess.combo_mult == 1.0
+    assert sess.flying_card is None and sess.enemy_turn_queue == [] and sess.action_queue == []
+    assert sess.enemies == [] and sess.hand == [] and sess.draw_pile == [] and sess.discard_pile == []
+    assert sess.hex_augments == [] and sess.combat_events == []
+    assert sess.active_release_id == "rel_m1_copy_aligned_v1"
+
+    # Second consecutive restart directly into active run -> clean fresh combat with zero stale data
+    sess.start_new_run(open_class_select=False)
+    assert sess.phase == "PLAYER_TURN"
+    assert sess.wave_idx == 0 and sess.turn_num == 1
+    assert sess.hero_hp == 80 and sess.hero_shield == 0 and sess.gold == 65
+    assert len(sess.enemies) == 2 and all(e["hp"] == e["max_hp"] for e in sess.enemies)
+    assert len(sess.hand) >= 5 and "CARD_EmberSlash" in sess.catalog
+
+
+# =============================================================================
+# Section E: Phase 3.1 Real Runtime Gameplay Closure & LevelSpec Wiring (5 tests)
+# =============================================================================
+
+def test_eval_35_async_card_flight_settlement_emits_post_impact_event() -> None:
+    """Real business call: _play_card queues flying_card; HP changes ONLY after tick() runs _resolve_card_impact."""
+    sess = _new_headless_runtime()
+    sess.select_archetype(0)
+    ember_idx = next(i for i, cid in enumerate(sess.hand) if cid == "CARD_EmberSlash")
+    tgt = sess.enemies[0]  # 画皮恶鬼 hp=34, statuses=["WOOD"]
+    seq_before = sess.combat_event_seq
+
+    sess._play_card(ember_idx, tgt)
+    assert sess.flying_card is not None
+    assert tgt["hp"] == 34  # Async flight not yet resolved!
+
+    assert _step_until(sess, lambda: sess.flying_card is None)
+    assert tgt["hp"] < 34 and tgt["burn_stacks"] >= 5
+    impact_evs = [e for e in sess.combat_events if e["seq"] > seq_before and e["type"] == "CARD_IMPACT_RESOLVED"]
+    assert len(impact_evs) == 1
+    t0 = impact_evs[0]["targets"][0]
+    assert t0["label"] == "ENEMY_SLOT_0" and t0["hp_before"] == 34 and t0["hp_after"] == tgt["hp"]
+
+
+def test_eval_36_multi_enemy_turn_skips_dead_enemy_and_advances_turn() -> None:
+    """Real business call: dead enemy is skipped in _step_enemy_turn while surviving enemy executes attack."""
+    sess = _new_headless_runtime()
+    sess.select_archetype(0)
+    sess.enemies[0]["hp"] = 0  # Slot 0 already dead
+    sess.enemies[1]["intent_type"], sess.enemies[1]["intent_val"] = "ATK", 6
+    sess.hero_shield = 0
+
+    sess.end_player_turn()
+    assert _step_until(sess, lambda: sess.phase == "PLAYER_TURN" and sess.turn_num == 2)
+    enemy_evs = [e for e in sess.combat_events if e["type"] == "ENEMY_ACTION_RESOLVED"]
+    assert len(enemy_evs) == 1
+    assert enemy_evs[0]["enemy_slot"] == 1 and enemy_evs[0]["hp_loss"] == 6
+    assert sess.hero_hp == 74
+
+
+def test_eval_37_final_boss_wave_clear_triggers_victory_once() -> None:
+    """Real business call: clearing final act_map layer triggers VICTORY + RUN_VICTORY event with zero duplicate."""
+    sess = _new_headless_runtime()
+    sess.select_archetype(0)
+    boss_node = sess.act_map[-1][0]
+    sess.enter_act_node(boss_node["id"])
+    assert sess.current_layer == len(sess.act_map) - 1
+
+    # Defeat all Boss-wave enemies and invoke real _on_wave_cleared()
+    for e in sess.enemies:
+        e["hp"] = 0
+    sess._on_wave_cleared()
+    assert sess.phase == "VICTORY"
+    assert sess.banner_active == "UI_Banner_Victory"
+    sess._finish_wave_clear_transition()  # Must be idempotent
+    vic_evs = [e for e in sess.combat_events if e["type"] == "RUN_VICTORY"]
+    assert len(vic_evs) == 1
+
+
+def test_eval_38_level_spec_configs_and_scene_interactions_drive_runtime() -> None:
+    """Real business call: LevelSpec spawns, encounter_config, reward_config & 3D interaction triggers work."""
+    sess = _new_headless_runtime(with_level_spec=True)
+    assert sess.level_spec is not None
+    assert sess.hero_base_loc.x == -320.0 and sess.hero_base_loc.y == 10.0
+    sess.select_archetype(0)
+    spec_e0 = sess.level_spec["enemy_spawns"][0]["position"]
+    spec_e1 = sess.level_spec["enemy_spawns"][1]["position"]
+    assert sess.enemies[0]["base_pos"].x == spec_e0["x"] and sess.enemies[0]["base_pos"].y == spec_e0["y"]
+    assert sess.enemies[1]["base_pos"].x == spec_e1["x"] and sess.enemies[1]["base_pos"].y == spec_e1["y"]
+
+    # Test 3D interaction point bindings
+    assert sess.trigger_scene_interaction("PROP_DeckStack") is True
+    assert sess.pile_view_mode == "DRAW"
+    assert sess.trigger_scene_interaction("PROP_DeckStack") is True
+    assert sess.pile_view_mode is None
+
+    assert sess.trigger_scene_interaction("ACT_EndTurnBell") is True
+    assert sess.phase == "END_RESOLVE"
+
+
+def test_eval_39_thorns_counter_kill_while_hero_alive_clears_wave_cleanly() -> None:
+    """Real business call: when hero survives an enemy attack and thorns kills the last enemy, wave clears cleanly."""
+    sess = _new_headless_runtime()
+    sess.select_archetype(0)
+    sess.enemies[0]["hp"] = 5
+    sess.enemies[0]["intent_type"], sess.enemies[0]["intent_val"] = "ATK", 7
+    sess.enemies[1]["hp"] = 0
+    sess.hero_hp = 80
+    sess.hero_shield = 0
+    sess.hero_thorns = 12
+
+    sess.end_player_turn()
+    assert _step_until(sess, lambda: sess.phase in {"HEX_CHOICE", "REWARD", "VICTORY"})
+    assert sess.hero_hp == 73
+    assert all(e["hp"] == 0 for e in sess.enemies)
+    if sess.phase == "HEX_CHOICE":
+        sess._pick_hex_augment(0)
+    assert sess.phase == "REWARD"
