@@ -1,0 +1,15 @@
+{
+  "schema_version": "tutorial-progress-v1",
+  "status": "COMPLETED",
+  "current_stage": "T5_SOLO_ENCOUNTER",
+  "completed_stages": [
+    "T0_INTRO",
+    "T1_ATTACK",
+    "T2_DEFEND",
+    "T3_COMBAT_LOOP",
+    "T4_WUXING_SHENG",
+    "T5_SOLO_ENCOUNTER"
+  ],
+  "attempts": 1,
+  "updated_at_utc": "2026-12-17T06:19:53.808331Z"
+}
