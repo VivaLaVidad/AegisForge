@@ -1,11 +1,11 @@
 {
-  "status": "TIMEOUT",
-  "note": "Timed out in stage=DEFEAT_AND_RESTART",
+  "status": "PASSED",
+  "note": "All 10 Phase 4B GUI PIE milestones verified on real UE 5.9 D3D12.",
   "execution_mode": "UE5_INTERACTIVE_GUI_PIE_D3D12_EVENT_DRIVEN",
   "human_playtest_performed": false,
   "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
   "map_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
-  "duration_sec": 120.01,
+  "duration_sec": 17.22,
   "captured_shots": {
     "01_t0_intro_minimal_hud": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4b\\screenshots\\01_t0_intro_minimal_hud.png",
     "02_t2_defend_shield_overlay": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4b\\screenshots\\02_t2_defend_shield_overlay.png",
@@ -102,7 +102,11 @@
       "restarted_phase": "CLASS_SELECT",
       "release_id": "rel_p4_core_rebalance_v1"
     },
-    "tutorial_persistence_verified": "NOT_TRIGGERED"
+    "tutorial_persistence_verified": {
+      "completed_relaunch_status": "COMPLETED",
+      "completed_is_active": false,
+      "skipped_relaunch_status": "SKIPPED"
+    }
   },
   "release_provenance": {
     "release_id": "rel_p4_core_rebalance_v1",
@@ -119,21 +123,21 @@
       "event": "TUTORIAL_STARTED",
       "status": "IN_PROGRESS",
       "stage": "T0_INTRO",
-      "ts_utc": "2026-12-17T06:19:43.687174Z",
+      "ts_utc": "2026-12-17T06:55:11.010411Z",
       "restart_from_t0": true
     },
     {
       "event": "STAGE_ADVANCED",
       "status": "IN_PROGRESS",
       "stage": "T1_ATTACK",
-      "ts_utc": "2026-12-17T06:19:47.611994Z",
+      "ts_utc": "2026-12-17T06:55:14.987166Z",
       "to": "T1_ATTACK"
     },
     {
       "event": "STAGE_ADVANCED",
       "status": "IN_PROGRESS",
       "stage": "T2_DEFEND",
-      "ts_utc": "2026-12-17T06:19:47.769017Z",
+      "ts_utc": "2026-12-17T06:55:15.144249Z",
       "to": "T2_DEFEND",
       "card_id": "CARD_BronzeArc"
     },
@@ -141,14 +145,14 @@
       "event": "T2_SHIELD_GAINED",
       "status": "IN_PROGRESS",
       "stage": "T2_DEFEND",
-      "ts_utc": "2026-12-17T06:19:49.450331Z",
+      "ts_utc": "2026-12-17T06:55:16.817171Z",
       "hero_shield": 8
     },
     {
       "event": "STAGE_ADVANCED",
       "status": "IN_PROGRESS",
       "stage": "T3_COMBAT_LOOP",
-      "ts_utc": "2026-12-17T06:19:49.833907Z",
+      "ts_utc": "2026-12-17T06:55:17.200840Z",
       "to": "T3_COMBAT_LOOP",
       "shield_absorbed": 5
     },
@@ -156,34 +160,34 @@
       "event": "STAGE_ADVANCED",
       "status": "IN_PROGRESS",
       "stage": "T4_WUXING_SHENG",
-      "ts_utc": "2026-12-17T06:19:50.361578Z",
+      "ts_utc": "2026-12-17T06:55:17.733264Z",
       "to": "T4_WUXING_SHENG"
     },
     {
       "event": "T4_SHENG_TRIGGERED",
       "status": "IN_PROGRESS",
       "stage": "T4_WUXING_SHENG",
-      "ts_utc": "2026-12-17T06:19:52.582372Z",
+      "ts_utc": "2026-12-17T06:55:19.928216Z",
       "card_id": "CARD_EmberSlash"
     },
     {
       "event": "STAGE_ADVANCED",
       "status": "IN_PROGRESS",
       "stage": "T5_SOLO_ENCOUNTER",
-      "ts_utc": "2026-12-17T06:19:52.582392Z",
+      "ts_utc": "2026-12-17T06:55:19.928235Z",
       "to": "T5_SOLO_ENCOUNTER"
     },
     {
       "event": "TUTORIAL_COMPLETED",
       "status": "COMPLETED",
       "stage": "T5_SOLO_ENCOUNTER",
-      "ts_utc": "2026-12-17T06:19:53.808176Z"
+      "ts_utc": "2026-12-17T06:55:21.156250Z"
     }
   ],
   "stage_log": [
     {
       "stage": "BOOT",
-      "ts": 1.86
+      "ts": 2.02
     }
   ]
 }

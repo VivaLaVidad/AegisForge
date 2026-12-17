@@ -388,10 +388,10 @@ def _tick(delta_time: float) -> None:
         skip_ctrl = TutorialController(progress_path=skip_path)
         skip_ctrl.skip_tutorial()
         skip_reloaded = TutorialController(progress_path=skip_path)
-        if reloaded.status == TutorialStatus.COMPLETED and (not reloaded.should_enter_tutorial()) and skip_reloaded.status == TutorialStatus.SKIPPED:
+        if reloaded.status == TutorialStatus.COMPLETED and (not reloaded.is_active) and skip_reloaded.status == TutorialStatus.SKIPPED:
             _STATE["milestones"]["tutorial_persistence_verified"] = {
                 "completed_relaunch_status": reloaded.status.value,
-                "completed_should_enter_tutorial": reloaded.should_enter_tutorial(),
+                "completed_is_active": reloaded.is_active,
                 "skipped_relaunch_status": skip_reloaded.status.value,
             }
         _finish("PASSED", "All 10 Phase 4B GUI PIE milestones verified on real UE 5.9 D3D12.")

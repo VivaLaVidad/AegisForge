@@ -292,3 +292,49 @@ def test_p4b_crn_smoke_real_runtime_executes_both_releases_deterministically() -
     assert out_m1.turns > 0 and out_p4.turns > 0
     assert out_p4.cards_played > 0
     assert out_p4.final_phase in {"VICTORY", "DEFEAT"}
+
+
+def test_p4b_regression_t4_highlight_never_crashes_across_all_stages(tmp_path: Path) -> None:
+    sess = _make_headless_runtime(tmp_path, enable_onboarding=True)
+    for st in TutorialStage:
+        sess.tutorial.stage = st
+        sess._load_tutorial_stage_encounter()
+        idx = sess.tutorial.get_highlighted_card_index(sess.hand, sess.catalog, sess.enemies)
+        assert idx is None or (0 <= idx < len(sess.hand))
+
+
+def test_p4b_regression_offline_dual_card_fusion_synthesizes_valid_card(tmp_path: Path) -> None:
+    sess = _make_headless_runtime(tmp_path, enable_onboarding=False)
+    sess.select_archetype(0)
+    n_before = len(sess.hand)
+    assert n_before >= 2
+    sess.fuse_two_hand_cards(0, 1)
+    assert len(sess.hand) == n_before - 1
+    fused_id = sess.hand[-1]
+    assert fused_id.startswith("CARD_Fused_")
+    fused_card = sess.catalog[fused_id]
+    assert int(fused_card["damage"]) > 0 or int(fused_card["shield"]) > 0
+    ov = format_card_dynamic_overlay(fused_card)
+    assert ov["name_zh"] == fused_card["name_zh"]
+
+
+def test_p4b_regression_backpack_pills_and_map_preview_work_in_combat(tmp_path: Path) -> None:
+    sess = _make_headless_runtime(tmp_path, enable_onboarding=False)
+    sess.select_archetype(0)
+    assert len(sess.bag_items) == 3
+    sess.hero_hp = 50
+    assert sess.use_bag_item(0) is True  # 九转回春丹 +25 HP
+    assert sess.hero_hp == 75
+    assert sess.bag_items[0]["qty"] == 0
+    assert sess.use_bag_item(0) is False  # depleted
+
+    shd_before = sess.hero_shield
+    assert sess.use_bag_item(1) is True  # 玄铁护心符 +14 Shield
+    assert sess.hero_shield == shd_before + 14
+
+    e_before = sess.energy
+    h_before = len(sess.hand)
+    assert sess.use_bag_item(2) is True  # 五行引灵散 +1 Energy & draw 2
+    assert sess.energy >= e_before + 1
+    assert len(sess.hand) >= h_before + 1
+    assert len(sess.vfx_rings) > 0 and len(sess.vfx_sparks) > 0

@@ -519,6 +519,17 @@ class RiftTableRuntime:
         if self.cam_actor:
             self.pc.set_view_target_with_blend(self.cam_actor, 0.0)
 
+        # Gently widen the painted Liaozhai temple backdrop plane behind the courtyard (without shifting camera or blocking board)
+        bg_temple = self.actors.get("BG_LiaozhaiLanruoTemple")
+        if bg_temple is not None:
+            try:
+                bl = bg_temple.get_actor_location()
+                bs = bg_temple.get_actor_scale3d()
+                bg_temple.set_actor_location(unreal.Vector(bl.x, min(bl.y, -480.0), max(bl.z, 260.0)), False, False)
+                bg_temple.set_actor_scale3d(unreal.Vector(max(bs.x, 22.0), max(bs.y, 12.5), bs.z))
+            except Exception:
+                pass
+
         self.hero_actor = self.actors.get("HERO_PAWN")
         self.hero_sword_actor = self.actors.get("GEAR_HeroSword")
         self.hero_is_hd25d = bool(self.hero_actor and not hasattr(self.hero_actor, "skeletal_mesh_component"))
@@ -625,6 +636,13 @@ class RiftTableRuntime:
         self.drag_start_pos: tuple[float, float] = (0.0, 0.0)
         self.drag_moved = False
         self.pile_view_mode: str | None = None  # None | "DRAW" | "DISCARD"
+        self.map_preview_open: bool = False
+        self.bag_view_open: bool = False
+        self.bag_items: list[dict[str, Any]] = []
+        self.bag_item_rects: list[tuple[float, float, float, float]] = []
+        self.hovered_hud_btn: str | None = None
+        self.vfx_rings: list[dict[str, Any]] = []
+        self.vfx_sparks: list[dict[str, Any]] = []
         self.action_queue: list[dict[str, Any]] = []
         self.action_queue_timer = 0.0
         self.act_map: list[list[dict[str, Any]]] = []
@@ -914,6 +932,37 @@ class RiftTableRuntime:
             except Exception:
                 pass
 
+        # Multi-layered GPU HUD shockwave rings + elemental spark burst!
+        ring_cnt = 2 if big else 1
+        for ri in range(ring_cnt):
+            self.vfx_rings.append(
+                {
+                    "loc": unreal.Vector(loc.x, loc.y, loc.z + 75.0),
+                    "color": col,
+                    "life": 0.42 + ri * 0.14,
+                    "max_life": 0.42 + ri * 0.14,
+                    "max_radius": (210.0 if big else 145.0) + ri * 55.0,
+                    "thickness": 5.5 if big else 4.0,
+                }
+            )
+        spark_cnt = 24 if big else 14
+        for _ in range(spark_cnt):
+            ang = random.uniform(0.0, math.tau)
+            spd = random.uniform(110.0, 340.0 if big else 240.0)
+            self.vfx_sparks.append(
+                {
+                    "loc": unreal.Vector(loc.x, loc.y, loc.z + 85.0),
+                    "vx": math.cos(ang) * spd,
+                    "vy": math.sin(ang) * spd - random.uniform(30.0, 120.0),
+                    "ox": 0.0,
+                    "oy": 0.0,
+                    "color": col,
+                    "size": random.uniform(5.0, 11.0 if big else 8.5),
+                    "life": random.uniform(0.30, 0.62),
+                    "max_life": 0.62,
+                }
+            )
+
     def _add_lightning_bolt(self, start_world: unreal.Vector, end_world: unreal.Vector, color: tuple[float, float, float, float]) -> None:
         self.lightning_bolts.append(
             {
@@ -1166,6 +1215,15 @@ class RiftTableRuntime:
         self.bagua_barrage_queue = []
         self.bagua_barrage_timer = 0.0
         self.slash_vfx = []
+        self.vfx_rings = []
+        self.vfx_sparks = []
+        self.map_preview_open = False
+        self.bag_view_open = False
+        self.bag_items = [
+            {"id": "ITEM_HEAL_PILL", "name": "九转回春丹", "qty": 1, "kind": "HEAL", "val": 25, "desc": "立即恢复 +25 点生命值"},
+            {"id": "ITEM_SHIELD_TALISMAN", "name": "玄铁护心符", "qty": 1, "kind": "SHIELD", "val": 14, "desc": "立即展开 +14 点护盾"},
+            {"id": "ITEM_SPIRIT_POWDER", "name": "五行引灵散", "qty": 1, "kind": "ENERGY_DRAW", "val": 1, "desc": "本回合 +1 能量并抽 2 张牌"},
+        ]
         self.mulligan_used_this_turn = False
         self.sword_flight = None
         self.flying_card = None
@@ -2183,8 +2241,41 @@ class RiftTableRuntime:
         self._show_banner("UI_Banner_AIGC_Forged", 2.8)
         self._add_float_text(self.hero_base_loc, f"AI锻造: {card_def['name_zh']}!", (1.0, 0.88, 0.30, 1.0), 3.2)
 
+    def use_bag_item(self, item_idx: int) -> bool:
+        """Consume a Liaozhai pill/talisman from the player's Backpack during combat!"""
+        if self.phase != "PLAYER_TURN" or not (0 <= item_idx < len(self.bag_items)):
+            return False
+        it = self.bag_items[item_idx]
+        if int(it.get("qty", 0)) <= 0:
+            return False
+        kind = it.get("kind")
+        val = int(it.get("val", 0))
+        if kind == "HEAL":
+            before = self.hero_hp
+            self.hero_hp = min(self.hero_max_hp, self.hero_hp + val)
+            healed = self.hero_hp - before
+            self._spawn_impact_fx(self.hero_base_loc, "WOOD", big=True)
+            self._add_float_text(self.hero_base_loc, f"服用{it['name']} +{healed}生命!", (0.35, 1.0, 0.60, 1.0), 3.0)
+        elif kind == "SHIELD":
+            self.hero_shield += val
+            self._add_slash_vfx(self.hero_base_loc, "SHIELD")
+            self._spawn_impact_fx(self.hero_base_loc, "EARTH", big=True)
+            self._add_float_text(self.hero_base_loc, f"祭出{it['name']} +{val}护盾!", (0.45, 0.96, 1.0, 1.0), 3.0)
+        elif kind == "ENERGY_DRAW":
+            self.energy = min(self.max_energy + 2, self.energy + val)
+            self._draw_cards(2)
+            self._sync_crystals()
+            self._spawn_impact_fx(self.hero_base_loc, "PACT_GOLD", big=True)
+            self._add_float_text(self.hero_base_loc, f"燃点{it['name']} +{val}能量 抽2牌!", (1.0, 0.90, 0.36, 1.0), 3.0)
+        else:
+            return False
+        it["qty"] = int(it["qty"]) - 1
+        self._play_sfx("SFX_ComboCrit", pitch=1.08, vol=0.90)
+        self.bag_view_open = False
+        return True
+
     def fuse_two_hand_cards(self, idx_a: int, idx_b: int) -> None:
-        """AI-Native 2-Card Synthesis: Fuse ANY 2 cards in hand via FastAPI Agent -> CRN -> Runtime GPU Card PNG!"""
+        """AI-Native 2-Card Synthesis: Uses FastAPI Agent if online, or seamless deterministic Wu Xing Fusion offline!"""
         if self.phase != "PLAYER_TURN" or self.flying_card is not None:
             self.fusion_mode = False
             self.fusion_first_idx = None
@@ -2193,30 +2284,72 @@ class RiftTableRuntime:
             self.fusion_mode = False
             self.fusion_first_idx = None
             return
-        card_a = self.catalog[self.hand[idx_a]]
-        card_b = self.catalog[self.hand[idx_b]]
+        cid_a = self.hand[idx_a]
+        cid_b = self.hand[idx_b]
+        card_a = self.catalog[cid_a]
+        card_b = self.catalog[cid_b]
+        data = None
         try:
             data = self._post_local_json(
                 BACKEND_FUSE_URL,
                 {"card_a": card_a, "card_b": card_b, "crn_runs": 80, "fusion_index": self.fusion_count},
-                timeout=6.0,
+                timeout=1.2,
             )
-        except Exception as exc:
-            self._add_float_text(self.hero_base_loc, f"融合请求失败 ({type(exc).__name__})", (1.0, 0.4, 0.3, 1.0), 2.5)
-            self.fusion_mode = False
-            self.fusion_first_idx = None
-            return
+        except Exception:
+            data = None
 
-        fused = data["card"]
+        if data and isinstance(data.get("card"), dict):
+            fused = data["card"]
+            cid = fused["card_id"]
+            tex = self._load_runtime_card_texture(data.get("png_path", ""))
+            if tex:
+                self.card_tex_cache[cid] = tex
+            self.agent_telemetry["crn"] = f"80局CRN融合校验: 胜率差{data.get('crn_delta_win_rate', 0.0):+.1%}"
+        else:
+            # Seamless offline deterministic Wu Xing Dual-Card Synthesis!
+            el_a = str(card_a.get("element", "FIRE"))
+            el_b = str(card_b.get("element", "METAL"))
+            el_main = el_a if int(card_a.get("damage", 0)) >= int(card_b.get("damage", 0)) else el_b
+            el_zh_a = ELEM_ZH.get(el_a, "金")
+            el_zh_b = ELEM_ZH.get(el_b, "火")
+            dmg_sum = int(card_a.get("damage", 0)) + int(card_b.get("damage", 0)) + 4
+            shd_sum = int(card_a.get("shield", 0)) + int(card_b.get("shield", 0)) + 3
+            draw_sum = min(2, int(card_a.get("draw", 0)) + int(card_b.get("draw", 0)))
+            cost_val = max(1, min(2, max(int(card_a.get("cost", 1)), int(card_b.get("cost", 1)))))
+            cid = f"CARD_Fused_{self.fusion_count + 1}_{el_main}"
+            name_zh = f"{el_zh_a}{el_zh_b}灵合斩" if dmg_sum >= shd_sum else f"{el_zh_a}{el_zh_b}太极盾"
+            tgt = "ALL_ENEMIES" if (card_a.get("target") == "ALL_ENEMIES" or card_b.get("target") == "ALL_ENEMIES") else ("SINGLE_ENEMY" if dmg_sum > 0 else "SELF")
+            status_cmd = card_a.get("apply_status") if card_a.get("apply_status") not in {None, "NONE"} else card_b.get("apply_status", "NONE")
+            desc_parts = []
+            if dmg_sum > 0:
+                desc_parts.append(f"造成{dmg_sum}点{ELEM_ZH.get(el_main, '')}伤")
+            if shd_sum > 0:
+                desc_parts.append(f"获{shd_sum}盾")
+            if draw_sum > 0:
+                desc_parts.append(f"抽{draw_sum}牌")
+            fused = {
+                "card_id": cid,
+                "name_zh": name_zh,
+                "element": el_main,
+                "cost": cost_val,
+                "damage": dmg_sum,
+                "shield": shd_sum,
+                "draw": draw_sum,
+                "hits": 1,
+                "target": tgt,
+                "apply_status": status_cmd or "NONE",
+                "tag_zh": f"双卡熔炼 · {el_zh_a}{el_zh_b}合一",
+                "desc_zh": "，".join(desc_parts) + "。（熔炼神卡）",
+            }
+            base_tex = self.card_tex_cache.get(cid_a) or self.card_tex_cache.get(cid_b)
+            if base_tex is not None:
+                self.card_tex_cache[cid] = base_tex
+            self.agent_telemetry["crn"] = "本地五行熔炼引擎: 确定性合成通过"
+
         if self._has_hex("HEX_AI_GENIUS"):
             fused["cost"] = max(0, int(fused.get("cost", 1)) - 1)
             fused["damage"] = int(fused.get("damage", 0)) + 8
-        cid = fused["card_id"]
-        tex = self._load_runtime_card_texture(data["png_path"])
-        if tex:
-            self.card_tex_cache[cid] = tex
 
-        # Remove the two source cards & insert the brand-new Fused Mythic Card straight into hand!
         for hi in sorted([idx_a, idx_b], reverse=True):
             self.hand.pop(hi)
         self.catalog[cid] = fused
@@ -2227,14 +2360,12 @@ class RiftTableRuntime:
         self.fusion_first_idx = None
 
         self.agent_telemetry["dsl"] = f"双卡融合: {card_a['name_zh']}+{card_b['name_zh']} -> {fused['name_zh']}"
-        self.agent_telemetry["crn"] = f"80局CRN融合校验: 胜率差{data['crn_delta_win_rate']:+.1%} (SHA {data['journal_sha256'][:8]})"
-
         self._play_sfx("SFX_AnvilForge", pitch=1.12, vol=1.0)
         self._play_sfx("SFX_ComboCrit", pitch=1.18, vol=0.95)
         self._spawn_impact_fx(self.hero_base_loc, "PACT_GOLD", big=True)
-        self._trigger_screen_flash(0.95, 0.72, 1.0, 0.30)
-        self._show_banner("UI_Banner_Fusion", 2.8)
-        self._add_float_text(self.hero_base_loc, f"融合神卡: {fused['name_zh']}!!", (1.0, 0.88, 0.35, 1.0), 3.4)
+        self._trigger_screen_flash(0.95, 0.72, 1.0, 0.24)
+        self._show_banner("UI_Banner_Fusion", 2.4)
+        self._add_float_text(self.hero_base_loc, f"熔炼成功: {fused['name_zh']}!!", (1.0, 0.88, 0.35, 1.0), 3.4)
 
     def unleash_forge_ultimate(self) -> None:
         """Consume 3/3 Forge Anvil Charge to unleash a massive full-board Rift Overdrive blast!"""
@@ -3346,6 +3477,25 @@ class RiftTableRuntime:
         except Exception:
             mx, my, vx, vy = -1.0, -1.0, 1280, 720
 
+        if self.pc.was_input_key_just_pressed(_ue_key("Tab")) and not self.tutorial.is_active and self.phase in {"PLAYER_TURN", "ENEMY_TURN"}:
+            self.map_preview_open = not self.map_preview_open
+            if self.map_preview_open:
+                self.bag_view_open = False
+                self.pile_view_mode = None
+            self._play_sfx("SFX_CardHover", pitch=1.05, vol=0.8)
+        if self.pc.was_input_key_just_pressed(_ue_key("I")) and not self.tutorial.is_active and self.phase in {"PLAYER_TURN", "ENEMY_TURN"}:
+            self.bag_view_open = not self.bag_view_open
+            if self.bag_view_open:
+                self.map_preview_open = False
+                self.pile_view_mode = None
+            self._play_sfx("SFX_CardHover", pitch=1.08, vol=0.8)
+        if self.pc.was_input_key_just_pressed(_ue_key("Escape")):
+            self.map_preview_open = False
+            self.bag_view_open = False
+            self.pile_view_mode = None
+            self.fusion_mode = False
+            self.fusion_first_idx = None
+
         # Clickable Dynamic HUD Action Buttons (strictly matches currently unlocked & rendered buttons!)
         def _hit_btn(btn_key: str) -> bool:
             rect = self.hud_btn_rects.get(btn_key)
@@ -3353,6 +3503,12 @@ class RiftTableRuntime:
                 return False
             rx, ry, rw, rh = rect
             return (rx <= mx <= rx + rw) and (ry <= my <= ry + rh)
+
+        self.hovered_hud_btn = None
+        for bkey, (rx, ry, rw, rh) in self.hud_btn_rects.items():
+            if rx <= mx <= rx + rw and ry <= my <= ry + rh:
+                self.hovered_hud_btn = bkey
+                break
 
         hud_end_btn = _hit_btn("end")
         hud_forge_btn = _hit_btn("aigc_forge")
@@ -3372,6 +3528,8 @@ class RiftTableRuntime:
         hud_skip_rew_btn = _hit_btn("skip_reward")
         hud_skip_tut_btn = _hit_btn("skip_tutorial")
         hud_replay_tut_btn = _hit_btn("replay_tutorial")
+        hud_map_view_btn = _hit_btn("map_view")
+        hud_bag_view_btn = _hit_btn("bag_view")
 
         prev_h_card = self.hovered_card_idx
         prev_h_rew = self.hovered_reward_idx
@@ -3415,7 +3573,7 @@ class RiftTableRuntime:
                 if rx <= mx <= rx + rw and ry <= my <= ry + rh:
                     self.hovered_reward_idx = i
                     break
-        elif self.phase == "PLAYER_TURN" and self.pile_view_mode is None:
+        elif self.phase == "PLAYER_TURN" and self.pile_view_mode is None and (not self.map_preview_open) and (not self.bag_view_open):
             for i in range(len(self.hand_rects) - 1, -1, -1):
                 cx, cy, cw, ch = self.hand_rects[i]
                 if cx <= mx <= cx + cw and cy <= my <= cy + ch:
@@ -3458,8 +3616,26 @@ class RiftTableRuntime:
                 self.skip_tutorial_to_full_mode()
             elif hud_replay_tut_btn and self.phase == "CLASS_SELECT":
                 self.start_tutorial(restart_from_t0=True)
+            elif self.bag_view_open:
+                used = False
+                for bi, (rx, ry, rw, rh) in enumerate(self.bag_item_rects):
+                    if rx <= mx <= rx + rw and ry <= my <= ry + rh:
+                        used = self.use_bag_item(bi)
+                        break
+                if not used:
+                    self.bag_view_open = False
+            elif self.map_preview_open:
+                self.map_preview_open = False
             elif self.pile_view_mode is not None:
                 self.pile_view_mode = None
+            elif hud_map_view_btn and not self.tutorial.is_active:
+                self.map_preview_open = True
+                self.bag_view_open = False
+                self._play_sfx("SFX_CardHover", pitch=1.05, vol=0.8)
+            elif hud_bag_view_btn and not self.tutorial.is_active:
+                self.bag_view_open = True
+                self.map_preview_open = False
+                self._play_sfx("SFX_CardHover", pitch=1.08, vol=0.8)
             elif self.phase == "CLASS_SELECT":
                 picked_cal = False
                 for ci, (rx, ry, rw, rh) in enumerate(self.calamity_btn_rects):
@@ -3844,6 +4020,16 @@ class RiftTableRuntime:
         self.demon_taunt_timer = max(0.0, self.demon_taunt_timer - dt)
         self.lightning_bolts = [b for b in self.lightning_bolts if (b.__setitem__("life", b["life"] - dt) or b["life"] > 0.0)]
         self.slash_vfx = [sv for sv in self.slash_vfx if (sv.__setitem__("life", sv["life"] - dt) or sv["life"] > 0.0)]
+        self.vfx_rings = [r for r in self.vfx_rings if (r.__setitem__("life", r["life"] - dt) or r["life"] > 0.0)]
+        alive_sparks = []
+        for sp in self.vfx_sparks:
+            sp["life"] -= dt
+            sp["ox"] += sp["vx"] * dt
+            sp["oy"] += sp["vy"] * dt
+            sp["vy"] += 380.0 * dt
+            if sp["life"] > 0.0:
+                alive_sparks.append(sp)
+        self.vfx_sparks = alive_sparks
 
         if self.banner_timer > 0.0 and self.banner_timer < 500.0:
             self.banner_timer -= dt
@@ -3890,8 +4076,8 @@ class RiftTableHUD(unreal.HUD):
     def _draw_shadow_text(self, text: str, col: unreal.LinearColor, x: float, y: float, scale: float) -> None:
         sess = _ACTIVE_SESSION
         font = sess.cn_font if sess is not None else None
-        eff_scale = scale * 0.72 if font is not None else scale
-        self.draw_text(text, unreal.LinearColor(0.02, 0.01, 0.01, 0.96), x + 2.0, y + 2.0, font, eff_scale)
+        eff_scale = scale * 0.84 if font is not None else scale
+        self.draw_text(text, unreal.LinearColor(0.02, 0.01, 0.01, 0.98), x + 2.0, y + 2.0, font, eff_scale)
         self.draw_text(text, col, x, y, font, eff_scale)
 
     def _draw_ui_tex(
@@ -4245,8 +4431,42 @@ class RiftTableHUD(unreal.HUD):
                     unreal.Vector2D(0.5, 0.5),
                 )
 
-        # 5A. PHASE 4B T0-T5 TUTORIAL BANNER (NON-OCCLUDING TOP-SAFE BAND) / WAVE UNLOCK / TAUNT
-        if sess.tutorial.is_active:
+        # Multi-layered expanding elemental shockwave rings + spark particle bursts!
+        for rg in sess.vfx_rings:
+            sc_r = self.project(rg["loc"])
+            prog = 1.0 - max(0.0, rg["life"] / max(0.01, rg["max_life"]))
+            rad = 24.0 + rg["max_radius"] * (1.0 - (1.0 - prog) ** 2)
+            a_r = max(0.0, 1.0 - prog)
+            c = rg["color"]
+            rc = unreal.LinearColor(c.r, c.g, c.b, a_r * 0.92)
+            wc = unreal.LinearColor(1.0, 0.98, 0.90, a_r * 0.75)
+            segs = 20
+            for si in range(segs):
+                a0 = math.tau * si / segs
+                a1 = math.tau * (si + 1) / segs
+                x0, y0 = sc_r.x + math.cos(a0) * rad, sc_r.y + math.sin(a0) * rad * 0.65
+                x1, y1 = sc_r.x + math.cos(a1) * rad, sc_r.y + math.sin(a1) * rad * 0.65
+                self.draw_line(x0, y0, x1, y1, rc, rg["thickness"])
+                self.draw_line(x0, y0, x1, y1, wc, max(1.5, rg["thickness"] * 0.4))
+
+        for sp in sess.vfx_sparks:
+            sc_s = self.project(sp["loc"])
+            a_s = max(0.0, min(1.0, sp["life"] / max(0.01, sp["max_life"])))
+            c = sp["color"]
+            sz = sp["size"] * (0.4 + 0.6 * a_s)
+            sx_p, sy_p = sc_s.x + sp["ox"], sc_s.y + sp["oy"]
+            self.draw_rect(unreal.LinearColor(c.r, c.g, c.b, a_s * 0.92), sx_p - sz * 0.5, sy_p - sz * 0.5, sz, sz)
+            self.draw_rect(unreal.LinearColor(1.0, 0.98, 0.88, a_s * 0.85), sx_p - sz * 0.25, sy_p - sz * 0.25, sz * 0.5, sz * 0.5)
+
+        # 5A. PHASE 4B T0-T5 TUTORIAL BANNER / FUSION MODE BANNER / WAVE UNLOCK / TAUNT
+        if sess.fusion_mode:
+            fw = min(w - 80.0, 800.0)
+            fx = (w - fw) * 0.5
+            self._draw_ui_tex("UI_Frame_Tutorial", fx, 126.0, fw, 76.0, unreal.LinearColor(0.95, 0.75, 1.0, 1.0))
+            step_lbl = "已选中第 1 张牌，请点击第 2 张手牌完成融合！" if sess.fusion_first_idx is not None else "请依次点击下方任意 2 张手牌，将其熔炼为 1 张强力五行神卡！"
+            self._draw_shadow_text("【双卡熔炼模式已开启 · 按 [C] 或 [Esc] 取消】", unreal.LinearColor(1.0, 0.84, 1.0, 1.0), fx + 26.0, 136.0, 1.18)
+            self._draw_shadow_text(step_lbl, unreal.LinearColor(0.98, 0.96, 0.90, 1.0), fx + 26.0, 168.0, 1.04)
+        elif sess.tutorial.is_active:
             t_head, t_body = sess.tutorial.get_prompt_banner()
             if sess.phase == "DEFEAT":
                 t_head = "【新手试炼失败 · 随时可重来】"
@@ -4390,7 +4610,7 @@ class RiftTableHUD(unreal.HUD):
         sess.hand_rects = []
         n_hand = len(sess.hand)
         tut_idx = (
-            sess.tutorial.get_highlighted_card_index(sess.hand, sess.catalog, sess.energy)
+            sess.tutorial.get_highlighted_card_index(sess.hand, sess.catalog, sess.enemies)
             if sess.tutorial.is_active
             else sess.get_tutorial_target_card_idx()
         )
@@ -4519,7 +4739,7 @@ class RiftTableHUD(unreal.HUD):
                 ins_w = min(w - 80.0, 660.0)
                 ins_h = 104.0
                 ins_x = (w - ins_w) * 0.5
-                ins_y = max(136.0, base_y - 166.0)
+                ins_y = max(136.0, base_y - 202.0)
                 self._draw_ui_tex("UI_Frame_Tutorial", ins_x, ins_y, ins_w, ins_h)
                 c_hdr = (
                     f"【{preview_card.get('name_zh', '')}】({preview_card.get('card_id', '')})  "
@@ -4816,6 +5036,74 @@ class RiftTableHUD(unreal.HUD):
                 self._draw_ui_tex("UI_Btn_Dark", px_i, py_i, 194.0, 44.0)
                 self._draw_shadow_text(f"{cdef['name_zh']} ({ELEM_ZH.get(cdef['element'], '')})", unreal.LinearColor(0.98, 0.94, 0.84, 1.0), px_i + 12.0, py_i + 12.0, 1.02)
 
+        # 10J. READ-ONLY COMBAT 10-LAYER MAP PREVIEW OVERLAY ([Tab])!
+        if sess.map_preview_open and sess.act_map:
+            self.draw_rect(unreal.LinearColor(0.03, 0.02, 0.02, 0.88), 0.0, 80.0, w, h - 80.0)
+            self._draw_ui_tex("UI_Frame_Tutorial", (w - 760.0) * 0.5, 92.0, 760.0, 62.0)
+            self._draw_shadow_text(f"兰若十层秘境全景图 (当前第 {max(1, sess.current_layer + 1)}/10 层) · 点击任意处或按 [Tab] 关闭", unreal.LinearColor(1.0, 0.88, 0.44, 1.0), (w - 760.0) * 0.5 + 32.0, 110.0, 1.20)
+            node_centers_p: dict[str, tuple[float, float]] = {}
+            pad_l, pad_r = 70.0, 70.0
+            col_step = (w - pad_l - pad_r) / 9.0
+            nw_m, nh_m = 94.0, 60.0
+            for li, row in enumerate(sess.act_map):
+                cx_col = pad_l + li * col_step
+                n_r = len(row)
+                for ni, nd in enumerate(row):
+                    node_centers_p[nd["id"]] = (cx_col, 210.0 + (h - 320.0) * ((ni + 0.5) / max(1, n_r)))
+            for row in sess.act_map:
+                for nd in row:
+                    x0, y0 = node_centers_p[nd["id"]]
+                    for nxt_id in nd["next_ids"]:
+                        if nxt_id in node_centers_p:
+                            x1, y1 = node_centers_p[nxt_id]
+                            self.draw_line(x0, y0, x1, y1, unreal.LinearColor(0.75, 0.62, 0.36, 0.70), 2.6)
+            for row in sess.act_map:
+                for nd in row:
+                    cx_n, cy_n = node_centers_p[nd["id"]]
+                    nx, ny = cx_n - nw_m * 0.5, cy_n - nh_m * 0.5
+                    meta = NODE_TYPE_META.get(nd["type"], NODE_TYPE_META["COMBAT"])
+                    is_cur = nd["id"] == sess.current_node_id
+                    if is_cur:
+                        self.draw_rect(unreal.LinearColor(1.0, 0.88, 0.28, 0.98), nx - 5.0, ny - 5.0, nw_m + 10.0, nh_m + 10.0)
+                    self._draw_ui_tex(f"UI_Btn_{meta['tint']}" if (is_cur or nd["visited"]) else "UI_Btn_Dark", nx, ny, nw_m, nh_m)
+                    self._draw_shadow_text(f"{meta['icon']}{meta['label']}", unreal.LinearColor(1.0, 0.96, 0.84, 1.0), nx + 10.0, ny + 10.0, 1.02)
+                    self._draw_shadow_text("当前" if is_cur else ("已过" if nd["visited"] else f"L{nd['layer']+1}"), unreal.LinearColor(1.0, 0.88, 0.36, 1.0) if is_cur else unreal.LinearColor(0.78, 0.74, 0.66, 0.9), nx + 22.0, ny + 34.0, 0.88)
+
+        # 10K. BACKPACK / INVENTORY MODAL ([I]) — USABLE PILLS + GEAR + RELICS + DECK SUMMARY!
+        sess.bag_item_rects = []
+        if sess.bag_view_open:
+            self.draw_rect(unreal.LinearColor(0.03, 0.02, 0.02, 0.88), 0.0, 80.0, w, h - 80.0)
+            bw_b, bh_b = min(w - 80.0, 920.0), 480.0
+            bx_b, by_b = (w - bw_b) * 0.5, max(106.0, (h - bh_b) * 0.48)
+            self._draw_ui_tex("UI_Frame_Panel", bx_b, by_b, bw_b, bh_b)
+            self._draw_shadow_text(f"随身行囊 · 法宝丹药与修为总览  (铜钱:{sess.gold} | 矿石:{sess.forge_ore})  [点击空白或按I关闭]", unreal.LinearColor(1.0, 0.88, 0.42, 1.0), bx_b + 30.0, by_b + 22.0, 1.18)
+            self._draw_shadow_text("【丹药法宝】（战斗中点击即可立即服用/祭出）", unreal.LinearColor(0.58, 0.98, 0.82, 1.0), bx_b + 30.0, by_b + 66.0, 1.06)
+            iw_b = (bw_b - 96.0) / 3.0
+            for bi, it in enumerate(sess.bag_items):
+                ix = bx_b + 30.0 + bi * (iw_b + 18.0)
+                iy = by_b + 100.0
+                sess.bag_item_rects.append((ix, iy, iw_b, 108.0))
+                has_qty = int(it.get("qty", 0)) > 0
+                self._draw_ui_tex("UI_Btn_Jade" if has_qty else "UI_Btn_Dark", ix, iy, iw_b, 108.0)
+                self._draw_shadow_text(f"{it['name']}  ×{it['qty']}", unreal.LinearColor(1.0, 0.96, 0.78, 1.0) if has_qty else unreal.LinearColor(0.55, 0.52, 0.50, 0.9), ix + 16.0, iy + 16.0, 1.12)
+                self._draw_shadow_text(it["desc"], unreal.LinearColor(0.94, 0.98, 0.95, 1.0), ix + 16.0, iy + 50.0, 0.94)
+                self._draw_shadow_text("点击立即使用" if has_qty else "已耗尽", unreal.LinearColor(1.0, 0.88, 0.36, 1.0) if has_qty else unreal.LinearColor(0.60, 0.55, 0.52, 0.9), ix + 16.0, iy + 78.0, 0.90)
+            cur_w = WEAPON_TIERS[min(sess.weapon_level, len(WEAPON_TIERS) - 1)]
+            rel_names = "、".join(r["name"] for r in sess.relics) if sess.relics else "无"
+            hex_names = "、".join(a["name"] for a in sess.hex_augments) if sess.hex_augments else "无"
+            comp_names = "、".join(c["name"] for c in sess.companions) if sess.companions else "无"
+            self._draw_shadow_text(f"当前神兵：{cur_w['name']} (Lv.{sess.hero_level})  |  牌库总张数：{len(sess.master_deck)} 张", unreal.LinearColor(1.0, 0.92, 0.64, 1.0), bx_b + 30.0, by_b + 234.0, 1.08)
+            self._draw_shadow_text(f"随身遗物：{rel_names[:52]}", unreal.LinearColor(0.95, 0.92, 0.85, 1.0), bx_b + 30.0, by_b + 272.0, 1.00)
+            self._draw_shadow_text(f"海克斯词条：{hex_names[:52]}", unreal.LinearColor(0.88, 0.78, 1.0, 1.0), bx_b + 30.0, by_b + 308.0, 1.00)
+            self._draw_shadow_text(f"随行灵伴：{comp_names[:52]}", unreal.LinearColor(0.58, 0.98, 0.86, 1.0), bx_b + 30.0, by_b + 344.0, 1.00)
+            deck_counts = {el: 0 for el in ["WOOD", "FIRE", "EARTH", "METAL", "WATER"]}
+            for dcid in sess.master_deck:
+                delm = sess.catalog.get(dcid, {}).get("element", "METAL")
+                if delm in deck_counts:
+                    deck_counts[delm] += 1
+            d_sum = "  |  ".join(f"{ELEM_ZH[k]}行:{deck_counts[k]}张" for k in ["WOOD", "FIRE", "EARTH", "METAL", "WATER"])
+            self._draw_shadow_text(f"五行牌库分布：{d_sum}", unreal.LinearColor(0.66, 0.96, 1.0, 1.0), bx_b + 30.0, by_b + 388.0, 1.04)
+
         # 10B. ORNATE DUAL-PATH MAP NODE CHOICE OVERLAY!
         sess.map_choice_rects = []
         if sess.phase == "MAP_CHOICE":
@@ -5007,10 +5295,47 @@ class RiftTableHUD(unreal.HUD):
             self._draw_ui_button("skin", "UI_Btn_Jade" if skin_ready else "UI_Btn_Dark", 14.0, ly_cursor, 206.0, 52.0, sk_lbl, unreal.LinearColor(0.86, 1.0, 0.94, 1.0), 1.08, pulse_highlight=skin_ready)
             ly_cursor -= 58.0
 
-        # Subtle compact dev/demo controls at very bottom-left corner (hidden during T0-T4 tutorial)
+        # Subtle compact dev/demo controls + Map & Backpack at bottom-left corner (hidden during T0-T4 tutorial)
         if not sess.tutorial.is_active:
+            bag_qty = sum(int(it.get("qty", 0)) for it in sess.bag_items)
+            self._draw_ui_button("map_view", "UI_Btn_Gold", 14.0, ly_cursor, 100.0, 44.0, "地图 [Tab]", unreal.LinearColor(1.0, 0.96, 0.78, 1.0), 0.96)
+            self._draw_ui_button("bag_view", "UI_Btn_Jade", 120.0, ly_cursor, 102.0, 44.0, f"行囊({bag_qty})[I]", unreal.LinearColor(0.92, 1.0, 0.94, 1.0), 0.96)
+            ly_cursor -= 52.0
             self._draw_ui_button("unlock_all", "UI_Btn_Dark", 14.0, h - 44.0, 198.0, 34.0, "全功能已解锁 [F9]" if sess.unlock_all_mode else "跳过引导/全解锁 [F9]", unreal.LinearColor(0.86, 0.80, 0.66, 0.95), 0.96)
             self._draw_ui_button("agent", "UI_Btn_Dark", 220.0, h - 44.0, 152.0, 34.0, "研发管线 [G]", unreal.LinearColor(0.94, 0.84, 0.56, 0.95), 0.96)
+
+        # 14. LIVE HOVER TOOLTIP FOR ALL BOTTOM-LEFT / BOTTOM-RIGHT / TOP BUTTONS!
+        if sess.hovered_hud_btn and sess.hovered_hud_btn in sess.hud_btn_rects:
+            btn_tips = {
+                "end": ("结束回合 [空格]", "结算灼烧并进入妖魔行动回合，随后恢复能量并重新抽牌。"),
+                "forge": ("稳健打铁 [U]", "消耗玄铁矿石安全提升神兵锻阶，永久增加所有攻击牌基础伤害。"),
+                "tribulation": ("引雷渡劫 [T]", "消耗 2 矿石高风险淬锋：成功直冲 +2 阶并雷劈敌阵！"),
+                "fusion": ("双卡熔炼 [C]", "开启后依次点击 2 张手牌，将其合成为 1 张高伤/高盾五行神卡（离线可用）！"),
+                "ultimate": ("铁砧大招 [E]", "出牌攒满 3/3 充能后释放，对全体妖魔造成毁灭性重击并破防！"),
+                "aigc_forge": ("言灵造牌 [F]", "调用 AI 锻造工坊生成全新词条神卡加入手牌。"),
+                "mulligan": ("八卦换牌 [V]", "每回合 1 次：弃置当前手牌重抽等量新牌，并立即获得 +5 护盾！"),
+                "shift_elem": ("五行转象 [X]", "消耗 1 能量将当前手牌属性转为克制/相生五行，轻松打出 ×1.65！"),
+                "skin": ("画皮夺舍 [Q]", "斩杀妖魔剥获画皮后激活，每回合可释放 1 次对应妖魔专属绝技！"),
+                "pile_draw": ("抽牌堆 [D]", "点击查看剩余待抽卡牌及五行张数分布。"),
+                "pile_discard": ("弃牌堆", "点击查看本战已打出的弃牌列表。"),
+                "map_view": ("秘境地图 [Tab]", "随时查看 10 层兰若秘境全景路线、当前进度与后续 Boss。"),
+                "bag_view": ("随身行囊 [I]", "打开背包服用回春丹/护心符/引灵散，查看神兵、遗物与牌库分布。"),
+                "bgm": ("古琴配乐 [M]", "一键切换背景古琴氛围音轨静音/开启。"),
+                "skip_tutorial": ("跳过教程 [F8]", "立即跳过新手教学进入三流派正式 10 层肉鸽模式（进度自动保存）。"),
+                "unlock_all": ("全功能解锁 [F9]", "开发演示开关：立即显示全部 5 波进阶功能按钮。"),
+                "agent": ("研发管线 [G]", "开关 AI Agent / AIGC 资产与 CRN 审计遥测浮窗。"),
+            }
+            tip = btn_tips.get(sess.hovered_hud_btn)
+            if tip is not None:
+                rx, ry, rw, rh = sess.hud_btn_rects[sess.hovered_hud_btn]
+                tip_w = min(w - 40.0, 420.0)
+                tip_h = 74.0
+                tip_x = min(w - tip_w - 16.0, max(16.0, rx if rx < w * 0.5 else rx + rw - tip_w))
+                tip_y = max(90.0, ry - tip_h - 10.0)
+                self.draw_rect(unreal.LinearColor(0.92, 0.74, 0.34, 0.98), tip_x - 2.0, tip_y - 2.0, tip_w + 4.0, tip_h + 4.0)
+                self.draw_rect(unreal.LinearColor(0.06, 0.04, 0.03, 0.96), tip_x, tip_y, tip_w, tip_h)
+                self._draw_shadow_text(f"【{tip[0]}】", unreal.LinearColor(1.0, 0.88, 0.38, 1.0), tip_x + 14.0, tip_y + 10.0, 1.06)
+                self._draw_shadow_text(tip[1], unreal.LinearColor(0.96, 0.95, 0.90, 1.0), tip_x + 14.0, tip_y + 40.0, 0.92)
 
 
 @unreal.uclass()
