@@ -1,0 +1,27 @@
+{
+  "release_id": "rel_p9_premium_v1",
+  "parent_release_id": "rel_p4c_mirror_demon_v1",
+  "schema_version": "liaozhai-game-data-v1",
+  "created_at_utc": "2026-12-17T15:15:18.663124+00:00",
+  "approved_by": "phase9_automated_gate_pending_human_playtest",
+  "file_hashes": {
+    "card_catalog.json": "a26fc16d33649c38fb986ed9af00fd6e4fabdb416376dad1c8fe6ee4cc4bd8d1",
+    "liaozhai_bestiary.json": "ed8b7fc81195ca3f69d635310f5d4384679d96ef79be6f3d38ad669ac111ca4e",
+    "liaozhai_events.json": "8a223ff7c892f0c072631eef758fbbc670fb85b865095c908395167d077b2128",
+    "validation_report.json": "a87fbab0d028caff49d23e60420f03a58cb217be562ea675064be2a305f872a4"
+  },
+  "balance_changes": [
+    {
+      "card_id": "CARD_ClockShield",
+      "name_zh": "厚土金钟罩",
+      "shield_before": 8,
+      "shield_after": 10
+    },
+    {
+      "card_id": "CARD_EarthQuake",
+      "name_zh": "山岳镇邪印",
+      "shield_before": 9,
+      "shield_after": 11
+    }
+  ]
+}

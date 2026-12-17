@@ -694,8 +694,10 @@ class RiftTableRuntime:
         self.phase6_fire_refund_used = False
         self.phase6_woodwater_proc_used = False
         self.phase7_metal_procs_this_turn = 0
-        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0}
+        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0, "earth_thorns_proc": 0}
         self.phase6_route_history: list[dict[str, Any]] = []
+        self.dev_overlay_enabled: bool = False
+        self.current_bgm_track: str = "BGM_LanruoTemple"
 
         # Level-Up XP + LOL Hextech ARAM 3-Choice Augment State
         self.hero_level = 1
@@ -1215,8 +1217,10 @@ class RiftTableRuntime:
         self.phase6_fire_refund_used = False
         self.phase6_woodwater_proc_used = False
         self.phase7_metal_procs_this_turn = 0
-        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0}
+        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0, "earth_thorns_proc": 0}
         self.phase6_route_history: list[dict[str, Any]] = []
+        self.dev_overlay_enabled: bool = False
+        self.current_bgm_track: str = "BGM_LanruoTemple"
         self.director_scale = 1.00
         self.hero_level = 1
         self.hero_xp = 0
@@ -1243,14 +1247,26 @@ class RiftTableRuntime:
         self.phase6_fire_refund_used = False
         self.phase6_woodwater_proc_used = False
         self.phase7_metal_procs_this_turn = 0
-        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0}
+        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0, "earth_thorns_proc": 0}
         self.phase6_route_history: list[dict[str, Any]] = []
-        # Phase 4D Chapter Atmosphere & Backdrop Swap: Wave 4-5 shifts to Black Mountain Netherworld Shrine!
+        self.dev_overlay_enabled: bool = False
+        self.current_bgm_track: str = "BGM_LanruoTemple"
+        # Phase 9: Hide out-of-style low-poly gold chest during combat & switch 3 unified ink-wash chapter backdrops!
+        if self.reward_altar_actor is not None:
+            try:
+                self.reward_altar_actor.set_actor_hidden_in_game(True)
+            except Exception:
+                pass
         is_nether = (self.wave_idx >= 3) and (not self.tutorial.is_active)
+        is_mist = (self.wave_idx == 2) and (not self.tutorial.is_active)
         bg_act = self.actors.get("BG_LiaozhaiLanruoTemple") or self.actors.get("BG_LanruoCourtyardWall")
         if bg_act is not None:
             mc_bg = self._mesh_comp(bg_act)
-            target_bg_mat = self._get_mat(f"{MAT_PKG}/MI_BG_BlackMountainShrine" if is_nether else f"{MAT_PKG}/MI_BG_LiaozhaiLanruoTemple")
+            bg_mat_path = (
+                f"{MAT_PKG}/MI_BG_BlackMountainShrine" if is_nether
+                else (f"{MAT_PKG}/MI_BG_DeepMountainMist" if is_mist else f"{MAT_PKG}/MI_BG_LiaozhaiLanruoTemple")
+            )
+            target_bg_mat = self._get_mat(bg_mat_path) or self._get_mat(f"{MAT_PKG}/MI_BG_LiaozhaiLanruoTemple")
             if mc_bg and target_bg_mat and mc_bg.get_num_materials() > 0:
                 try:
                     mc_bg.set_material(0, target_bg_mat)
@@ -2086,14 +2102,26 @@ class RiftTableRuntime:
         self.phase6_fire_refund_used = False
         self.phase6_woodwater_proc_used = False
         self.phase7_metal_procs_this_turn = 0
-        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0}
+        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0, "earth_thorns_proc": 0}
         self.phase6_route_history: list[dict[str, Any]] = []
-        # Phase 4D Chapter Atmosphere & Backdrop Swap: Wave 4-5 shifts to Black Mountain Netherworld Shrine!
+        self.dev_overlay_enabled: bool = False
+        self.current_bgm_track: str = "BGM_LanruoTemple"
+        # Phase 9: Hide out-of-style low-poly gold chest during combat & switch 3 unified ink-wash chapter backdrops!
+        if self.reward_altar_actor is not None:
+            try:
+                self.reward_altar_actor.set_actor_hidden_in_game(True)
+            except Exception:
+                pass
         is_nether = (self.wave_idx >= 3) and (not self.tutorial.is_active)
+        is_mist = (self.wave_idx == 2) and (not self.tutorial.is_active)
         bg_act = self.actors.get("BG_LiaozhaiLanruoTemple") or self.actors.get("BG_LanruoCourtyardWall")
         if bg_act is not None:
             mc_bg = self._mesh_comp(bg_act)
-            target_bg_mat = self._get_mat(f"{MAT_PKG}/MI_BG_BlackMountainShrine" if is_nether else f"{MAT_PKG}/MI_BG_LiaozhaiLanruoTemple")
+            bg_mat_path = (
+                f"{MAT_PKG}/MI_BG_BlackMountainShrine" if is_nether
+                else (f"{MAT_PKG}/MI_BG_DeepMountainMist" if is_mist else f"{MAT_PKG}/MI_BG_LiaozhaiLanruoTemple")
+            )
+            target_bg_mat = self._get_mat(bg_mat_path) or self._get_mat(f"{MAT_PKG}/MI_BG_LiaozhaiLanruoTemple")
             if mc_bg and target_bg_mat and mc_bg.get_num_materials() > 0:
                 try:
                     mc_bg.set_material(0, target_bg_mat)
@@ -2154,8 +2182,17 @@ class RiftTableRuntime:
         elif nt == "SPRING":
             before = self.hero_hp
             self.hero_hp = min(self.hero_max_hp, self.hero_hp + 22)
-            self.bag_items["HEAL_PILL"] = self.bag_items.get("HEAL_PILL", 0) + 1
-            outcome.update({"healed": self.hero_hp - before, "heal_pill_count": self.bag_items["HEAL_PILL"]})
+            pill_qty = 0
+            if isinstance(self.bag_items, list):
+                for it in self.bag_items:
+                    if isinstance(it, dict) and ("HEAL" in str(it.get("id", "")).upper() or "回春" in str(it.get("name", ""))):
+                        it["qty"] = int(it.get("qty", 0)) + 1
+                        pill_qty = it["qty"]
+                        break
+            elif isinstance(self.bag_items, dict):
+                self.bag_items["HEAL_PILL"] = self.bag_items.get("HEAL_PILL", 0) + 1
+                pill_qty = self.bag_items["HEAL_PILL"]
+            outcome.update({"healed": self.hero_hp - before, "heal_pill_count": pill_qty})
         elif nt == "SHOP":
             if self.gold >= 15:
                 self.gold -= 15
@@ -3030,6 +3067,12 @@ class RiftTableRuntime:
             self._draw_cards(1)
             self._add_float_text(self.hero_base_loc, "木水青莲玉露! +4血 / +1牌", (0.35, 0.96, 0.80, 1.0), scale=2.9)
             self._emit_combat_event("PHASE6_WOODWATER_SUSTAIN", hero_hp=self.hero_hp, hand_size=len(self.hand))
+        if elem == "EARTH" and self.hero_shield >= 8:
+            self.hero_thorns = min(18, getattr(self, "hero_thorns", 0) + 4)
+            if hasattr(self, "phase7_build_telemetry"):
+                self.phase7_build_telemetry["earth_thorns_proc"] = self.phase7_build_telemetry.get("earth_thorns_proc", 0) + 1
+            self._add_float_text(self.hero_base_loc, "玄土厚载! +4荆棘反伤", (0.90, 0.76, 0.42, 1.0), scale=2.8)
+            self._emit_combat_event("PHASE9_EARTH_THORNS_PROC", hero_thorns=self.hero_thorns, hero_shield=self.hero_shield)
         if self.boss_blood_moon_active and "BOSS" in enm["name"] and elem == "WATER":
             self.boss_blood_moon_suppressed = True
             if hasattr(self, "phase7_build_telemetry"):
@@ -3724,6 +3767,8 @@ class RiftTableRuntime:
             self.fusion_first_idx = None
             self.selected_hand_idx = None
             self._play_sfx("SFX_CardHover", pitch=1.08, vol=0.8)
+        if self.pc.was_input_key_just_pressed(_ue_key("F12")):
+            self.dev_overlay_enabled = not getattr(self, "dev_overlay_enabled", False)
         if self.pc.was_input_key_just_pressed(_ue_key("F")) and self.is_unlocked("aigc_forge"):
             self.trigger_live_aigc_card_forge()
         if self.pc.was_input_key_just_pressed(_ue_key("U")) and self.is_unlocked("forge"):
@@ -4451,6 +4496,26 @@ class RiftTableHUD(unreal.HUD):
         self._draw_ui_tex(tex_name, x, y, bw, bh)
         self._draw_shadow_text(label, text_col, x + 16.0, y + (bh - 22.0) * 0.5, text_scale)
 
+    @staticmethod
+    def _wrap_cjk_lines(text: str, max_units: int) -> list[str]:
+        """Wrap CJK/ASCII text cleanly by visual width units (CJK=2, ASCII=1) so text NEVER overflows boxes."""
+        max_units = max(8, int(max_units))
+        lines: list[str] = []
+        cur = ""
+        units = 0
+        for ch in str(text).replace("\r", "").replace("\n", " "):
+            w_u = 2 if ord(ch) > 127 else 1
+            if units + w_u > max_units and cur:
+                lines.append(cur.strip())
+                cur = ch
+                units = w_u
+            else:
+                cur += ch
+                units += w_u
+        if cur.strip():
+            lines.append(cur.strip())
+        return lines or [""]
+
     def _draw_dynamic_card_overlay(
         self,
         card_def: dict,
@@ -4462,73 +4527,47 @@ class RiftTableHUD(unreal.HUD):
         override_element: str | None = None,
         can_afford: bool = True,
     ) -> None:
-        """Render 100% live Release-driven card cost, title, stats & rules over baked texture text."""
+        """Phase 9 Product-Grade Card Face: Cost + Name + Core Stat + Strict-Width Wrapped Summary (ZERO overflow)."""
         ov = format_card_dynamic_overlay(
             card_def,
             is_upgraded=is_upgraded,
             effective_elem=override_element,
         )
         sc = max(0.24, dw / 512.0)
-        # 1. Top title & cost lacquer band (100% opaque, covers stale baked title/cost)
         hdr_h = max(24.0, dh * 0.14)
         self.draw_rect(unreal.LinearColor(0.07, 0.05, 0.04, 1.0), x + 4.0, y + 4.0, dw - 8.0, hdr_h)
-        # Cost gem badge (top-left)
         cost_sz = max(22.0, hdr_h - 2.0)
         cost_col = unreal.LinearColor(0.16, 0.56, 0.84, 1.0) if can_afford else unreal.LinearColor(0.45, 0.16, 0.16, 1.0)
         self.draw_rect(unreal.LinearColor(0.96, 0.78, 0.34, 1.0), x + 5.0, y + 5.0, cost_sz + 2.0, cost_sz + 2.0)
         self.draw_rect(cost_col, x + 6.0, y + 6.0, cost_sz, cost_sz)
-        self._draw_shadow_text(
-            ov["cost_text"],
-            unreal.LinearColor(1.0, 0.98, 0.88, 1.0),
-            x + 11.0,
-            y + 7.0,
-            max(0.88, sc * 2.75),
-        )
-        # Card Chinese title
-        self._draw_shadow_text(
-            ov["name_zh"][:8],
-            unreal.LinearColor(1.0, 0.94, 0.74, 1.0),
-            x + cost_sz + 12.0,
-            y + 8.0,
-            max(0.76, sc * 2.25),
-        )
+        self._draw_shadow_text(ov["cost_text"], unreal.LinearColor(1.0, 0.98, 0.88, 1.0), x + 11.0, y + 7.0, max(0.86, sc * 2.65))
+        title_sc = max(0.72, sc * 2.10)
+        max_title_u = max(8, int((dw - cost_sz - 44.0) / (9.5 * title_sc)))
+        title_txt = self._wrap_cjk_lines(ov["name_zh"], max_title_u)[0]
+        self._draw_shadow_text(title_txt, unreal.LinearColor(1.0, 0.94, 0.74, 1.0), x + cost_sz + 10.0, y + 8.0, title_sc)
 
-        # 2. Lower rules & stats 100% opaque dark-lacquer plate (completely covers baked tag strip & old numbers)
-        plate_y = y + dh * 0.50
-        plate_h = dh * 0.48
+        plate_y = y + dh * 0.52
+        plate_h = dh * 0.46
         self.draw_rect(unreal.LinearColor(0.84, 0.66, 0.30, 1.0), x + 4.0, plate_y - 2.0, dw - 8.0, 2.0)
-        self.draw_rect(unreal.LinearColor(0.06, 0.04, 0.03, 1.0), x + 4.0, plate_y, dw - 8.0, plate_h)
+        self.draw_rect(unreal.LinearColor(0.06, 0.04, 0.03, 0.98), x + 4.0, plate_y, dw - 8.0, plate_h)
 
-        # Element + role pill line
         role_lbl = "防御" if (ov["shield"] > 0 and ov["damage"] == 0) else ("攻防" if (ov["shield"] > 0 and ov["damage"] > 0) else "攻击")
-        self._draw_shadow_text(
-            f"[{ov['elem_zh']}行 · {role_lbl}]",
-            unreal.LinearColor(0.62, 0.94, 0.84, 1.0),
-            x + 11.0,
-            plate_y + 5.0,
-            max(0.66, sc * 1.85),
-        )
-        # Primary live numeric stats line (Attack / Shield / Draw)
-        self._draw_shadow_text(
-            ov["stats_line"],
-            unreal.LinearColor(1.0, 0.88, 0.36, 1.0),
-            x + 11.0,
-            plate_y + max(20.0, dh * 0.08),
-            max(0.76, sc * 2.15),
-        )
-        # Live Release description lines (wrapped cleanly inside card width)
-        desc_y = plate_y + max(40.0, dh * 0.16)
-        line_step = max(14.0, dh * 0.072)
-        for dline in ov["desc_lines"][:3]:
-            if desc_y + line_step > y + dh - 6.0:
+        self._draw_shadow_text(f"[{ov['elem_zh']} · {role_lbl}]", unreal.LinearColor(0.62, 0.94, 0.84, 1.0), x + 10.0, plate_y + 5.0, max(0.64, sc * 1.80))
+        stat_sc = max(0.76, sc * 2.15)
+        max_stat_u = max(10, int((dw - 20.0) / (9.2 * stat_sc)))
+        stat_txt = self._wrap_cjk_lines(ov["stats_line"], max_stat_u)[0]
+        self._draw_shadow_text(stat_txt, unreal.LinearColor(1.0, 0.88, 0.36, 1.0), x + 10.0, plate_y + max(20.0, dh * 0.085), stat_sc)
+
+        desc_sc = max(0.56, sc * 1.56)
+        max_desc_u = max(10, int((dw - 22.0) / (9.2 * desc_sc)))
+        raw_desc = str(card_def.get("tag_zh") or card_def.get("desc_zh") or "").replace("\n", " ")
+        wrapped = self._wrap_cjk_lines(raw_desc, max_desc_u)[:2]
+        desc_y = plate_y + max(42.0, dh * 0.175)
+        line_step = max(14.0, dh * 0.075)
+        for dline in wrapped:
+            if desc_y + line_step > y + dh - 8.0:
                 break
-            self._draw_shadow_text(
-                dline,
-                unreal.LinearColor(0.95, 0.93, 0.88, 1.0),
-                x + 11.0,
-                desc_y,
-                max(0.60, sc * 1.68),
-            )
+            self._draw_shadow_text(dline, unreal.LinearColor(0.92, 0.90, 0.84, 1.0), x + 10.0, desc_y, desc_sc)
             desc_y += line_step
 
     @unreal.ufunction(override=True)
@@ -4604,25 +4643,20 @@ class RiftTableHUD(unreal.HUD):
                 1.65 if sess.combo_flash > 0 else 1.48,
             )
 
-        # 3. CLEAN STATUS PILLS ROW (Minimal in T0-T4 tutorial; full pills in normal gameplay)
+        # 3. CLEAN STATUS PILLS ROW (Phase 9: ZERO Developer Release/Manifest leaks in normal gameplay! Toggle via F12.)
         rx_rel = 18.0
         cur_w = WEAPON_TIERS[min(sess.weapon_level, len(WEAPON_TIERS) - 1)]
-        release_pill = (
-            f"Release:{sess.active_release_id} | {sess.active_manifest_sha256[:8]} | {len(sess.catalog)}卡"
-            if (sess.release_load_result.ok or sess.release_load_result.used_last_known_good)
-            else f"RELEASE ERROR:{sess.release_load_result.error_code.value}",
-            "UI_Btn_Jade" if sess.release_load_result.ok else "UI_Btn_Crimson",
-        )
-        if sess.tutorial.is_active:
-            status_pills = [release_pill]
-        else:
-            status_pills = [
-                (f"第{max(1, sess.current_layer + 1)}/10层 · {CALAMITY_TIERS[sess.calamity_tier]['name']}", "UI_Btn_Crimson" if sess.calamity_tier > 0 else "UI_Btn_Dark"),
-                (f"铜钱:{sess.gold} | Lv.{sess.hero_level}", "UI_Btn_Gold"),
-                release_pill,
-            ]
+        status_pills: list[tuple[str, str]] = []
+        if not sess.tutorial.is_active:
+            status_pills.append((f"第{max(1, sess.current_layer + 1)}/10层 · {CALAMITY_TIERS[sess.calamity_tier]['name']}", "UI_Btn_Crimson" if sess.calamity_tier > 0 else "UI_Btn_Dark"))
+            status_pills.append((f"铜钱:{sess.gold} | Lv.{sess.hero_level}", "UI_Btn_Gold"))
             if sess.is_unlocked("forge"):
                 status_pills.append((f"神兵 {cur_w['name']} | 矿石:{sess.forge_ore}", "UI_Btn_Gold"))
+        if getattr(sess, "dev_overlay_enabled", False):
+            status_pills.append((
+                f"DEV Release:{sess.active_release_id} | {sess.active_manifest_sha256[:8]}",
+                "UI_Btn_Jade" if sess.release_load_result.ok else "UI_Btn_Crimson",
+            ))
         for st_txt, st_tex in status_pills:
             rw_p = max(188.0, len(st_txt) * 13.5 + 32.0)
             self._draw_ui_tex(st_tex, rx_rel, 84.0, rw_p, 38.0)
@@ -4638,18 +4672,18 @@ class RiftTableHUD(unreal.HUD):
                 self._draw_shadow_text(rel["name"], unreal.LinearColor(1.0, 0.92, 0.72, 1.0), rx_rel + 14.0, 92.0, 1.12)
                 rx_rel += rw_rel + 10.0
 
-            # Active Liaozhai Spirit Companion Pills (聂小倩 / 婴宁) & Judge Death Ledger Countdown!
+            # Active Liaozhai Spirit Companion Pills (clean Chinese glyphs, ZERO □□ emoji!)
             for comp in sess.companions:
-                c_txt = f"☯ {comp['name']} ({comp['desc']})"
+                c_txt = f"【伴】{comp['name']} ({comp['desc']})"
                 cw_p = max(230.0, len(c_txt) * 12.2 + 28.0)
-                if rx_rel + cw_p > w - 20.0:
+                if rx_rel + cw_p > w - 340.0:
                     break
                 self._draw_ui_tex("UI_Btn_Jade", rx_rel, 84.0, cw_p, 38.0)
                 self._draw_shadow_text(c_txt, unreal.LinearColor(0.90, 1.0, 0.95, 1.0), rx_rel + 12.0, 92.0, 1.02)
                 rx_rel += cw_p + 10.0
         if sess.judge_mark_turns > 0:
-            jm_txt = f"☠ 生死簿勾魂: {sess.judge_mark_turns}回合(破防陆判可解!)"
-            self._draw_ui_tex("UI_Btn_Crimson", 18.0, 126.0, 320.0, 36.0)
+            jm_txt = f"【危】生死簿勾魂: {sess.judge_mark_turns}回合(破防陆判可解!)"
+            self._draw_ui_tex("UI_Btn_Crimson", 18.0, 126.0, 340.0, 36.0)
             self._draw_shadow_text(jm_txt, unreal.LinearColor(1.0, 0.90, 0.78, 1.0), 30.0, 134.0, 1.06)
 
         # Active Hextech Augment Badges Row
@@ -4865,9 +4899,9 @@ class RiftTableHUD(unreal.HUD):
             head_off = (242.0 if "BOSS" in enm["name"] else 188.0) if enm.get("is_hd25d") else 235.0
             head = unreal.Vector(enm["base_pos"].x, enm["base_pos"].y, enm["base_pos"].z + head_off)
             scr = self.project(head)
-            bw, bh = 294.0, 114.0
-            sx = max(bw * 0.5 + 16.0, min(w - bw * 0.5 - 16.0, scr.x))
-            sy = max(148.0, min(h - 320.0, scr.y))
+            bw, bh = 286.0, 114.0
+            sx = max(bw * 0.5 + 24.0, min(w - bw * 0.5 - 24.0, scr.x))
+            sy = max(196.0, min(h - 335.0, scr.y))
             is_hov = (sess.hovered_enemy_slot == enm["slot"])
             tint = unreal.LinearColor(1.12, 1.06, 0.95, 1.0) if (is_hov or sess.selected_hand_idx is not None) else unreal.LinearColor(1.0, 1.0, 1.0, 1.0)
             self._draw_ui_tex("UI_Frame_EnemyPlaque", sx - bw * 0.5, sy - 60.0, bw, bh, tint)
@@ -5085,23 +5119,24 @@ class RiftTableHUD(unreal.HUD):
                     self._draw_ui_tex("UI_Btn_Crimson", x + dw * 0.5 - 66.0, y - 34.0, 132.0, 28.0)
                     self._draw_shadow_text(syn_tag, unreal.LinearColor(1.0, 0.95, 0.68, 1.0), x + dw * 0.5 - 56.0, y - 30.0, 1.02)
 
-            # 9A-2. LIVE RUNTIME CANONICAL CARD INSPECTOR (auto-hidden when modals are open!)
+            # 9A-2. PHASE 9 CLEAN CJK-WRAPPED HOVER CARD TOOLTIP (ZERO dev ID/Release/Manifest leaks, ZERO overflow!)
             if preview_card is not None and (not sess.bag_view_open) and (not sess.map_preview_open) and (sess.fusion_preview_pair is None):
-                ins_w = min(w - 80.0, 660.0)
-                ins_h = 104.0
-                ins_x = (w - ins_w) * 0.5
-                ins_y = max(136.0, base_y - 202.0)
-                self._draw_ui_tex("UI_Frame_Tutorial", ins_x, ins_y, ins_w, ins_h)
+                ins_w = min(w - 120.0, 560.0)
+                elem_zh = ELEM_ZH.get(str(preview_card.get("element", "FIRE")), "火")
                 c_hdr = (
-                    f"【{preview_card.get('name_zh', '')}】({preview_card.get('card_id', '')})  "
-                    f"费:{preview_card.get('cost', 0)}  攻:{preview_card.get('damage', 0)}  "
-                    f"盾:{preview_card.get('shield', 0)}  效:{preview_card.get('apply_status', 'NONE')}"
+                    f"【{preview_card.get('name_zh', '')}】  {elem_zh}行 · "
+                    f"费 {preview_card.get('cost', 0)}  攻 {preview_card.get('damage', 0)}  盾 {preview_card.get('shield', 0)}"
                 )
-                c_desc = str(preview_card.get("desc_zh", "")).replace("\n", " ")
-                c_src = f"Release: {sess.active_release_id}  |  Manifest: {sess.active_manifest_sha256[:12]}  |  {preview_card.get('tag_zh', '')}"
-                self._draw_shadow_text(c_hdr, unreal.LinearColor(1.0, 0.92, 0.56, 1.0), ins_x + 22.0, ins_y + 12.0, 1.08)
-                self._draw_shadow_text(c_desc, unreal.LinearColor(0.96, 0.96, 0.92, 1.0), ins_x + 22.0, ins_y + 42.0, 0.98)
-                self._draw_shadow_text(c_src, unreal.LinearColor(0.56, 0.94, 0.82, 1.0), ins_x + 22.0, ins_y + 72.0, 0.90)
+                c_desc_lines = self._wrap_cjk_lines(str(preview_card.get("desc_zh", "")), max_units=50)[:3]
+                ins_h = 56.0 + len(c_desc_lines) * 24.0
+                ins_x = (w - ins_w) * 0.5
+                ins_y = max(142.0, base_y - ins_h - 36.0)
+                self._draw_ui_tex("UI_Frame_Tutorial", ins_x, ins_y, ins_w, ins_h)
+                self._draw_shadow_text(c_hdr, unreal.LinearColor(1.0, 0.92, 0.56, 1.0), ins_x + 22.0, ins_y + 12.0, 1.06)
+                ty = ins_y + 44.0
+                for dln in c_desc_lines:
+                    self._draw_shadow_text(dln, unreal.LinearColor(0.96, 0.96, 0.92, 1.0), ins_x + 22.0, ty, 0.96)
+                    ty += 24.0
 
         # 9B. CAST CARD FLY-OUT GHOST ANIMATION!
         if sess.cast_card_anim is not None:
@@ -5633,14 +5668,12 @@ class RiftTableHUD(unreal.HUD):
             self._draw_ui_button("ultimate", "UI_Btn_Crimson" if ult_ready else "UI_Btn_Dark", bx, ry_cursor, bw, 54.0, f"铁砧大招 {sess.forge_charge}/3 [E]", unreal.LinearColor(1.0, 0.95, 0.80, 1.0), 1.18, pulse_highlight=ult_ready)
             ry_cursor -= 60.0
 
-        # Wave 5+ (or [F9]): Live AI Forge [F]
-        if sess.is_unlocked("aigc_forge"):
+        # Wave 5+ (Dev-only unless F12 enabled): Live AI Forge [F]
+        if getattr(sess, "dev_overlay_enabled", False) and sess.is_unlocked("aigc_forge"):
             self._draw_ui_button("aigc_forge", "UI_Btn_Gold", bx, ry_cursor, bw, 54.0, "言灵造牌 [F]", unreal.LinearColor(1.0, 0.95, 0.74, 1.0), 1.24)
 
-        # 13. CLEAN PROGRESSIVE BOTTOM-LEFT STACK (Music + Draw/Discard Pile Viewer + Shift + Mulligan + Skin)
-        ly_cursor = h - 98.0
-        self._draw_ui_button("bgm", "UI_Btn_Dark", 14.0, ly_cursor, 198.0, 48.0, "古琴配乐:开 [M]" if not sess.bgm_muted else "古琴配乐:静音 [M]", unreal.LinearColor(0.98, 0.90, 0.68, 1.0), 1.10)
-        ly_cursor -= 54.0
+        # 13. CLEAN PROGRESSIVE BOTTOM-LEFT STACK (Draw/Discard Pile + Active Tactical Skills; Audio moved to Top-Right!)
+        ly_cursor = h - 92.0
 
         if sess.phase in {"PLAYER_TURN", "ENEMY_TURN", "END_RESOLVE"}:
             if vis["show_piles"]:
@@ -5664,14 +5697,16 @@ class RiftTableHUD(unreal.HUD):
             self._draw_ui_button("skin", "UI_Btn_Jade" if skin_ready else "UI_Btn_Dark", 14.0, ly_cursor, 206.0, 52.0, sk_lbl, unreal.LinearColor(0.86, 1.0, 0.94, 1.0), 1.08, pulse_highlight=skin_ready)
             ly_cursor -= 58.0
 
-        # Subtle compact dev/demo controls + Map & Backpack at bottom-left corner (hidden during T0-T4 tutorial)
+        # Phase 9: Clean Top-Right Utility Strip (Map / Bag / Audio) & Dev Controls strictly gated behind F12!
         if not sess.tutorial.is_active:
             bag_qty = sum(int(it.get("qty", 0)) for it in sess.bag_items)
-            self._draw_ui_button("map_view", "UI_Btn_Gold", 14.0, ly_cursor, 100.0, 44.0, "地图 [Tab]", unreal.LinearColor(1.0, 0.96, 0.78, 1.0), 0.96)
-            self._draw_ui_button("bag_view", "UI_Btn_Jade", 120.0, ly_cursor, 102.0, 44.0, f"行囊({bag_qty})[I]", unreal.LinearColor(0.92, 1.0, 0.94, 1.0), 0.96)
-            ly_cursor -= 52.0
-            self._draw_ui_button("unlock_all", "UI_Btn_Dark", 14.0, h - 44.0, 198.0, 34.0, "全功能已解锁 [F9]" if sess.unlock_all_mode else "跳过引导/全解锁 [F9]", unreal.LinearColor(0.86, 0.80, 0.66, 0.95), 0.96)
-            self._draw_ui_button("agent", "UI_Btn_Dark", 220.0, h - 44.0, 152.0, 34.0, "研发管线 [G]", unreal.LinearColor(0.94, 0.84, 0.56, 0.95), 0.96)
+            ux = w - 332.0
+            self._draw_ui_button("map_view", "UI_Btn_Gold", ux, 84.0, 102.0, 38.0, "地图 [Tab]", unreal.LinearColor(1.0, 0.96, 0.78, 1.0), 0.92)
+            self._draw_ui_button("bag_view", "UI_Btn_Jade", ux + 108.0, 84.0, 108.0, 38.0, f"行囊({bag_qty})[I]", unreal.LinearColor(0.92, 1.0, 0.94, 1.0), 0.92)
+            self._draw_ui_button("bgm", "UI_Btn_Dark", ux + 222.0, 84.0, 96.0, 38.0, "静音[M]" if sess.bgm_muted else "音效[M]", unreal.LinearColor(0.96, 0.90, 0.72, 1.0), 0.92)
+            if getattr(sess, "dev_overlay_enabled", False):
+                self._draw_ui_button("unlock_all", "UI_Btn_Dark", 14.0, h - 44.0, 198.0, 34.0, "全功能已解锁 [F9]" if sess.unlock_all_mode else "开发全解锁 [F9]", unreal.LinearColor(0.86, 0.80, 0.66, 0.95), 0.96)
+                self._draw_ui_button("agent", "UI_Btn_Dark", 220.0, h - 44.0, 152.0, 34.0, "研发管线 [G]", unreal.LinearColor(0.94, 0.84, 0.56, 0.95), 0.96)
 
         # 14. LIVE HOVER TOOLTIP FOR ALL BOTTOM-LEFT / BOTTOM-RIGHT / TOP BUTTONS!
         if sess.hovered_hud_btn and sess.hovered_hud_btn in sess.hud_btn_rects:

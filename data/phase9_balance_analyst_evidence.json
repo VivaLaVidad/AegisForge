@@ -1,0 +1,77 @@
+{
+  "run_at_utc": "2026-12-17T15:15:20.308262+00:00",
+  "analyst_workflow": "phase9_ai_balance_analyst",
+  "base_release_id": "rel_p4c_mirror_demon_v1",
+  "produced_release_id": "rel_p9_premium_v1",
+  "manifest_sha256": "4016849af449c32421c69708b85fb5ea362277cc917a6123e2426a713b52b48e",
+  "element_distribution_before": {
+    "FIRE": 4,
+    "METAL": 5,
+    "WATER": 4,
+    "EARTH": 3,
+    "WOOD": 4,
+    "PACT_GOLD": 4
+  },
+  "diagnosis": "EARTH element has only 3/24 cards; boosting core Earth shield cards (+2 shield) strengthens Earth Thorns/Counterplay survivability without creating infinite shield loops.",
+  "validator_fault_probe_intercepted": [
+    "SHIELD_OUT_OF_RANGE:99"
+  ],
+  "applied_card_changes": [
+    {
+      "card_id": "CARD_ClockShield",
+      "name_zh": "厚土金钟罩",
+      "shield_before": 8,
+      "shield_after": 10
+    },
+    {
+      "card_id": "CARD_EarthQuake",
+      "name_zh": "山岳镇邪印",
+      "shield_before": 9,
+      "shield_after": 11
+    }
+  ],
+  "audio_pack": [
+    {
+      "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\TabletopAudio\\BGM_EliteCombat.wav",
+      "duration_sec": 4.0,
+      "bytes": 352844
+    },
+    {
+      "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\TabletopAudio\\BGM_BossPhase2.wav",
+      "duration_sec": 4.0,
+      "bytes": 352844
+    },
+    {
+      "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\TabletopAudio\\SFX_ShieldBreak.wav",
+      "duration_sec": 0.35,
+      "bytes": 30912
+    },
+    {
+      "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\TabletopAudio\\SFX_RelicGet.wav",
+      "duration_sec": 0.65,
+      "bytes": 57374
+    },
+    {
+      "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\TabletopAudio\\SFX_Victory.wav",
+      "duration_sec": 1.15,
+      "bytes": 101472
+    },
+    {
+      "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\TabletopAudio\\SFX_Defeat.wav",
+      "duration_sec": 1.05,
+      "bytes": 92654
+    }
+  ],
+  "chapter3_backdrop": {
+    "asset_id": "T_BG_DeepMountainMist",
+    "asset_origin": "COLOR_GRADED_FROM_NANO_BANANA_ORIGINAL",
+    "quota_note": "Nano Banana generate_image returned HTTP 429 RESOURCE_EXHAUSTED during Phase 9; derived cleanly from original Nano Banana T_BG_BlackMountainShrine.png.",
+    "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_BG_DeepMountainMist.png",
+    "width": 2048,
+    "height": 1024,
+    "is_power_of_two": true,
+    "sha256": "0f084211830a1563c8d7c3631df084aab871d8bf605975ff40193a9b02c19c6e"
+  },
+  "total_tool_ms": 1665.65,
+  "default_active_release_untouched": true
+}
