@@ -307,21 +307,51 @@ def test_p4b_regression_offline_dual_card_fusion_synthesizes_valid_card(tmp_path
     sess = _make_headless_runtime(tmp_path, enable_onboarding=False)
     sess.select_archetype(0)
     n_before = len(sess.hand)
+    deck_before = len(sess.master_deck)
+    e_before = sess.energy
     assert n_before >= 2
-    sess.fuse_two_hand_cards(0, 1)
+
+    # 1. Preview returns valid capped fused card without mutating hand
+    ok_p, reason_p, prev = sess.preview_dual_card_fusion(0, 1)
+    assert ok_p is True and reason_p == "" and prev is not None
+    assert int(prev["damage"]) <= 22 and int(prev["shield"]) <= 18
+    assert len(sess.hand) == n_before
+
+    # 2. Execute fusion: costs 1 energy, combat-scoped (does NOT bloat master_deck), sets per-combat cap
+    assert sess.fuse_two_hand_cards(0, 1) is True
     assert len(sess.hand) == n_before - 1
+    assert len(sess.master_deck) == deck_before
+    assert sess.energy == e_before - 1
+    assert sess.fusion_used_this_combat is True
     fused_id = sess.hand[-1]
     assert fused_id.startswith("CARD_Fused_")
     fused_card = sess.catalog[fused_id]
-    assert int(fused_card["damage"]) > 0 or int(fused_card["shield"]) > 0
+    assert fused_card.get("is_fused") is True
     ov = format_card_dynamic_overlay(fused_card)
     assert ov["name_zh"] == fused_card["name_zh"]
+
+    # 3. Anti-exploit: cannot fuse a second time in the same combat
+    ok2, reason2, _ = sess.preview_dual_card_fusion(0, len(sess.hand) - 1)
+    assert ok2 is False and "1 次" in reason2
+
+    # 4. Anti-exploit: even if per-combat flag reset, cannot re-fuse an already-fused card
+    sess.fusion_used_this_combat = False
+    sess.energy = 3
+    ok3, reason3, _ = sess.preview_dual_card_fusion(0, len(sess.hand) - 1)
+    assert ok3 is False and "不可再次熔炼" in reason3
 
 
 def test_p4b_regression_backpack_pills_and_map_preview_work_in_combat(tmp_path: Path) -> None:
     sess = _make_headless_runtime(tmp_path, enable_onboarding=False)
     sess.select_archetype(0)
     assert len(sess.bag_items) == 3
+
+    # Full-HP guard: 九转回春丹 must NOT be wasted at full HP!
+    assert sess.hero_hp == sess.hero_max_hp
+    assert sess.use_bag_item(0) is False
+    assert sess.bag_items[0]["qty"] == 1
+
+    # Damaged HP -> consumes pill cleanly
     sess.hero_hp = 50
     assert sess.use_bag_item(0) is True  # 九转回春丹 +25 HP
     assert sess.hero_hp == 75
@@ -335,6 +365,37 @@ def test_p4b_regression_backpack_pills_and_map_preview_work_in_combat(tmp_path: 
     e_before = sess.energy
     h_before = len(sess.hand)
     assert sess.use_bag_item(2) is True  # 五行引灵散 +1 Energy & draw 2
-    assert sess.energy >= e_before + 1
+    assert sess.energy == min(sess.max_energy + 1, e_before + 1)
     assert len(sess.hand) >= h_before + 1
     assert len(sess.vfx_rings) > 0 and len(sess.vfx_sparks) > 0
+
+    # Blocked outside PLAYER_TURN
+    sess.phase = "ENEMY_TURN"
+    assert sess.use_bag_item(0) is False
+
+    # Reset cleanly on new run
+    sess.start_new_run(open_class_select=True)
+    assert all(int(it["qty"]) == 1 for it in sess.bag_items)
+    assert sess.bag_items_used_this_run == 0
+
+
+def test_p4b_enemy_differentiation_heavy_charge_and_curse_paper_multi_turn(tmp_path: Path) -> None:
+    sess = _make_headless_runtime(tmp_path, release_channel="phase4b", enable_onboarding=False)
+    sess.select_archetype(0)
+    assert len(sess.hand) >= 4
+    # End Turn 1 -> advance to Turn 2 where 画皮恶鬼 telegraphs HEAVY and 阴司纸人童 telegraphs CURSE_PAPER
+    sess.end_player_turn()
+    while sess.phase in {"END_RESOLVE", "ENEMY_TURN"}:
+        sess.tick(0.25) if sess.phase == "END_RESOLVE" else sess._step_enemy_turn(0.5)
+    assert sess.phase == "PLAYER_TURN"
+    assert sess.turn_num == 2
+    assert len(sess.hand) >= 4  # Continuous multi-turn hand integrity check!
+    intents = {e["name"]: (e["intent_type"], e["intent_val"]) for e in sess._living_enemies()}
+    assert any("画皮" in n and it == "HEAVY" for n, (it, _) in intents.items())
+    assert any("纸人" in n and it == "CURSE_PAPER" for n, (it, _) in intents.items())
+
+    # End Turn 2 -> 阴司纸人童 slips CARD_CursedPaper into discard pile!
+    sess.end_player_turn()
+    while sess.phase in {"END_RESOLVE", "ENEMY_TURN"}:
+        sess.tick(0.25) if sess.phase == "END_RESOLVE" else sess._step_enemy_turn(0.5)
+    assert "CARD_CursedPaper" in sess.discard_pile or "CARD_CursedPaper" in sess.hand or "CARD_CursedPaper" in sess.draw_pile

@@ -5,7 +5,7 @@
   "human_playtest_performed": false,
   "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
   "map_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
-  "duration_sec": 17.22,
+  "duration_sec": 16.89,
   "captured_shots": {
     "01_t0_intro_minimal_hud": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4b\\screenshots\\01_t0_intro_minimal_hud.png",
     "02_t2_defend_shield_overlay": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4b\\screenshots\\02_t2_defend_shield_overlay.png",
@@ -97,6 +97,18 @@
       ],
       "hero_hp": 80
     },
+    "fusion_preview_and_execute": {
+      "fused_card_id": "CARD_Fused_1_METAL",
+      "fused_name": "土金太极盾",
+      "fused_damage": 5,
+      "fused_shield": 9,
+      "re_fuse_blocked": true
+    },
+    "backpack_and_map_preview_verified": {
+      "full_hp_heal_rejected": true,
+      "shield_talisman_delta": 14,
+      "map_layers": 10
+    },
     "defeat_and_clean_restart": {
       "defeated_ok": true,
       "restarted_phase": "CLASS_SELECT",
@@ -115,7 +127,7 @@
     "load_ok": true,
     "error_code": "OK",
     "used_last_known_good": false,
-    "card_count": 24,
+    "card_count": 25,
     "vertical_slice_card_id": "CARD_EmberSlash"
   },
   "tutorial_event_log": [
@@ -123,21 +135,21 @@
       "event": "TUTORIAL_STARTED",
       "status": "IN_PROGRESS",
       "stage": "T0_INTRO",
-      "ts_utc": "2026-12-17T06:55:11.010411Z",
+      "ts_utc": "2026-12-17T07:28:22.268483Z",
       "restart_from_t0": true
     },
     {
       "event": "STAGE_ADVANCED",
       "status": "IN_PROGRESS",
       "stage": "T1_ATTACK",
-      "ts_utc": "2026-12-17T06:55:14.987166Z",
+      "ts_utc": "2026-12-17T07:28:26.178742Z",
       "to": "T1_ATTACK"
     },
     {
       "event": "STAGE_ADVANCED",
       "status": "IN_PROGRESS",
       "stage": "T2_DEFEND",
-      "ts_utc": "2026-12-17T06:55:15.144249Z",
+      "ts_utc": "2026-12-17T07:28:26.342379Z",
       "to": "T2_DEFEND",
       "card_id": "CARD_BronzeArc"
     },
@@ -145,14 +157,14 @@
       "event": "T2_SHIELD_GAINED",
       "status": "IN_PROGRESS",
       "stage": "T2_DEFEND",
-      "ts_utc": "2026-12-17T06:55:16.817171Z",
+      "ts_utc": "2026-12-17T07:28:27.973822Z",
       "hero_shield": 8
     },
     {
       "event": "STAGE_ADVANCED",
       "status": "IN_PROGRESS",
       "stage": "T3_COMBAT_LOOP",
-      "ts_utc": "2026-12-17T06:55:17.200840Z",
+      "ts_utc": "2026-12-17T07:28:28.357065Z",
       "to": "T3_COMBAT_LOOP",
       "shield_absorbed": 5
     },
@@ -160,34 +172,34 @@
       "event": "STAGE_ADVANCED",
       "status": "IN_PROGRESS",
       "stage": "T4_WUXING_SHENG",
-      "ts_utc": "2026-12-17T06:55:17.733264Z",
+      "ts_utc": "2026-12-17T07:28:28.888826Z",
       "to": "T4_WUXING_SHENG"
     },
     {
       "event": "T4_SHENG_TRIGGERED",
       "status": "IN_PROGRESS",
       "stage": "T4_WUXING_SHENG",
-      "ts_utc": "2026-12-17T06:55:19.928216Z",
+      "ts_utc": "2026-12-17T07:28:31.068457Z",
       "card_id": "CARD_EmberSlash"
     },
     {
       "event": "STAGE_ADVANCED",
       "status": "IN_PROGRESS",
       "stage": "T5_SOLO_ENCOUNTER",
-      "ts_utc": "2026-12-17T06:55:19.928235Z",
+      "ts_utc": "2026-12-17T07:28:31.068476Z",
       "to": "T5_SOLO_ENCOUNTER"
     },
     {
       "event": "TUTORIAL_COMPLETED",
       "status": "COMPLETED",
       "stage": "T5_SOLO_ENCOUNTER",
-      "ts_utc": "2026-12-17T06:55:21.156250Z"
+      "ts_utc": "2026-12-17T07:28:32.284405Z"
     }
   ],
   "stage_log": [
     {
       "stage": "BOOT",
-      "ts": 2.02
+      "ts": 1.86
     }
   ]
 }

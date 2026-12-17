@@ -640,6 +640,9 @@ class RiftTableRuntime:
         self.bag_view_open: bool = False
         self.bag_items: list[dict[str, Any]] = []
         self.bag_item_rects: list[tuple[float, float, float, float]] = []
+        self.bag_items_used_this_run: int = 0
+        self.fusion_used_this_combat: bool = False
+        self.fusion_preview_pair: tuple[int, int] | None = None
         self.hovered_hud_btn: str | None = None
         self.vfx_rings: list[dict[str, Any]] = []
         self.vfx_sparks: list[dict[str, Any]] = []
@@ -1219,6 +1222,9 @@ class RiftTableRuntime:
         self.vfx_sparks = []
         self.map_preview_open = False
         self.bag_view_open = False
+        self.bag_items_used_this_run = 0
+        self.fusion_used_this_combat = False
+        self.fusion_preview_pair = None
         self.bag_items = [
             {"id": "ITEM_HEAL_PILL", "name": "九转回春丹", "qty": 1, "kind": "HEAL", "val": 25, "desc": "立即恢复 +25 点生命值"},
             {"id": "ITEM_SHIELD_TALISMAN", "name": "玄铁护心符", "qty": 1, "kind": "SHIELD", "val": 14, "desc": "立即展开 +14 点护盾"},
@@ -2032,15 +2038,24 @@ class RiftTableRuntime:
             self.draw_pile = select_wave1_guaranteed_cards(self.draw_pile)
         self.hand = []
         self.discard_pile = []
+        self.fusion_used_this_combat = False
+        self.fusion_preview_pair = None
         self._begin_player_turn()
 
     def _roll_enemy_intents(self) -> None:
+        is_p4 = self.active_release_id.startswith("rel_p4_") and (not self.tutorial.is_active)
         for enm in self.enemies:
             if enm["hp"] <= 0:
                 continue
             if ("BOSS" in enm["name"] or enm.get("elite")) and self.turn_num % 2 == 0:
                 enm["intent_type"] = "HEAVY"
                 enm["intent_val"] = enm["atk"] + (12 if "BOSS" in enm["name"] else 7)
+            elif is_p4 and "画皮" in enm["name"] and self.turn_num % 3 == 2:
+                enm["intent_type"] = "HEAVY"
+                enm["intent_val"] = enm["atk"] + 6
+            elif is_p4 and "纸人" in enm["name"] and self.turn_num % 3 == 2:
+                enm["intent_type"] = "CURSE_PAPER"
+                enm["intent_val"] = 4
             elif (self.turn_num + enm["slot"]) % 3 == 0:
                 enm["intent_type"] = "GUARD"
                 enm["intent_val"] = 14 if enm.get("elite") else 10
@@ -2242,8 +2257,8 @@ class RiftTableRuntime:
         self._add_float_text(self.hero_base_loc, f"AI锻造: {card_def['name_zh']}!", (1.0, 0.88, 0.30, 1.0), 3.2)
 
     def use_bag_item(self, item_idx: int) -> bool:
-        """Consume a Liaozhai pill/talisman from the player's Backpack during combat!"""
-        if self.phase != "PLAYER_TURN" or not (0 <= item_idx < len(self.bag_items)):
+        """Consume a Liaozhai pill/talisman from the player's Backpack during combat (strict rule guards)."""
+        if self.phase != "PLAYER_TURN" or self.flying_card is not None or not (0 <= item_idx < len(self.bag_items)):
             return False
         it = self.bag_items[item_idx]
         if int(it.get("qty", 0)) <= 0:
@@ -2251,6 +2266,9 @@ class RiftTableRuntime:
         kind = it.get("kind")
         val = int(it.get("val", 0))
         if kind == "HEAL":
+            if self.hero_hp >= self.hero_max_hp:
+                self._add_float_text(self.hero_base_loc, "生命已满，无需服用回春丹！", (1.0, 0.85, 0.45, 1.0), 2.4)
+                return False
             before = self.hero_hp
             self.hero_hp = min(self.hero_max_hp, self.hero_hp + val)
             healed = self.hero_hp - before
@@ -2262,7 +2280,7 @@ class RiftTableRuntime:
             self._spawn_impact_fx(self.hero_base_loc, "EARTH", big=True)
             self._add_float_text(self.hero_base_loc, f"祭出{it['name']} +{val}护盾!", (0.45, 0.96, 1.0, 1.0), 3.0)
         elif kind == "ENERGY_DRAW":
-            self.energy = min(self.max_energy + 2, self.energy + val)
+            self.energy = min(self.max_energy + 1, self.energy + val)
             self._draw_cards(2)
             self._sync_crystals()
             self._spawn_impact_fx(self.hero_base_loc, "PACT_GOLD", big=True)
@@ -2270,102 +2288,108 @@ class RiftTableRuntime:
         else:
             return False
         it["qty"] = int(it["qty"]) - 1
+        self.bag_items_used_this_run += 1
         self._play_sfx("SFX_ComboCrit", pitch=1.08, vol=0.90)
         self.bag_view_open = False
         return True
 
-    def fuse_two_hand_cards(self, idx_a: int, idx_b: int) -> None:
-        """AI-Native 2-Card Synthesis: Uses FastAPI Agent if online, or seamless deterministic Wu Xing Fusion offline!"""
+    def preview_dual_card_fusion(self, idx_a: int, idx_b: int) -> tuple[bool, str, dict[str, Any] | None]:
+        """Validate & deterministically preview balanced dual-card fusion before committing."""
         if self.phase != "PLAYER_TURN" or self.flying_card is not None:
-            self.fusion_mode = False
-            self.fusion_first_idx = None
-            return
-        if idx_a == idx_b or idx_a < 0 or idx_b < 0 or idx_a >= len(self.hand) or idx_b >= len(self.hand):
-            self.fusion_mode = False
-            self.fusion_first_idx = None
-            return
-        cid_a = self.hand[idx_a]
-        cid_b = self.hand[idx_b]
-        card_a = self.catalog[cid_a]
-        card_b = self.catalog[cid_b]
-        data = None
-        try:
-            data = self._post_local_json(
-                BACKEND_FUSE_URL,
-                {"card_a": card_a, "card_b": card_b, "crn_runs": 80, "fusion_index": self.fusion_count},
-                timeout=1.2,
-            )
-        except Exception:
-            data = None
+            return False, "仅可在己方回合空闲时熔炼", None
+        if self.fusion_used_this_combat:
+            return False, "本场战斗已熔炼过 1 次（每战限 1 次）", None
+        if self.energy < 1:
+            return False, "双卡熔炼需要消耗 1 点能量", None
+        if idx_a == idx_b or not (0 <= idx_a < len(self.hand)) or not (0 <= idx_b < len(self.hand)):
+            return False, "请选择两张不同的手牌", None
+        cid_a, cid_b = self.hand[idx_a], self.hand[idx_b]
+        card_a, card_b = self.catalog[cid_a], self.catalog[cid_b]
+        if card_a.get("is_fused") or card_b.get("is_fused") or cid_a.startswith("CARD_Fused_") or cid_b.startswith("CARD_Fused_"):
+            return False, "已熔炼神卡不可再次熔炼（防止数值失控）", None
+        if cid_a == "CARD_CursedPaper" or cid_b == "CARD_CursedPaper":
+            return False, "阴司冥纸不可作为熔炼素材", None
 
-        if data and isinstance(data.get("card"), dict):
-            fused = data["card"]
-            cid = fused["card_id"]
-            tex = self._load_runtime_card_texture(data.get("png_path", ""))
-            if tex:
-                self.card_tex_cache[cid] = tex
-            self.agent_telemetry["crn"] = f"80局CRN融合校验: 胜率差{data.get('crn_delta_win_rate', 0.0):+.1%}"
-        else:
-            # Seamless offline deterministic Wu Xing Dual-Card Synthesis!
-            el_a = str(card_a.get("element", "FIRE"))
-            el_b = str(card_b.get("element", "METAL"))
-            el_main = el_a if int(card_a.get("damage", 0)) >= int(card_b.get("damage", 0)) else el_b
-            el_zh_a = ELEM_ZH.get(el_a, "金")
-            el_zh_b = ELEM_ZH.get(el_b, "火")
-            dmg_sum = int(card_a.get("damage", 0)) + int(card_b.get("damage", 0)) + 4
-            shd_sum = int(card_a.get("shield", 0)) + int(card_b.get("shield", 0)) + 3
-            draw_sum = min(2, int(card_a.get("draw", 0)) + int(card_b.get("draw", 0)))
-            cost_val = max(1, min(2, max(int(card_a.get("cost", 1)), int(card_b.get("cost", 1)))))
-            cid = f"CARD_Fused_{self.fusion_count + 1}_{el_main}"
-            name_zh = f"{el_zh_a}{el_zh_b}灵合斩" if dmg_sum >= shd_sum else f"{el_zh_a}{el_zh_b}太极盾"
-            tgt = "ALL_ENEMIES" if (card_a.get("target") == "ALL_ENEMIES" or card_b.get("target") == "ALL_ENEMIES") else ("SINGLE_ENEMY" if dmg_sum > 0 else "SELF")
-            status_cmd = card_a.get("apply_status") if card_a.get("apply_status") not in {None, "NONE"} else card_b.get("apply_status", "NONE")
-            desc_parts = []
-            if dmg_sum > 0:
-                desc_parts.append(f"造成{dmg_sum}点{ELEM_ZH.get(el_main, '')}伤")
-            if shd_sum > 0:
-                desc_parts.append(f"获{shd_sum}盾")
-            if draw_sum > 0:
-                desc_parts.append(f"抽{draw_sum}牌")
-            fused = {
-                "card_id": cid,
-                "name_zh": name_zh,
-                "element": el_main,
-                "cost": cost_val,
-                "damage": dmg_sum,
-                "shield": shd_sum,
-                "draw": draw_sum,
-                "hits": 1,
-                "target": tgt,
-                "apply_status": status_cmd or "NONE",
-                "tag_zh": f"双卡熔炼 · {el_zh_a}{el_zh_b}合一",
-                "desc_zh": "，".join(desc_parts) + "。（熔炼神卡）",
-            }
-            base_tex = self.card_tex_cache.get(cid_a) or self.card_tex_cache.get(cid_b)
-            if base_tex is not None:
-                self.card_tex_cache[cid] = base_tex
-            self.agent_telemetry["crn"] = "本地五行熔炼引擎: 确定性合成通过"
+        el_a = str(card_a.get("element", "FIRE"))
+        el_b = str(card_b.get("element", "METAL"))
+        el_main = el_a if int(card_a.get("damage", 0)) >= int(card_b.get("damage", 0)) else el_b
+        el_zh_a, el_zh_b = ELEM_ZH.get(el_a, "金"), ELEM_ZH.get(el_b, "火")
+        raw_dmg = int(card_a.get("damage", 0)) + int(card_b.get("damage", 0))
+        raw_shd = int(card_a.get("shield", 0)) + int(card_b.get("shield", 0))
+        dmg_cap = min(22, int(round(raw_dmg * 0.85)) + (2 if raw_dmg > 0 else 0))
+        shd_cap = min(18, int(round(raw_shd * 0.85)) + (2 if raw_shd > 0 else 0))
+        draw_cap = min(1, int(card_a.get("draw", 0)) + int(card_b.get("draw", 0)))
+        cost_val = max(1, min(3, int(card_a.get("cost", 1)) + int(card_b.get("cost", 1))))
+        cid = f"CARD_Fused_{self.fusion_count + 1}_{el_main}"
+        name_zh = f"{el_zh_a}{el_zh_b}灵合斩" if dmg_cap >= shd_cap else f"{el_zh_a}{el_zh_b}太极盾"
+        tgt = "ALL_ENEMIES" if (card_a.get("target") == "ALL_ENEMIES" or card_b.get("target") == "ALL_ENEMIES") else ("SINGLE_ENEMY" if dmg_cap > 0 else "SELF")
+        status_cmd = card_a.get("apply_status") if card_a.get("apply_status") not in {None, "NONE"} else card_b.get("apply_status", "NONE")
+        desc_parts = []
+        if dmg_cap > 0:
+            desc_parts.append(f"造成{dmg_cap}点{ELEM_ZH.get(el_main, '')}伤")
+        if shd_cap > 0:
+            desc_parts.append(f"获{shd_cap}盾")
+        if draw_cap > 0:
+            desc_parts.append(f"抽{draw_cap}牌")
+        fused = {
+            "card_id": cid,
+            "name_zh": name_zh,
+            "element": el_main,
+            "cost": cost_val,
+            "damage": dmg_cap,
+            "shield": shd_cap,
+            "draw": draw_cap,
+            "hits": 1,
+            "target": tgt,
+            "apply_status": status_cmd or "NONE",
+            "is_fused": True,
+            "tag_zh": f"本战熔炼 · {el_zh_a}{el_zh_b}合一",
+            "desc_zh": "，".join(desc_parts) + "。（本战限定，不可再熔炼）",
+        }
+        return True, "", fused
+
+    def fuse_two_hand_cards(self, idx_a: int, idx_b: int) -> bool:
+        """Execute balanced, combat-scoped dual-card fusion (1 energy, max 1/combat, no deck duplication)."""
+        ok, reason, fused = self.preview_dual_card_fusion(idx_a, idx_b)
+        if not ok or fused is None:
+            self._add_float_text(self.hero_base_loc, reason or "无法熔炼", (1.0, 0.55, 0.35, 1.0), 2.6)
+            self.fusion_mode = False
+            self.fusion_first_idx = None
+            self.fusion_preview_pair = None
+            return False
+
+        cid_a, cid_b = self.hand[idx_a], self.hand[idx_b]
+        card_a, card_b = self.catalog[cid_a], self.catalog[cid_b]
+        cid = fused["card_id"]
+        base_tex = self.card_tex_cache.get(cid_a) or self.card_tex_cache.get(cid_b)
+        if base_tex is not None:
+            self.card_tex_cache[cid] = base_tex
 
         if self._has_hex("HEX_AI_GENIUS"):
             fused["cost"] = max(0, int(fused.get("cost", 1)) - 1)
-            fused["damage"] = int(fused.get("damage", 0)) + 8
+            fused["damage"] = min(24, int(fused.get("damage", 0)) + 4)
 
+        self.energy = max(0, self.energy - 1)
         for hi in sorted([idx_a, idx_b], reverse=True):
             self.hand.pop(hi)
         self.catalog[cid] = fused
-        self.hand.append(cid)
-        self.master_deck.append(cid)
+        self.hand.append(cid)  # Combat-scoped only: does NOT illegally duplicate into master_deck!
         self.fusion_count += 1
+        self.fusion_used_this_combat = True
         self.fusion_mode = False
         self.fusion_first_idx = None
+        self.fusion_preview_pair = None
+        self._sync_crystals()
 
-        self.agent_telemetry["dsl"] = f"双卡融合: {card_a['name_zh']}+{card_b['name_zh']} -> {fused['name_zh']}"
+        self.agent_telemetry["dsl"] = f"双卡熔炼: {card_a['name_zh']}+{card_b['name_zh']} -> {fused['name_zh']}"
+        self.agent_telemetry["crn"] = "平衡熔炼校验: 消耗1费/每战限1次/封顶防膨胀"
         self._play_sfx("SFX_AnvilForge", pitch=1.12, vol=1.0)
         self._play_sfx("SFX_ComboCrit", pitch=1.18, vol=0.95)
         self._spawn_impact_fx(self.hero_base_loc, "PACT_GOLD", big=True)
         self._trigger_screen_flash(0.95, 0.72, 1.0, 0.24)
-        self._show_banner("UI_Banner_Fusion", 2.4)
-        self._add_float_text(self.hero_base_loc, f"熔炼成功: {fused['name_zh']}!!", (1.0, 0.88, 0.35, 1.0), 3.4)
+        self._show_banner("UI_Banner_Fusion", 2.2)
+        self._add_float_text(self.hero_base_loc, f"熔炼成功: {fused['name_zh']} (-1能量)!", (1.0, 0.88, 0.35, 1.0), 3.2)
+        return True
 
     def unleash_forge_ultimate(self) -> None:
         """Consume 3/3 Forge Anvil Charge to unleash a massive full-board Rift Overdrive blast!"""
@@ -3318,6 +3342,25 @@ class RiftTableRuntime:
             elif "树妖" in enm["name"] and self.entangled_card_idx is None:
                 self.entangled_card_idx = -1  # Will entangle 1 card on next player draw!
                 self._add_float_text(self.hero_base_loc, "老槐缠手! 下回合1张牌+1费!", (0.35, 0.94, 0.52, 1.0), 2.7)
+            elif enm["intent_type"] == "CURSE_PAPER":
+                if "CARD_CursedPaper" not in self.catalog:
+                    self.catalog["CARD_CursedPaper"] = {
+                        "card_id": "CARD_CursedPaper",
+                        "name_zh": "阴司冥纸",
+                        "element": "EARTH",
+                        "cost": 1,
+                        "damage": 0,
+                        "shield": 0,
+                        "draw": 0,
+                        "hits": 1,
+                        "target": "SELF",
+                        "apply_status": "NONE",
+                        "exhaust": True,
+                        "tag_zh": "诅咒 · 焚毁消耗",
+                        "desc_zh": "阴司诅咒牌：消耗1能量焚毁消除（不占牌库）。",
+                    }
+                self.discard_pile.append("CARD_CursedPaper")
+                self._add_float_text(self.hero_base_loc, "冥纸缠手! 弃牌堆塞入1张【阴司冥纸】!", (0.85, 0.65, 1.0, 1.0), 2.8)
             dmg = int(enm["intent_val"])
             if "FROST" in enm["statuses"]:
                 dmg = max(4, int(round(dmg * 0.7)))
@@ -3495,6 +3538,7 @@ class RiftTableRuntime:
             self.pile_view_mode = None
             self.fusion_mode = False
             self.fusion_first_idx = None
+            self.fusion_preview_pair = None
 
         # Clickable Dynamic HUD Action Buttons (strictly matches currently unlocked & rendered buttons!)
         def _hit_btn(btn_key: str) -> bool:
@@ -3616,6 +3660,14 @@ class RiftTableRuntime:
                 self.skip_tutorial_to_full_mode()
             elif hud_replay_tut_btn and self.phase == "CLASS_SELECT":
                 self.start_tutorial(restart_from_t0=True)
+            elif self.fusion_preview_pair is not None:
+                if _hit_btn("fusion_confirm"):
+                    ia, ib = self.fusion_preview_pair
+                    self.fuse_two_hand_cards(ia, ib)
+                elif _hit_btn("fusion_cancel"):
+                    self.fusion_preview_pair = None
+                    self.fusion_first_idx = None
+                    self.fusion_mode = False
             elif self.bag_view_open:
                 used = False
                 for bi, (rx, ry, rw, rh) in enumerate(self.bag_item_rects):
@@ -3728,7 +3780,13 @@ class RiftTableRuntime:
                         elif self.fusion_first_idx == idx:
                             self.fusion_first_idx = None
                         else:
-                            self.fuse_two_hand_cards(self.fusion_first_idx, idx)
+                            ok_p, reason_p, _ = self.preview_dual_card_fusion(self.fusion_first_idx, idx)
+                            if ok_p:
+                                self.fusion_preview_pair = (self.fusion_first_idx, idx)
+                                self._play_sfx("SFX_CardHover", pitch=1.16, vol=0.9)
+                            else:
+                                self._add_float_text(self.hero_base_loc, reason_p, (1.0, 0.55, 0.35, 1.0), 2.5)
+                                self.fusion_first_idx = None
                     else:
                         # Begin drag-to-play OR click-to-select/cast seamlessly!
                         self.dragging_card_idx = idx
@@ -4556,6 +4614,9 @@ class RiftTableHUD(unreal.HUD):
             elif enm["intent_type"] == "GUARD":
                 icol = unreal.LinearColor(0.48, 0.88, 1.0, 1.0)
                 itxt = f"意图: 举盾 +{enm['intent_val']}  {tags}"
+            elif enm["intent_type"] == "CURSE_PAPER":
+                icol = unreal.LinearColor(0.88, 0.58, 1.0, 1.0)
+                itxt = f"意图: 冥纸缠手 {eff_atk} (+1冥纸)  {tags}"
             else:
                 icol = unreal.LinearColor(1.0, 0.46, 0.34, 1.0)
                 itxt = f"意图: {INTENT_ZH.get(enm['intent_type'], enm['intent_type'])} {eff_atk}  {tags}"
@@ -5039,8 +5100,8 @@ class RiftTableHUD(unreal.HUD):
         # 10J. READ-ONLY COMBAT 10-LAYER MAP PREVIEW OVERLAY ([Tab])!
         if sess.map_preview_open and sess.act_map:
             self.draw_rect(unreal.LinearColor(0.03, 0.02, 0.02, 0.88), 0.0, 80.0, w, h - 80.0)
-            self._draw_ui_tex("UI_Frame_Tutorial", (w - 760.0) * 0.5, 92.0, 760.0, 62.0)
-            self._draw_shadow_text(f"兰若十层秘境全景图 (当前第 {max(1, sess.current_layer + 1)}/10 层) · 点击任意处或按 [Tab] 关闭", unreal.LinearColor(1.0, 0.88, 0.44, 1.0), (w - 760.0) * 0.5 + 32.0, 110.0, 1.20)
+            self._draw_ui_tex("UI_Frame_Tutorial", (w - 820.0) * 0.5, 92.0, 820.0, 62.0)
+            self._draw_shadow_text(f"兰若十层秘境路线预览（只读 · 当前第 {max(1, sess.current_layer + 1)}/10 层 · 战后选路） · 点击或 [Tab] 关闭", unreal.LinearColor(1.0, 0.88, 0.44, 1.0), (w - 820.0) * 0.5 + 24.0, 110.0, 1.08)
             node_centers_p: dict[str, tuple[float, float]] = {}
             pad_l, pad_r = 70.0, 70.0
             col_step = (w - pad_l - pad_r) / 9.0
@@ -5103,6 +5164,24 @@ class RiftTableHUD(unreal.HUD):
                     deck_counts[delm] += 1
             d_sum = "  |  ".join(f"{ELEM_ZH[k]}行:{deck_counts[k]}张" for k in ["WOOD", "FIRE", "EARTH", "METAL", "WATER"])
             self._draw_shadow_text(f"五行牌库分布：{d_sum}", unreal.LinearColor(0.66, 0.96, 1.0, 1.0), bx_b + 30.0, by_b + 388.0, 1.04)
+
+        # 10L. DUAL-CARD FUSION PREVIEW CONFIRMATION MODAL!
+        if sess.fusion_preview_pair is not None:
+            ia, ib = sess.fusion_preview_pair
+            ok_fp, _r_fp, f_prev = sess.preview_dual_card_fusion(ia, ib)
+            if ok_fp and f_prev is not None:
+                ca_p, cb_p = sess.catalog[sess.hand[ia]], sess.catalog[sess.hand[ib]]
+                self.draw_rect(unreal.LinearColor(0.03, 0.02, 0.04, 0.86), 0.0, 80.0, w, h - 80.0)
+                fw_m, fh_m = min(w - 100.0, 760.0), 340.0
+                fx_m, fy_m = (w - fw_m) * 0.5, max(120.0, (h - fh_m) * 0.46)
+                self._draw_ui_tex("UI_Frame_Panel", fx_m, fy_m, fw_m, fh_m)
+                self._draw_shadow_text("【双卡熔炼预览 · 消耗 1 能量 · 本战限 1 次】", unreal.LinearColor(1.0, 0.86, 0.42, 1.0), fx_m + 34.0, fy_m + 24.0, 1.26)
+                self._draw_shadow_text(f"牺牲素材：{ca_p['name_zh']} ({ca_p['cost']}费)  +  {cb_p['name_zh']} ({cb_p['cost']}费)", unreal.LinearColor(1.0, 0.72, 0.62, 1.0), fx_m + 34.0, fy_m + 78.0, 1.08)
+                self._draw_shadow_text(f"合成神卡：{f_prev['name_zh']}  [{ELEM_ZH.get(f_prev['element'], '')}行 · {f_prev['cost']}费]", unreal.LinearColor(0.62, 0.98, 0.86, 1.0), fx_m + 34.0, fy_m + 124.0, 1.22)
+                self._draw_shadow_text(f"合成数值：攻 {f_prev['damage']}  |  盾 {f_prev['shield']}  |  抽 {f_prev['draw']}  （本战限定，不可再熔炼）", unreal.LinearColor(1.0, 0.94, 0.66, 1.0), fx_m + 34.0, fy_m + 168.0, 1.06)
+                self._draw_shadow_text(f"效果说明：{f_prev['desc_zh']}", unreal.LinearColor(0.95, 0.94, 0.90, 1.0), fx_m + 34.0, fy_m + 208.0, 1.00)
+                self._draw_ui_button("fusion_confirm", "UI_Btn_Gold", fx_m + 110.0, fy_m + fh_m - 74.0, 240.0, 48.0, "确认熔炼 (-1能量)", unreal.LinearColor(1.0, 0.98, 0.84, 1.0), 1.12)
+                self._draw_ui_button("fusion_cancel", "UI_Btn_Dark", fx_m + fw_m - 310.0, fy_m + fh_m - 74.0, 200.0, 48.0, "取消返回", unreal.LinearColor(0.96, 0.88, 0.82, 1.0), 1.12)
 
         # 10B. ORNATE DUAL-PATH MAP NODE CHOICE OVERLAY!
         sess.map_choice_rects = []

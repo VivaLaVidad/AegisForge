@@ -58,6 +58,8 @@ _STATE: dict[str, Any] = {
         "t4_wuxing_sheng_x165": "NOT_TRIGGERED",
         "t5_completed_to_class_select": "NOT_TRIGGERED",
         "full_mode_wave1_combat": "NOT_TRIGGERED",
+        "fusion_preview_and_execute": "NOT_TRIGGERED",
+        "backpack_and_map_preview_verified": "NOT_TRIGGERED",
         "defeat_and_clean_restart": "NOT_TRIGGERED",
         "tutorial_persistence_verified": "NOT_TRIGGERED",
     },
@@ -361,6 +363,33 @@ def _tick(delta_time: float) -> None:
             "targets": evs[-1]["targets"],
             "hero_hp": sess.hero_hp,
         }
+        # Verify Backpack full-HP guard, Shield talisman consumption, Map read-only preview & Fusion preview+execute!
+        full_hp_rejected = (sess.use_bag_item(0) is False)
+        shd_before = sess.hero_shield
+        talisman_ok = sess.use_bag_item(1)
+        shd_after = sess.hero_shield
+        sess.map_preview_open = True
+        map_opened = bool(sess.map_preview_open and len(sess.act_map) == 10)
+        sess.map_preview_open = False
+        if full_hp_rejected and talisman_ok and shd_after == shd_before + 14 and map_opened:
+            _STATE["milestones"]["backpack_and_map_preview_verified"] = {
+                "full_hp_heal_rejected": full_hp_rejected,
+                "shield_talisman_delta": shd_after - shd_before,
+                "map_layers": len(sess.act_map),
+            }
+        # Verify balanced Dual-Card Fusion preview + execute + anti-refuse guard
+        if len(sess.hand) >= 2 and sess.energy >= 1:
+            ok_fp, _r, prev = sess.preview_dual_card_fusion(0, 1)
+            fused_ok = sess.fuse_two_hand_cards(0, 1) if ok_fp else False
+            re_fuse_blocked = (sess.preview_dual_card_fusion(0, len(sess.hand) - 1)[0] is False) if len(sess.hand) >= 2 else True
+            if ok_fp and fused_ok and re_fuse_blocked and prev is not None:
+                _STATE["milestones"]["fusion_preview_and_execute"] = {
+                    "fused_card_id": prev["card_id"],
+                    "fused_name": prev["name_zh"],
+                    "fused_damage": prev["damage"],
+                    "fused_shield": prev["shield"],
+                    "re_fuse_blocked": re_fuse_blocked,
+                }
         _request_shot(world, "06_full_mode_wave1_rebalanced")
         _STATE["stage"] = "DEFEAT_AND_RESTART"
         _STATE["timer"] = 0.0
