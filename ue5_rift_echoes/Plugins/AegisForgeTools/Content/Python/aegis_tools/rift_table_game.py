@@ -463,7 +463,7 @@ class RiftTableRuntime:
         self.ui_tex_cache: dict[str, unreal.Texture2D] = {}
         self.portrait_cache: dict[str, unreal.Texture2D] = {}
 
-        for pname in ["CHAR_Hero", "CHAR_PaintedSkin", "CHAR_JudgeLu", "CHAR_TreeDemon", "CHAR_BlackMountainBoss"]:
+        for pname in ["CHAR_Hero", "CHAR_PaintedSkin", "CHAR_JudgeLu", "CHAR_TreeDemon", "CHAR_BlackMountainBoss", "CHAR_MirrorDemon"]:
             ptex = unreal.load_asset(f"{TEX_PKG}/T_{pname}")
             if ptex:
                 self.portrait_cache[pname] = ptex
@@ -1768,7 +1768,7 @@ class RiftTableRuntime:
         self._sync_bagua_orbs()
 
         n = len(self.bagua_chain)
-        is_p4 = self.active_release_id.startswith("rel_p4_")
+        is_p4 = self.active_release_id.startswith("rel_p4")
         if n == 3:
             self.stats["bagua_triggers"] += 1
             if not is_p4:
@@ -1892,7 +1892,7 @@ class RiftTableRuntime:
             self.stats["skins_stolen"] += 1
             self._add_float_text(self.hero_base_loc, f"剥获妖皮: {self.stolen_skin['name']} [Q]!", (0.42, 1.0, 0.80, 1.0), 3.0)
         self.stats["enemies_slain"] += 1
-        is_p4 = self.active_release_id.startswith("rel_p4_")
+        is_p4 = self.active_release_id.startswith("rel_p4")
         leveled_up = False
         while self.hero_xp >= self.hero_xp_next:
             self.hero_xp -= self.hero_xp_next
@@ -2043,13 +2043,16 @@ class RiftTableRuntime:
         self._begin_player_turn()
 
     def _roll_enemy_intents(self) -> None:
-        is_p4 = self.active_release_id.startswith("rel_p4_") and (not self.tutorial.is_active)
+        is_p4 = self.active_release_id.startswith("rel_p4") and (not self.tutorial.is_active)
         for enm in self.enemies:
             if enm["hp"] <= 0:
                 continue
             if ("BOSS" in enm["name"] or enm.get("elite")) and self.turn_num % 2 == 0:
                 enm["intent_type"] = "HEAVY"
                 enm["intent_val"] = enm["atk"] + (12 if "BOSS" in enm["name"] else 7)
+            elif is_p4 and "镜妖" in enm["name"] and self.turn_num % 2 == 0:
+                enm["intent_type"] = "MIRROR_WARD"
+                enm["intent_val"] = 6
             elif is_p4 and "画皮" in enm["name"] and self.turn_num % 3 == 2:
                 enm["intent_type"] = "HEAVY"
                 enm["intent_val"] = enm["atk"] + 6
@@ -2314,14 +2317,17 @@ class RiftTableRuntime:
         el_b = str(card_b.get("element", "METAL"))
         el_main = el_a if int(card_a.get("damage", 0)) >= int(card_b.get("damage", 0)) else el_b
         el_zh_a, el_zh_b = ELEM_ZH.get(el_a, "金"), ELEM_ZH.get(el_b, "火")
+        sheng_pairs = {("WOOD", "FIRE"), ("FIRE", "EARTH"), ("EARTH", "METAL"), ("METAL", "WATER"), ("WATER", "WOOD")}
+        is_sheng_fusion = (el_a, el_b) in sheng_pairs or (el_b, el_a) in sheng_pairs
         raw_dmg = int(card_a.get("damage", 0)) + int(card_b.get("damage", 0))
         raw_shd = int(card_a.get("shield", 0)) + int(card_b.get("shield", 0))
-        dmg_cap = min(22, int(round(raw_dmg * 0.85)) + (2 if raw_dmg > 0 else 0))
-        shd_cap = min(18, int(round(raw_shd * 0.85)) + (2 if raw_shd > 0 else 0))
-        draw_cap = min(1, int(card_a.get("draw", 0)) + int(card_b.get("draw", 0)))
+        bonus_s = 3 if is_sheng_fusion else 0
+        dmg_cap = min(22, int(round(raw_dmg * 0.85)) + (2 + bonus_s if raw_dmg > 0 else 0))
+        shd_cap = min(18, int(round(raw_shd * 0.85)) + (2 + bonus_s if raw_shd > 0 else 0))
+        draw_cap = min(1, int(card_a.get("draw", 0)) + int(card_b.get("draw", 0)) + (1 if is_sheng_fusion else 0))
         cost_val = max(1, min(3, int(card_a.get("cost", 1)) + int(card_b.get("cost", 1))))
         cid = f"CARD_Fused_{self.fusion_count + 1}_{el_main}"
-        name_zh = f"{el_zh_a}{el_zh_b}灵合斩" if dmg_cap >= shd_cap else f"{el_zh_a}{el_zh_b}太极盾"
+        name_zh = (f"相生·{el_zh_a}{el_zh_b}灵斩" if is_sheng_fusion else f"{el_zh_a}{el_zh_b}灵合斩") if dmg_cap >= shd_cap else (f"相生·{el_zh_a}{el_zh_b}玄盾" if is_sheng_fusion else f"{el_zh_a}{el_zh_b}太极盾")
         tgt = "ALL_ENEMIES" if (card_a.get("target") == "ALL_ENEMIES" or card_b.get("target") == "ALL_ENEMIES") else ("SINGLE_ENEMY" if dmg_cap > 0 else "SELF")
         status_cmd = card_a.get("apply_status") if card_a.get("apply_status") not in {None, "NONE"} else card_b.get("apply_status", "NONE")
         desc_parts = []
@@ -2561,7 +2567,7 @@ class RiftTableRuntime:
         # Combo multiplier: disabled in T0-T5 tutorial, tightened in Phase 4B rebalance release
         if self.tutorial.is_active:
             self.combo_mult = 1.0
-        elif self.active_release_id.startswith("rel_p4_"):
+        elif self.active_release_id.startswith("rel_p4"):
             max_combo = 2.0 if self._has_hex("HEX_LETHAL_TEMPO") else 1.50
             combo_step = 0.10 if self._has_hex("HEX_LETHAL_TEMPO") else 0.06
             self.combo_mult = round(min(max_combo, self.combo_mult + combo_step), 2)
@@ -2578,6 +2584,10 @@ class RiftTableRuntime:
             if self._has_relic("IRON_LOTUS"):
                 shield_gain += 4
             self.hero_shield += shield_gain
+            # Phase 4C Wu Xing Earth Identity: Earth defense grants +3 Thorns (厚土反震)
+            if self.active_release_id.startswith("rel_p4") and elem == "EARTH":
+                self.hero_thorns += 3
+                self._add_float_text(self.hero_base_loc, "厚土反震 +3反伤!", (0.96, 0.78, 0.30, 1.0), 2.5)
             self._play_sfx("SFX_ShieldClang", pitch=1.05, vol=0.95)
             self._spawn_impact_fx(self.hero_base_loc, "BRASS")
             self._add_slash_vfx(self.hero_base_loc, "SHIELD")
@@ -2631,7 +2641,7 @@ class RiftTableRuntime:
 
         if elem in {"FIRE", "METAL"} and dmg_base > 0 and not self.fire_played_this_turn:
             self.fire_played_this_turn = True
-            rel_bonus = 2 if self.active_release_id.startswith("rel_p4_") else 4
+            rel_bonus = 2 if self.active_release_id.startswith("rel_p4") else 4
             for rel in self.relics:
                 if rel["id"] in {"EMBER_CORE", "SWORD_MIND"}:
                     dmg_base += rel_bonus
@@ -2657,7 +2667,43 @@ class RiftTableRuntime:
         has_cinnabar = self._has_relic("CINNABAR_PEN")
         has_exec = self._has_hex("HEX_EXECUTIONER")
         resolved_targets_meta: list[dict[str, Any]] = []
+        is_p4_wuxing = self.active_release_id.startswith("rel_p4")
         for enm in targets:
+            # Phase 4C Tactical Counterplay: Mirror Demon MIRROR_WARD (金系破镜重击 vs 其他属性反伤6!)
+            hit_dmg_base = dmg_base
+            if hit_dmg_base > 0 and enm.get("mirror_ward"):
+                enm["mirror_ward"] = False
+                if elem == "METAL":
+                    hit_dmg_base += 5
+                    self._spawn_impact_fx(enm["base_pos"], "METAL", big=True)
+                    self._add_float_text(enm["base_pos"], "金破照妖镜! +5破镜重击!", (1.0, 0.94, 0.42, 1.0), 3.1)
+                else:
+                    hit_dmg_base = max(1, hit_dmg_base // 2)
+                    abs_r = min(self.hero_shield, 6)
+                    self.hero_shield -= abs_r
+                    hp_r = 6 - abs_r
+                    self.hero_hp = max(0, self.hero_hp - hp_r)
+                    self._spawn_impact_fx(self.hero_base_loc, "WATER", big=True)
+                    self._add_float_text(self.hero_base_loc, f"镜影反照! 反伤-{hp_r} (盾挡{abs_r})", (0.52, 0.94, 1.0, 1.0), 3.0)
+                    if self.hero_hp <= 0:
+                        self._enter_defeat(killer_name=enm["name"])
+                        return
+            # Phase 4C Wu Xing Metal Identity: Armor Pierce (+3 vs enemy shield) + Vulnerable bonus (+20%)
+            if is_p4_wuxing and hit_dmg_base > 0:
+                if "VULNERABLE" in enm["statuses"]:
+                    hit_dmg_base = int(round(hit_dmg_base * 1.20))
+                    enm["statuses"].remove("VULNERABLE")
+                if elem == "METAL":
+                    if int(enm.get("shield", 0)) > 0:
+                        pierce = min(int(enm["shield"]), max(3, int(enm["shield"]) // 2))
+                        enm["shield"] -= pierce
+                        self._add_float_text(enm["base_pos"], f"金行破甲 -{pierce}盾!", (1.0, 0.90, 0.46, 1.0), 2.5)
+                    if "VULNERABLE" not in enm["statuses"]:
+                        enm["statuses"].append("VULNERABLE")
+                elif elem == "WOOD" and any(m in enm["statuses"] for m in ("WOOD", "WATER")):
+                    if self.hero_hp < self.hero_max_hp:
+                        self.hero_hp = min(self.hero_max_hp, self.hero_hp + 2)
+                        self._add_float_text(self.hero_base_loc, "青木滋养 +2生命!", (0.36, 0.98, 0.56, 1.0), 2.4)
             if elem in {"METAL", "ELECTRO"}:
                 self._add_lightning_bolt(self.hero_base_loc, enm["base_pos"], (1.0, 0.90, 0.42, 1.0))
             elif elem == "WOOD":
@@ -2682,7 +2728,7 @@ class RiftTableRuntime:
                 enm,
                 combo_mult=self.combo_mult,
                 temper_mult=self.temper_mult,
-                base_dmg=dmg_base,
+                base_dmg=hit_dmg_base,
                 weapon_level=self.weapon_level,
                 is_first_strike=is_first_strike,
                 shift_weak_next=self.shift_weak_next,
@@ -2710,6 +2756,13 @@ class RiftTableRuntime:
                 if kres["reaction_kind"] == "SHENG":
                     self._show_banner("UI_Banner_Quench", 1.7)
                     self._trigger_screen_flash(1.0, 0.72, 0.20, 0.24)
+                    if is_p4_wuxing and elem == "WATER" and self.energy < self.max_energy + 1:
+                        self.energy += 1
+                        self._sync_crystals()
+                        self._add_float_text(self.hero_base_loc, "金生水回能 +1能量!", (0.34, 0.94, 1.0, 1.0), 2.7)
+                    elif is_p4_wuxing and elem == "FIRE" and int(enm.get("burn_stacks", 0)) > 0:
+                        enm["burn_stacks"] = int(enm["burn_stacks"]) + 2
+                        self._add_float_text(enm["base_pos"], "业火连燃 +2层灼烧!", (1.0, 0.48, 0.14, 1.0), 2.6)
                     if kres["reaction_mark"] == "FIRE":
                         self._add_float_text(self.hero_base_loc, "火生土 +8护盾!", (0.96, 0.78, 0.36, 1.0), 2.6)
                     elif kres["reaction_mark"] == "EARTH":
@@ -2888,7 +2941,15 @@ class RiftTableRuntime:
             self._show_banner("UI_Banner_BossEnrage", 2.8)
             self._trigger_cutin("黑山老妖 · 百鬼迎亲狂暴！", "幽冥鬼火护盾+30 · 招魂幡动鬼将复生！", (1.0, 0.32, 0.18, 1.0), "CHAR_BlackMountainBoss", 0.95)
             self._add_float_text(enm["base_pos"], "BOSS 二阶段狂暴!! +30护盾", (1.0, 0.48, 0.14, 1.0), scale=3.6)
-            # Revive fallen Painted Skin guard at 50% HP for true Boss Phase 2 tension!
+            self._emit_combat_event(
+                "BOSS_PHASE_2_TRIGGERED",
+                boss_name=enm["name"],
+                boss_hp=enm["hp"],
+                boss_shield=enm["shield"],
+                boss_atk=enm["atk"],
+            )
+            # Revive fallen guard OR summon a fresh 36-HP Wraith for true Boss Phase 2 tension!
+            revived_any = False
             for ally in self.enemies:
                 if ally["slot"] != enm["slot"] and ally["hp"] <= 0:
                     ally["hp"] = max(24, ally["max_hp"] // 2)
@@ -2899,6 +2960,21 @@ class RiftTableRuntime:
                     if a_act:
                         a_act.set_actor_location(ally["base_pos"], False, False)
                     self._add_float_text(ally["base_pos"], "百鬼迎亲 · 鬼将复生!!", (0.95, 0.35, 0.85, 1.0), scale=3.2)
+                    revived_any = True
+            if not revived_any and len(self._living_enemies()) < 2:
+                used_slots = {int(e["slot"]) for e in self.enemies}
+                open_slot = next((s for s in (0, 1, 2) if s not in used_slots), 0)
+                wraith = {
+                    "slot": open_slot, "label": f"ENEMY_SLOT_{open_slot}", "name": "幽冥鬼卒 [召唤]",
+                    "story": "《黑山》", "skin_skill": None, "is_hd25d": True, "base_scale": 3.0,
+                    "base_mat": f"{MAT_PKG}/MI_CHAR_Jiangshi", "hp": 36, "display_hp": 36.0, "max_hp": 36,
+                    "shield": 8, "atk": 12, "element": "WATER", "weakness": "EARTH", "stagger": 1, "max_stagger": 1,
+                    "elite": False, "xp": 15, "ore": 0, "broken": False, "burn_stacks": 0, "statuses": [],
+                    "base_pos": unreal.Vector(240.0, -140.0, 176.0), "recoil": 0.0, "lunge": 0.0,
+                    "anim_timer": 0.0, "death_timer": 0.0, "intent_type": "ATK", "intent_val": 12,
+                }
+                self.enemies.append(wraith)
+                self._add_float_text(wraith["base_pos"], "百鬼召唤 · 幽冥鬼卒!!", (0.95, 0.35, 0.85, 1.0), scale=3.2)
 
         if enm["hp"] == 0:
             enm["death_timer"] = 1.35
@@ -2960,11 +3036,22 @@ class RiftTableRuntime:
         self._show_banner("UI_Banner_Reward", 999.0)
         self._play_sfx("SFX_ComboCrit", pitch=1.04, vol=0.90)
         n_picks = max(1, min(len(REWARD_POOL), int(rew_cfg.get("grant_card_reward_choices", 3))))
-        picks = random.sample(REWARD_POOL, n_picks)
-        if self.active_release_id.startswith("rel_p4_"):
+        if self.active_release_id.startswith("rel_p4"):
+            # Stage C Build-Aware Growth: slot 0 favors player's dominant Wu Xing element or its Sheng partner!
+            el_cnt: dict[str, int] = {}
+            for dcid in self.master_deck:
+                delm = self.catalog.get(dcid, {}).get("element", "METAL")
+                el_cnt[delm] = el_cnt.get(delm, 0) + 1
+            dom_el = max(el_cnt.items(), key=lambda kv: kv[1])[0] if el_cnt else "FIRE"
+            sheng_nxt = WX_SHENG.get(dom_el, ("FIRE", ""))[0]
+            syn_pool = [c for c in REWARD_POOL if self.catalog.get(c, {}).get("element") in {dom_el, sheng_nxt}]
+            picks = [random.choice(syn_pool)] if syn_pool else []
+            rem_pool = [c for c in REWARD_POOL if c not in picks]
+            picks += random.sample(rem_pool, min(len(rem_pool), max(0, n_picks - len(picks))))
             extra_pool = [c for c in REWARD_POOL if c not in picks]
             self.reward_choices = picks + ([random.choice(extra_pool)] if extra_pool else [])
         else:
+            picks = random.sample(REWARD_POOL, n_picks)
             pact_cid = PACT_FORGE_POOL[self.forged_count % len(PACT_FORGE_POOL)]
             self.reward_choices = picks + [pact_cid]
         self._emit_combat_event(
@@ -2981,7 +3068,13 @@ class RiftTableRuntime:
             return
         if reward_idx == -1:
             self.gold += 25
-            self._add_float_text(self.hero_base_loc, "跳过选牌 +25铜钱!", (1.0, 0.88, 0.36, 1.0), 2.8)
+            # Stage C Growth Tradeoff: skipping card grants +25 gold + 1 random backpack pill refill!
+            if self.bag_items:
+                refill = random.choice(self.bag_items)
+                refill["qty"] = int(refill.get("qty", 0)) + 1
+                self._add_float_text(self.hero_base_loc, f"跳过选牌 +25铜钱 +1{refill['name']}!", (1.0, 0.88, 0.36, 1.0), 2.8)
+            else:
+                self._add_float_text(self.hero_base_loc, "跳过选牌 +25铜钱!", (1.0, 0.88, 0.36, 1.0), 2.8)
         elif 0 <= reward_idx < len(self.reward_choices):
             cid = self.reward_choices[reward_idx]
             self.master_deck.append(cid)
@@ -2990,7 +3083,7 @@ class RiftTableRuntime:
                 self._play_sfx("SFX_AnvilForge", pitch=1.0, vol=0.95)
             else:
                 self._play_sfx("SFX_CardPlay", pitch=1.10, vol=0.88)
-        if self.active_release_id.startswith("rel_p4_"):
+        if self.active_release_id.startswith("rel_p4"):
             heal_amt = 4
         else:
             heal_amt = 6 if self.calamity_tier >= 2 else 12
@@ -3307,7 +3400,22 @@ class RiftTableRuntime:
                 self.demon_taunt_text = line
                 self.demon_taunt_timer = 2.4
                 break
-        if enm["intent_type"] == "GUARD":
+        if enm["intent_type"] == "MIRROR_WARD":
+            enm["mirror_ward"] = True
+            enm["shield"] += 8
+            self._play_sfx("SFX_ShieldClang", pitch=1.18, vol=0.92)
+            self._spawn_impact_fx(enm["base_pos"], "WATER", big=True)
+            self._add_float_text(enm["base_pos"], "镜影反照! +8盾 下击反伤6 (金可碎镜!)", (0.55, 0.96, 1.0, 1.0), 2.9)
+            self._emit_combat_event(
+                "ENEMY_ACTION_RESOLVED",
+                enemy_slot=enm["slot"], enemy_label=enm.get("label", f"ENEMY_SLOT_{enm['slot']}"),
+                enemy_name=enm.get("name", ""), intent_type="MIRROR_WARD",
+                raw_dmg=0, shield_absorbed=0, hp_loss=0,
+                hero_hp_before=self.hero_hp, hero_hp_after=self.hero_hp,
+                hero_shield_before=self.hero_shield, hero_shield_after=self.hero_shield,
+                enemy_shield_after=int(enm["shield"]),
+            )
+        elif enm["intent_type"] == "GUARD":
             enm["shield"] += enm["intent_val"]
             # Painted Skin active skill: fake-skin disguise shield (+WOOD aura -> shatter for +15 bonus true dmg!)
             if "画皮" in enm["name"]:
@@ -4607,10 +4715,17 @@ class RiftTableHUD(unreal.HUD):
             tags = " ".join(f"[{STATUS_ZH.get(s, s)}]" for s in enm["statuses"])
             if int(enm.get("burn_stacks", 0)) > 0:
                 tags = f"[灼烧:{enm['burn_stacks']}层] " + tags
-            eff_atk = max(4, int(round(enm["intent_val"] * 0.7))) if ("FROST" in enm["statuses"] and enm["intent_type"] not in {"GUARD", "STUNNED"}) else enm["intent_val"]
+            if enm.get("mirror_ward"):
+                tags = "[镜反] " + tags
+            if "VULNERABLE" in enm["statuses"]:
+                tags = "[破甲+20%] " + tags
+            eff_atk = max(4, int(round(enm["intent_val"] * 0.7))) if ("FROST" in enm["statuses"] and enm["intent_type"] not in {"GUARD", "STUNNED", "MIRROR_WARD"}) else enm["intent_val"]
             if enm.get("broken"):
                 icol = unreal.LinearColor(1.0, 0.88, 0.28, 1.0)
                 itxt = "已破防! 眩晕跳过 (×1.5易伤!)"
+            elif enm["intent_type"] == "MIRROR_WARD":
+                icol = unreal.LinearColor(0.54, 0.96, 1.0, 1.0)
+                itxt = f"意图: 镜影反照 (反伤6 · 金可碎镜)  {tags}"
             elif enm["intent_type"] == "GUARD":
                 icol = unreal.LinearColor(0.48, 0.88, 1.0, 1.0)
                 itxt = f"意图: 举盾 +{enm['intent_val']}  {tags}"

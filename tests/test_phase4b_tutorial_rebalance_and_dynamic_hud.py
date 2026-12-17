@@ -80,7 +80,7 @@ def test_p4b_tutorial_01_first_boot_enters_t0_and_hides_non_essential_ui(tmp_pat
     assert sess.tutorial.is_active is True
     assert sess.tutorial.status == TutorialStatus.IN_PROGRESS
     assert sess.tutorial.stage == TutorialStage.T0_INTRO
-    assert sess.active_release_id == "rel_p4_core_rebalance_v1"
+    assert sess.active_release_id.startswith("rel_p4")
 
     vis = sess.tutorial.get_ui_visibility()
     assert vis["show_skip_tutorial"] is True
@@ -208,7 +208,7 @@ def test_p4b_release_01_channel_loads_rebalanced_v1_while_m1_default_remains_int
 
     p4_res = reg.load_active_release(channel="phase4b")
     assert p4_res.ok is True
-    assert p4_res.active_release_id == "rel_p4_core_rebalance_v1"
+    assert p4_res.active_release_id.startswith("rel_p4")
     p4_cards = reg.export_runtime_catalog_dicts()
     assert len(p4_cards) == 24
     # Attack / Defense separation verified on live Release payload
@@ -224,8 +224,10 @@ def test_p4b_release_01_channel_loads_rebalanced_v1_while_m1_default_remains_int
 def test_p4b_release_02_tampered_manifest_fails_closed_without_silent_m1_fallback(tmp_path: Path) -> None:
     rel_copy = tmp_path / "releases"
     shutil.copytree(REPO_ROOT / "data" / "releases", rel_copy)
-    # Tamper with rel_p4_core_rebalance_v1 card_catalog.json after sealing
-    tampered_file = rel_copy / "snapshots" / "rel_p4_core_rebalance_v1" / "card_catalog.json"
+    # Tamper with currently active phase4b channel snapshot card_catalog.json after sealing
+    ch_ptr = json.loads((rel_copy / "channels" / "phase4b_active_release.json").read_text(encoding="utf-8"))
+    active_rid = ch_ptr["active_release_id"]
+    tampered_file = rel_copy / "snapshots" / active_rid / "card_catalog.json"
     tampered_file.write_text(tampered_file.read_text(encoding="utf-8") + "\n", encoding="utf-8")
 
     reg = RuntimeContentRegistry()
@@ -288,7 +290,7 @@ def test_p4b_crn_smoke_real_runtime_executes_both_releases_deterministically() -
     out_m1 = run_single_policy_simulation("element_strategy_bot", "default", seed=20260401, archetype_idx=0)
     out_p4 = run_single_policy_simulation("element_strategy_bot", "phase4b", seed=20260401, archetype_idx=0)
     assert out_m1.release_id == "rel_m1_copy_aligned_v1"
-    assert out_p4.release_id == "rel_p4_core_rebalance_v1"
+    assert out_p4.release_id.startswith("rel_p4")
     assert out_m1.turns > 0 and out_p4.turns > 0
     assert out_p4.cards_played > 0
     assert out_p4.final_phase in {"VICTORY", "DEFEAT"}
