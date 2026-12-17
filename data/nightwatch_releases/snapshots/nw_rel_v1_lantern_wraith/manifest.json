@@ -1,0 +1,23 @@
+{
+  "release_id": "nw_rel_v1_lantern_wraith",
+  "game_id": "nightwatch_action_roguelite",
+  "schema_version": "nightwatch-action-v1",
+  "status": "PUBLISHED",
+  "approved_by": "phase5-cross-game-gate",
+  "published_at_utc": "2026-12-17T11:59:02.195956Z",
+  "files": {
+    "action_enemies.json": "473e6aebc42839bd7117e2dcc0c327a355647deab092187f666705e4fd714c42",
+    "investigation_quest.json": "30000fd2aedbc821cfe3a11b6893d4aa2981af936d987dbfca60f48713c41443"
+  },
+  "aigc_assets": [
+    {
+      "asset_name": "T_NW_LanternWraith",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/lantern_wraith_standee_1797508415737.jpg",
+      "processed_png": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_LanternWraith.png",
+      "qa_passed": true,
+      "sha256": "205ddcd91424eabb858c2acf22de935620482f39a8542870485b4efe18321d01",
+      "ue5_material_path": "/Game/NightWatch/Materials/MI_NW_LanternWraith"
+    }
+  ]
+}

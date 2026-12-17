@@ -1,0 +1,57 @@
+{
+  "pipeline_run_at_utc": "2026-12-17T11:59:02.195956Z",
+  "games_supported": [
+    "wuxing_card_game",
+    "nightwatch_action_roguelite"
+  ],
+  "shared_platform_modules": [
+    "apps/forge_backend/services/aigc_sprite_pipeline.py",
+    "apps/forge_backend/agents/cross_game_pipeline.py",
+    "SHA-256 immutable release manifest & approval gate",
+    "UE 5.9 AssetImportTask + MaterialInstanceConstant importer"
+  ],
+  "game1_phase4d_backdrop": {
+    "asset_name": "T_BG_BlackMountainShrine",
+    "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+    "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/black_mountain_netherworld_shrine_bg_1797508402330.jpg",
+    "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_BG_BlackMountainShrine.png",
+    "width": 2048,
+    "height": 1024,
+    "is_power_of_two": true,
+    "sha256": "b52a4980d1e803ac314e7f2db77ad8020498e237fcb535043137a77a8f00f368",
+    "passed": true
+  },
+  "game2_nightwatch_pack": {
+    "release_id": "nw_rel_v1_lantern_wraith",
+    "manifest_sha256": "af426cf61f5f76423cf05ff0b902791a4146a65a00946ca61f7db505ce647d2a",
+    "enemies_count": 3,
+    "clues_count": 3,
+    "aigc_qa": {
+      "sprite_id": "NW_LanternWraith",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/lantern_wraith_standee_1797508415737.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_LanternWraith.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.2208,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 0.9414,
+      "sha256": "205ddcd91424eabb858c2acf22de935620482f39a8542870485b4efe18321d01",
+      "passed": true,
+      "warnings": []
+    }
+  },
+  "measured_efficiency_metrics": {
+    "game1_backdrop_processing_ms": 858.92,
+    "game2_pack_validation_qa_and_seal_ms": 1320.83,
+    "total_pipeline_ms": 2179.77,
+    "validator_valid_pass_rate": "3/3 (100%)",
+    "validator_fault_probe_intercepted": true,
+    "validator_fault_probe_errors": [
+      "MOVE_SPEED_OUT_OF_RANGE:999.0",
+      "ATTACK_COOLDOWN_TOO_FAST:0.1"
+    ],
+    "aigc_qa_pass_rate": "2/2 (100%)",
+    "human_baseline_note": "No fabricated % time-saving claim; timings above are real measured wall-clock pipeline durations."
+  }
+}

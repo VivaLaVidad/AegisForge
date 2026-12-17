@@ -30,10 +30,19 @@ def ensure_rift_table_gamemode_bound() -> bool:
         if not world:
             return False
         world_name = world.get_name()
-        if "RiftTable" not in world_name and "Lanruo" not in world_name:
-            return False
         ws = world.get_world_settings()
         if not ws:
+            return False
+        if "NightWatch" in world_name:
+            from nightwatch import nightwatch_game
+            cur_gm = ws.get_editor_property("default_game_mode")
+            target_gm = nightwatch_game.NightWatchGameMode
+            if cur_gm != target_gm:
+                nightwatch_game.wire_nightwatch_gamemode()
+                _LAST_BOUND_WORLD_KEY = f"{world.get_path_name()}@{id(world)}"
+                return True
+            return False
+        if "RiftTable" not in world_name and "Lanruo" not in world_name:
             return False
         cur_gm = ws.get_editor_property("default_game_mode")
         target_gm = rift_table_game.RiftTableGameMode
