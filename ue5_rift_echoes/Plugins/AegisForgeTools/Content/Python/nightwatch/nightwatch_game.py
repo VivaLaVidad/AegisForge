@@ -151,6 +151,7 @@ class NightWatchRuntime:
         self.hero_sheet_tex = load("/Game/NightWatch/Textures/T_NW_HeroSheet")
         self.yaksha_sheet_tex = load("/Game/NightWatch/Textures/T_NW_ShadowYakshaSheet")
         self.puppet_sheet_tex = load("/Game/NightWatch/Textures/T_NW_PaperPuppetSheet")
+        self.mask_sheet_tex = load("/Game/NightWatch/Textures/T_NW_BloodMaskSheet")
         self.boss_tex = load("/Game/NightWatch/Textures/T_NW_LanternWraith")
         self.ground_tex = load("/Game/NightWatch/Textures/T_NW_AlleyGround")
         self.wall_tex = load("/Game/NightWatch/Textures/T_NW_AlleyWall")
@@ -175,6 +176,7 @@ class NightWatchRuntime:
             ("boss_p2", "/Game/NightWatch/Audio/SFX_NW_BossPhase2"),
             ("victory", "/Game/NightWatch/Audio/SFX_NW_Victory"),
             ("curse_seal", "/Game/NightWatch/Audio/SFX_NW_CurseSeal"),
+            ("mask_roar", "/Game/NightWatch/Audio/SFX_NW_MaskRoar"),
         ]:
             s = load(asset)
             if s is not None:
@@ -185,6 +187,8 @@ class NightWatchRuntime:
         self.hero_light_actor: Any = None
         self.follow_cam_actor: Any = None
         self.hero_visual_actor: Any = None
+        self.enemy_slot_pawns: list[Any] = []
+        self._enemy_slot_cursor: int = 0
         self.clue_actors: dict[str, Any] = {}
         self.spawned_dynamic_actors: list[Any] = []
         self.native_trace_hits_count: int = 0
@@ -220,6 +224,8 @@ class NightWatchRuntime:
                     self.hero_light_actor = act
                 elif lbl == "CAM_NightWatch_TopDown":
                     self.follow_cam_actor = act
+                elif lbl.startswith("NW_EnemySlot_"):
+                    self.enemy_slot_pawns.append(act)
         except Exception:
             pass
         if self.follow_cam_actor is not None and self.pc is not None and hasattr(self.pc, "set_view_target_with_blend"):
@@ -267,7 +273,20 @@ class NightWatchRuntime:
         self.state_timer = 0.0
         self.anim_clock = 0.0
         self.hitstop_timer = 0.0
+        self.shake_timer = 0.0
         self.slow_timer = 0.0
+        self._enemy_slot_cursor = 0
+        self.run_telemetry: dict[str, Any] = {
+            "attacks_attempted": 0,
+            "attacks_hit": 0,
+            "crits_landed": 0,
+            "dodges_used": 0,
+            "dodges_avoided_hit": 0,
+            "skill_uses": 0,
+            "hits_taken": 0,
+            "dmg_by_enemy": {},
+            "death_cause": None,
+        }
 
         self.px, self.py = -410.0, 0.0
         self.facing_x, self.facing_y = 1.0, 0.0
@@ -346,6 +365,8 @@ class NightWatchRuntime:
             self._spawn_enemy("NW_ENM_ShadowYaksha", 150.0, -90.0)
         if "NW_ENM_PaperPuppet" in self.enemy_specs:
             self._spawn_enemy("NW_ENM_PaperPuppet", 20.0, 120.0)
+        if "NW_ENM_BloodMask" in self.enemy_specs:
+            self._spawn_enemy("NW_ENM_BloodMask", 110.0, 0.0)
 
         self._emit(
             "NW_RUN_STARTED",
@@ -369,7 +390,17 @@ class NightWatchRuntime:
         pawn = None
         vis = None
         if self.native_ue5_mode:
-            pawn = self._spawn_enemy_pawn(self._wloc(x, y, GROUND_Z), unreal.Rotator(0.0, 180.0, 0.0))
+            if self._enemy_slot_cursor < len(self.enemy_slot_pawns):
+                pawn = self.enemy_slot_pawns[self._enemy_slot_cursor]
+                self._enemy_slot_cursor += 1
+                try:
+                    pawn.set_actor_hidden_in_game(False)
+                    pawn.set_actor_enable_collision(True)
+                    pawn.set_actor_location(self._wloc(x, y, GROUND_Z), False, False)
+                except Exception:
+                    pass
+            else:
+                pawn = self._spawn_enemy_pawn(self._wloc(x, y, GROUND_Z), unreal.Rotator(0.0, 180.0, 0.0))
 
         ent = {
             "id": enemy_id,
@@ -387,6 +418,10 @@ class NightWatchRuntime:
             "dash_cd_max": float(spec.get("dash_cooldown", 3.2)),
             "dash_cd": float(spec.get("dash_cooldown", 3.2)) * 0.6,
             "dash_speed": float(spec.get("dash_speed", 420.0)),
+            "dash_telegraph_sec": float(spec.get("dash_telegraph_sec", 0.85)),
+            "dual_rail_warning": bool(spec.get("dual_rail_warning", True)),
+            "guard_duration_sec": float(spec.get("guard_duration_sec", 2.0)),
+            "guard_timer": 0.0,
             "dash_telegraph": 0.0,
             "dash_timer": 0.0,
             "dash_vx": 0.0,
@@ -505,7 +540,9 @@ class NightWatchRuntime:
         self.slash_fx_timer = 0.22
         self._play_sfx("slash", 0.72)
 
-        mult = {1: 1.0, 2: 1.15, 3: 1.45}[self.combo_step]
+        self.run_telemetry["attacks_attempted"] += 1
+        is_crit = (self.combo_step == 3)
+        mult = {1: 1.0, 2: 1.15, 3: 1.65}[self.combo_step]
         reach = 135.0 if self.combo_step < 3 else 160.0
         dmg = int(round(self.atk * mult))
 
@@ -521,19 +558,29 @@ class NightWatchRuntime:
             if dist <= reach:
                 dot = (dx * self.facing_x + dy * self.facing_y) / max(1.0, dist)
                 if dist <= 60.0 or dot >= (0.10 if self.combo_step == 3 else 0.18):
+                    if enm.get("guard_timer", 0.0) > 0.0:
+                        self._add_float(enm["x"], enm["y"], "金面格挡! 用[E]镇魂灯破防!", (1.0, 0.85, 0.25, 1.0))
+                        self._damage_player(5, f"{enm['id']}_MASK_REFLECT")
+                        self._emit("NW_BLOOD_MASK_GUARD_REFLECT", enemy_id=enm["id"])
+                        continue
                     bonus = int(round(dmg * 1.25)) if enm["stun_timer"] > 0.0 else dmg
-                    self._damage_enemy(enm, bonus, knockback=32.0 if self.combo_step == 3 else 16.0)
-                    if self.combo_step == 3 and "REL_FIRE_POUCH" in self.equipped_relics:
+                    self._damage_enemy(enm, bonus, knockback=32.0 if is_crit else 16.0, is_crit=is_crit)
+                    if is_crit:
+                        self.run_telemetry["crits_landed"] += 1
+                    if is_crit and "REL_FIRE_POUCH" in self.equipped_relics:
                         enm["burn_timer"] = 3.0
                     hits += 1
         if hits > 0:
-            self.hitstop_timer = 0.045 if self.combo_step < 3 else 0.065
+            self.run_telemetry["attacks_hit"] += 1
+            self.hitstop_timer = 0.045 if not is_crit else 0.068
+            self.shake_timer = 0.14 if is_crit else 0.06
         self._emit("NW_MELEE_SLASH", combo_step=self.combo_step, hits=hits, dmg=dmg, native_trace=bool(traced))
         return hits
 
     def perform_dodge(self) -> bool:
         if self.phase in {"VICTORY", "DEFEAT"} or self.action_state in {"HIT_STUN", "DEAD"} or self.dodge_cd > 0.0:
             return False
+        self.run_telemetry["dodges_used"] += 1
         self.action_state = "DODGE"
         self.state_timer = 0.24
         self.dodge_cd = max(0.45, self.dodge_cd_base)
@@ -556,9 +603,10 @@ class NightWatchRuntime:
     def perform_lantern_skill(self) -> int:
         if self.phase in {"VICTORY", "DEFEAT"} or self.action_state in {"HIT_STUN", "DEAD"} or self.skill_cd > 0.0:
             return 0
+        self.run_telemetry["skill_uses"] += 1
         self.action_state = "SKILL"
         self.state_timer = 0.30
-        self.skill_cd = 4.5
+        self.skill_cd = 3.3 if "REL_IRON_MIRROR" in self.equipped_relics else 4.5
         self.skill_fx_timer = 0.55
         self._play_sfx("lantern", 0.85)
         traced = self._native_sphere_trace_enemies(self.px, self.py, 200.0)
@@ -566,6 +614,10 @@ class NightWatchRuntime:
         hits = 0
         for enm in candidates:
             if math.hypot(enm["x"] - self.px, enm["y"] - self.py) <= 200.0:
+                if enm.get("guard_timer", 0.0) > 0.0:
+                    enm["guard_timer"] = 0.0
+                    self._add_float(enm["x"], enm["y"], "镇魂破金面!!", (1.0, 0.92, 0.30, 1.0))
+                    self._emit("NW_BLOOD_MASK_GUARD_SHATTERED", enemy_id=enm["id"])
                 self._damage_enemy(enm, int(self.atk * 1.45), knockback=42.0)
                 enm["stun_timer"] = max(enm["stun_timer"], 1.35)
                 enm["dash_telegraph"] = 0.0
@@ -647,7 +699,7 @@ class NightWatchRuntime:
         self.status_banner = "【结界破除·首领现身】东侧3D祭坛大门开启！「提灯魅影·夜巡首领」降临！"
         self._emit("NW_BOSS_SPAWNED", boss_id="NW_BOSS_LanternWraith")
 
-    def _damage_enemy(self, enm: dict[str, Any], dmg: int, knockback: float = 0.0) -> None:
+    def _damage_enemy(self, enm: dict[str, Any], dmg: int, knockback: float = 0.0, is_crit: bool = False) -> None:
         if enm["hp"] <= 0:
             return
         enm["hp"] = max(0, enm["hp"] - int(dmg))
@@ -659,8 +711,8 @@ class NightWatchRuntime:
             enm["x"], enm["y"], _ = self._clamp_with_obstacles(
                 enm["x"] + (dx / dist) * knockback, enm["y"] + (dy / dist) * knockback, 18.0, respect_gate=False
             )
-        self._play_sfx("hit", 0.78)
-        self._add_float(enm["x"], enm["y"], f"-{dmg}", (1.0, 0.85, 0.30, 1.0))
+        self._play_sfx("hit", 0.85 if is_crit else 0.75)
+        self._add_float(enm["x"], enm["y"], f"暴击 -{dmg}!" if is_crit else f"-{dmg}", (1.0, 0.55, 0.18, 1.0) if is_crit else (1.0, 0.85, 0.30, 1.0))
         self._emit("NW_ENEMY_DAMAGED", enemy_id=enm["id"], dmg=dmg, hp_after=enm["hp"])
 
         if enm["archetype"] == "AREA_BOSS" and not self.boss_phase2 and enm["hp"] > 0:
@@ -701,7 +753,8 @@ class NightWatchRuntime:
         if self.phase in {"VICTORY", "DEFEAT"}:
             return False
         if self.invuln_timer > 0.0:
-            self._add_float(self.px, self.py, "闪避!", (0.45, 0.95, 1.0, 1.0))
+            self.run_telemetry["dodges_avoided_hit"] += 1
+            self._add_float(self.px, self.py, "完美闪避!", (0.45, 0.95, 1.0, 1.0))
             self._emit("NW_PLAYER_DODGED_HIT", source=source, avoided_dmg=dmg)
             return False
         if self.iron_mirror_shield > 0:
@@ -710,6 +763,8 @@ class NightWatchRuntime:
             self._emit("NW_MIRROR_SHIELD_BLOCKED", source=source, avoided_dmg=dmg)
             return False
         self.hp = max(0, self.hp - int(dmg))
+        self.run_telemetry["hits_taken"] += 1
+        self.run_telemetry["dmg_by_enemy"][source] = self.run_telemetry["dmg_by_enemy"].get(source, 0) + int(dmg)
         self.hit_flash = 0.28
         self.hit_stun_timer = 0.16
         self.action_state = "HIT_STUN"
@@ -722,7 +777,8 @@ class NightWatchRuntime:
         if self.hp <= 0:
             self.phase = "DEFEAT"
             self.action_state = "DEAD"
-            self.status_banner = "【夜巡殉职】生命归零。按 [R] 重新开始调查！"
+            self.run_telemetry["death_cause"] = source
+            self.status_banner = f"【夜巡殉职】败于 {source}。按 [R] 重新开始调查！"
             self._emit("NW_DEFEAT", source=source)
         return True
 
@@ -927,7 +983,7 @@ class NightWatchRuntime:
                         self._play_sfx("enemy_atk", 0.65)
                 elif enm["dash_cd"] <= 0.0 and 100.0 <= dist <= 320.0:
                     enm["dash_cd"] = enm["dash_cd_max"]
-                    enm["dash_telegraph"] = 0.55
+                    enm["dash_telegraph"] = enm.get("dash_telegraph_sec", 0.85)
                     enm["dash_vx"] = nx * enm["dash_speed"]
                     enm["dash_vy"] = ny * enm["dash_speed"]
                 else:
@@ -940,6 +996,24 @@ class NightWatchRuntime:
                         enm["cd"] = enm["cd_max"]
                         enm["anim_state"] = "SLASH"
                         self._damage_player(enm["atk"], enm["id"])
+
+            elif arch == "MASK_BERSERKER":
+                # Phase 8 Agent-produced Elite: alternates Golden Mask Guard (reflects melee, broken by [E]) & Crimson Cleave!
+                if enm["guard_timer"] > 0.0:
+                    enm["guard_timer"] = max(0.0, enm["guard_timer"] - dt)
+                    enm["anim_state"] = "GUARD"
+                else:
+                    if dist > enm["range"] * 0.85:
+                        enm["x"], enm["y"], _ = self._clamp_with_obstacles(
+                            enm["x"] + nx * enm["speed"] * dt, enm["y"] + ny * enm["speed"] * dt, 20.0, respect_gate=False
+                        )
+                    elif enm["cd"] <= 0.0:
+                        enm["cd"] = enm["cd_max"]
+                        enm["anim_state"] = "CLEAVE"
+                        enm["guard_timer"] = enm.get("guard_duration_sec", 2.0)
+                        self._play_sfx("mask_roar", 0.80)
+                        self._damage_player(enm["atk"], enm["id"])
+                        self._emit("NW_BLOOD_MASK_GUARD_RAISED", enemy_id=enm["id"], duration=enm["guard_timer"])
 
             elif arch == "AREA_BOSS":
                 if dist > 165.0:
@@ -1090,6 +1164,14 @@ class NightWatchHUD(unreal.HUD):
                     sess.puppet_sheet_tex, sx - sz * 0.5, sy - sz * 0.5, sz, sz,
                     f_idx * 0.25, 0.0, 0.25, 1.0, tint, unreal.BlendMode.BLEND_TRANSLUCENT, 1.0, False, 0.0, unreal.Vector2D(0.5, 0.5),
                 )
+            elif enm["archetype"] == "MASK_BERSERKER" and sess.mask_sheet_tex is not None:
+                f_idx = {"IDLE": 0, "GUARD": 1, "CLEAVE": 2, "HIT": 3}.get(enm["anim_state"], 0)
+                self.draw_texture(
+                    sess.mask_sheet_tex, sx - sz * 0.5, sy - sz * 0.5, sz, sz,
+                    f_idx * 0.25, 0.0, 0.25, 1.0, tint, unreal.BlendMode.BLEND_TRANSLUCENT, 1.0, False, 0.0, unreal.Vector2D(0.5, 0.5),
+                )
+                if enm.get("guard_timer", 0.0) > 0.0:
+                    self._draw_ring(sx, sy, sz * 0.52, (1.0, 0.84, 0.22, 0.95), 3.0, 22)
             elif sess.boss_tex is not None:
                 self.draw_texture(
                     sess.boss_tex, sx - sz * 0.5, sy - sz * 0.5, sz, sz,
