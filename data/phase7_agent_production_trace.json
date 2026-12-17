@@ -1,0 +1,99 @@
+{
+  "run_at_utc": "2026-12-17T13:52:56.807275+00:00",
+  "workflow": "phase7_paper_puppet_agent",
+  "target_game": "nightwatch_action_roguelite",
+  "produced_release_id": "nw_rel_v3_paper_puppet",
+  "manifest_sha256": "f2227964b09a961d379b228a90881be2e0bec77202f5637515d43949092f0717",
+  "design_brief": {
+    "requirement": "为《夜巡司：百鬼档案》设计第5种妖魔：控场辅助型【幽冥纸傀】，在玩家脚下施放延迟纸符咒阵并强化附近妖魔，迫使玩家优先突进斩杀",
+    "enemy_id": "NW_ENM_PaperPuppet",
+    "name_zh": "幽冥纸傀",
+    "archetype": "CURSE_SUPPORT",
+    "combat_role": "中后排控场辅助妖魔：保持距离吟唱，每3.6秒在玩家脚下展开半径115的青红咒阵（1.1秒后引爆造成伤害与短暂减速），需优先绕柱突进打断。"
+  },
+  "steps": [
+    {
+      "node": "GameDesignNode",
+      "tool_duration_ms": 0.0,
+      "failures": 0,
+      "retries": 0,
+      "output_summary": "Designed NW_ENM_PaperPuppet (CURSE_SUPPORT)"
+    },
+    {
+      "node": "ContentSchemaNode",
+      "tool_duration_ms": 0.52,
+      "failures": 0,
+      "retries": 0,
+      "output_summary": "Drafted NW_ENM_PaperPuppet JSON + inherited 4 v2 enemies"
+    },
+    {
+      "node": "ValidatorGateNode",
+      "tool_duration_ms": 0.02,
+      "failures": 1,
+      "retries": 1,
+      "intercepted_errors": [
+        "CURSE_RADIUS_OUT_OF_RANGE:280.0"
+      ],
+      "remediated_aoe_radius": 115.0,
+      "output_summary": "Validated 5/5 enemies PASS after 1 auto-remediation"
+    },
+    {
+      "node": "AssetQANode",
+      "tool_duration_ms": 1460.41,
+      "failures": 0,
+      "retries": 0,
+      "output_summary": "PaperPuppetSheet(4 frames passed=True), AlleyWall(1024 POT), SFX_NW_CurseSeal.wav"
+    },
+    {
+      "node": "ReleaseSealNode",
+      "tool_duration_ms": 2.63,
+      "failures": 0,
+      "retries": 0,
+      "output_summary": "Sealed immutable Release nw_rel_v3_paper_puppet (sha256=f2227964b09a961d...)"
+    }
+  ],
+  "total_tool_pipeline_ms": 1463.62,
+  "aigc_generation_note": "Nano Banana image generation runs externally (~15-25s/image); timer covers local QA/SFX/seal only.",
+  "human_baseline_note": "No human stopwatch baseline recorded; no percentage speedup claimed.",
+  "assets": {
+    "paper_puppet_sheet": {
+      "sheet_id": "NW_PaperPuppetSheet_4x1",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_paper_puppet_spritesheet_1797515320031.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_PaperPuppetSheet.png",
+      "cols": 4,
+      "rows": 1,
+      "frame_count": 4,
+      "width": 2048,
+      "height": 512,
+      "is_power_of_two": true,
+      "total_fg_ratio": 0.21,
+      "frame_fg_ratios": [
+        0.2092,
+        0.2216,
+        0.219,
+        0.1901
+      ],
+      "empty_frames": [],
+      "sha256": "4141034ede6e1c4ab5613c2e65ab2affa13b324bb4681ed0aba019a87076dbc6",
+      "processing_ms": 1102.45,
+      "passed": true
+    },
+    "alley_wall": {
+      "asset_id": "T_NW_AlleyWall",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_alley_wall_tile_v3_1797515450589.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_AlleyWall.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "sha256": "48b3dee75a6e735f8a0ee48e23bb98862d1cec9fbd6aca7e4b3b3bf29a9ba9c4",
+      "passed": true
+    },
+    "sfx_curse_seal": {
+      "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_CurseSeal.wav",
+      "duration_sec": 0.62,
+      "bytes": 54728
+    }
+  }
+}

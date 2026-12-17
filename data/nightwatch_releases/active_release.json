@@ -1,7 +1,7 @@
 {
-  "active_release_id": "nw_rel_v2_shadow_yaksha",
-  "previous_release_id": "nw_rel_v1_lantern_wraith",
+  "active_release_id": "nw_rel_v3_paper_puppet",
+  "previous_release_id": "nw_rel_v2_shadow_yaksha",
   "game_id": "nightwatch_action_roguelite",
-  "manifest_sha256": "626bedf169c55791168bd30eaebb2b85ba2f58088f10c96c345b999b8e739a84",
-  "switched_at_utc": "2026-12-17T13:23:24.166825+00:00"
+  "manifest_sha256": "f2227964b09a961d379b228a90881be2e0bec77202f5637515d43949092f0717",
+  "switched_at_utc": "2026-12-17T13:52:56.806098+00:00"
 }
