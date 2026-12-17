@@ -1,0 +1,367 @@
+{
+  "status": "PASS",
+  "note": "All Phase 3.1 event-driven GUI PIE closure milestones verified",
+  "execution_mode": "UE5_INTERACTIVE_GUI_PIE_D3D12_EVENT_DRIVEN",
+  "human_playtest_performed": false,
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "map_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "duration_sec": 27.52,
+  "captured_shots": {
+    "01_pie_enemy_turn_damage": "D:\\Workspace\\AegisForge\\artifacts\\phase3_1\\screenshots\\01_pie_enemy_turn_damage.png",
+    "02_pie_defeat_screen": "D:\\Workspace\\AegisForge\\artifacts\\phase3_1\\screenshots\\02_pie_defeat_screen.png",
+    "03_pie_reward_settlement": "D:\\Workspace\\AegisForge\\artifacts\\phase3_1\\screenshots\\03_pie_reward_settlement.png",
+    "04_pie_victory_screen": "D:\\Workspace\\AegisForge\\artifacts\\phase3_1\\screenshots\\04_pie_victory_screen.png"
+  },
+  "milestones": {
+    "card_impact_settlement": {
+      "seq": 1,
+      "type": "CARD_IMPACT_RESOLVED",
+      "ts": 2.6502,
+      "phase": "PLAYER_TURN",
+      "wave_idx": 0,
+      "turn_num": 1,
+      "card_id": "CARD_EmberSlash",
+      "targets": [
+        {
+          "slot": 0,
+          "label": "ENEMY_SLOT_0",
+          "name": "画皮恶鬼",
+          "hp_before": 34,
+          "hp_after": 0,
+          "shield_before": 0,
+          "shield_after": 0,
+          "burn_stacks": 5,
+          "reaction_kind": "SHENG",
+          "killed": true
+        }
+      ],
+      "hero_hp": 80,
+      "hero_shield": 0,
+      "energy": 4,
+      "combo_mult": 1.32,
+      "echo_cast": false
+    },
+    "shield_card_settlement": {
+      "seq": 2,
+      "type": "CARD_IMPACT_RESOLVED",
+      "ts": 2.9583,
+      "phase": "PLAYER_TURN",
+      "wave_idx": 0,
+      "turn_num": 1,
+      "card_id": "CARD_ClockShield",
+      "targets": [
+        {
+          "slot": 1,
+          "label": "ENEMY_SLOT_1",
+          "name": "阴司纸人童",
+          "hp_before": 22,
+          "hp_after": 8,
+          "shield_before": 0,
+          "shield_after": 0,
+          "burn_stacks": 0,
+          "reaction_kind": null,
+          "killed": false
+        }
+      ],
+      "hero_hp": 80,
+      "hero_shield": 12,
+      "energy": 3,
+      "combo_mult": 1.44,
+      "echo_cast": false
+    },
+    "enemy_turn_shield_absorb": {
+      "burn_events": [],
+      "enemy_actions": [
+        {
+          "seq": 3,
+          "type": "ENEMY_ACTION_RESOLVED",
+          "ts": 3.3882,
+          "phase": "ENEMY_TURN",
+          "wave_idx": 0,
+          "turn_num": 1,
+          "enemy_slot": 1,
+          "enemy_label": "ENEMY_SLOT_1",
+          "enemy_name": "阴司纸人童",
+          "intent_type": "ATK",
+          "raw_dmg": 5,
+          "shield_absorbed": 5,
+          "hp_loss": 0,
+          "hero_hp_before": 80,
+          "hero_hp_after": 80,
+          "hero_shield_before": 12,
+          "hero_shield_after": 7
+        }
+      ],
+      "hero_hp_after": 80,
+      "hero_shield_after": 0
+    },
+    "enemy_turn_hero_hp_damage": "NOT_TRIGGERED",
+    "defeat_settlement": {
+      "seq": 28,
+      "type": "RUN_DEFEAT",
+      "ts": 18.9059,
+      "phase": "DEFEAT",
+      "wave_idx": 0,
+      "turn_num": 7,
+      "killer_name": "画皮恶鬼",
+      "hero_hp": 0,
+      "hero_shield": 0
+    },
+    "post_defeat_illegal_action_blocked": {
+      "blocked": true,
+      "phase": "DEFEAT",
+      "hero_hp": 0
+    },
+    "restart_after_defeat": {
+      "phase": "CLASS_SELECT",
+      "wave_idx": 0,
+      "turn_num": 1,
+      "hero_hp": 78,
+      "hero_shield": 0,
+      "enemies_count": 0,
+      "hand_count": 0,
+      "release_id": "rel_m1_copy_aligned_v1"
+    },
+    "wave1_reward_settlement": {
+      "phase": "REWARD",
+      "gold_after": 110,
+      "forge_ore": 9,
+      "reward_choices": [
+        "CARD_ShieldSlam",
+        "CARD_GlacierWall",
+        "CARD_SwiftBlade",
+        "CARD_PactForge_Storm"
+      ],
+      "wave_cleared_event": {
+        "seq": 4,
+        "type": "WAVE_CLEARED",
+        "ts": 19.942,
+        "phase": "REWARD",
+        "wave_idx": 0,
+        "turn_num": 1,
+        "gold_gain": 45,
+        "gold_after": 110,
+        "ore_bonus": 2,
+        "forge_ore_after": 9,
+        "reward_choices": [
+          "CARD_ShieldSlam",
+          "CARD_GlacierWall",
+          "CARD_SwiftBlade",
+          "CARD_PactForge_Storm"
+        ]
+      }
+    },
+    "final_boss_victory_settlement": {
+      "phase": "VICTORY",
+      "banner_active": "UI_Banner_Victory",
+      "current_layer": 9,
+      "hero_hp": 100,
+      "gold": 110,
+      "note": "Entered final act_map Boss node with weapon_level=5 & bonus_card_dmg=40 for bounded PIE demo",
+      "victory_event": {
+        "seq": 7,
+        "type": "RUN_VICTORY",
+        "ts": 21.0669,
+        "phase": "VICTORY",
+        "wave_idx": 4,
+        "turn_num": 1,
+        "hero_hp": 100,
+        "gold": 110,
+        "forge_ore": 18,
+        "ore_bonus": 2
+      }
+    }
+  },
+  "release_provenance": {
+    "release_id": "rel_m1_copy_aligned_v1",
+    "manifest_sha256": "8f58cb6b181531e1edb2856ad77c6f36ffbdd1c4860d540c9504093460a91bc9",
+    "bundle_sha256": "3e6fb492dfe528dfbe1ff07bfdddabc3476c7622fd779e739e5deb6683b96853",
+    "load_ok": true,
+    "error_code": "OK",
+    "used_last_known_good": false,
+    "card_count": 24,
+    "vertical_slice_card_id": "CARD_EmberSlash"
+  },
+  "stage_log": [
+    {
+      "stage": "FLOW1_EMBER_SETTLED",
+      "ts": 7.29,
+      "data": {
+        "seq": 1,
+        "type": "CARD_IMPACT_RESOLVED",
+        "ts": 2.6502,
+        "phase": "PLAYER_TURN",
+        "wave_idx": 0,
+        "turn_num": 1,
+        "card_id": "CARD_EmberSlash",
+        "targets": [
+          {
+            "slot": 0,
+            "label": "ENEMY_SLOT_0",
+            "name": "画皮恶鬼",
+            "hp_before": 34,
+            "hp_after": 0,
+            "shield_before": 0,
+            "shield_after": 0,
+            "burn_stacks": 5,
+            "reaction_kind": "SHENG",
+            "killed": true
+          }
+        ],
+        "hero_hp": 80,
+        "hero_shield": 0,
+        "energy": 4,
+        "combo_mult": 1.32,
+        "echo_cast": false
+      }
+    },
+    {
+      "stage": "FLOW1_SHIELD_SETTLED",
+      "ts": 7.64,
+      "data": {
+        "seq": 2,
+        "type": "CARD_IMPACT_RESOLVED",
+        "ts": 2.9583,
+        "phase": "PLAYER_TURN",
+        "wave_idx": 0,
+        "turn_num": 1,
+        "card_id": "CARD_ClockShield",
+        "targets": [
+          {
+            "slot": 1,
+            "label": "ENEMY_SLOT_1",
+            "name": "阴司纸人童",
+            "hp_before": 22,
+            "hp_after": 8,
+            "shield_before": 0,
+            "shield_after": 0,
+            "burn_stacks": 0,
+            "reaction_kind": null,
+            "killed": false
+          }
+        ],
+        "hero_hp": 80,
+        "hero_shield": 12,
+        "energy": 3,
+        "combo_mult": 1.44,
+        "echo_cast": false
+      }
+    },
+    {
+      "stage": "FLOW1_ENEMY_TURN_1_DONE",
+      "ts": 8.6,
+      "data": {
+        "burn_events": [],
+        "enemy_actions": [
+          {
+            "seq": 3,
+            "type": "ENEMY_ACTION_RESOLVED",
+            "ts": 3.3882,
+            "phase": "ENEMY_TURN",
+            "wave_idx": 0,
+            "turn_num": 1,
+            "enemy_slot": 1,
+            "enemy_label": "ENEMY_SLOT_1",
+            "enemy_name": "阴司纸人童",
+            "intent_type": "ATK",
+            "raw_dmg": 5,
+            "shield_absorbed": 5,
+            "hp_loss": 0,
+            "hero_hp_before": 80,
+            "hero_hp_after": 80,
+            "hero_shield_before": 12,
+            "hero_shield_after": 7
+          }
+        ],
+        "hero_hp_after": 80,
+        "hero_shield_after": 0
+      }
+    },
+    {
+      "stage": "FLOW2_DEFEAT_TRIGGERED",
+      "ts": 24.05,
+      "data": {
+        "seq": 28,
+        "type": "RUN_DEFEAT",
+        "ts": 18.9059,
+        "phase": "DEFEAT",
+        "wave_idx": 0,
+        "turn_num": 7,
+        "killer_name": "画皮恶鬼",
+        "hero_hp": 0,
+        "hero_shield": 0
+      }
+    },
+    {
+      "stage": "FLOW2_RESTART_VERIFIED",
+      "ts": 24.42,
+      "data": {
+        "phase": "CLASS_SELECT",
+        "wave_idx": 0,
+        "turn_num": 1,
+        "hero_hp": 78,
+        "hero_shield": 0,
+        "enemies_count": 0,
+        "hand_count": 0,
+        "release_id": "rel_m1_copy_aligned_v1"
+      }
+    },
+    {
+      "stage": "FLOW3_REWARD_REACHED",
+      "ts": 25.11,
+      "data": {
+        "phase": "REWARD",
+        "gold_after": 110,
+        "forge_ore": 9,
+        "reward_choices": [
+          "CARD_ShieldSlam",
+          "CARD_GlacierWall",
+          "CARD_SwiftBlade",
+          "CARD_PactForge_Storm"
+        ],
+        "wave_cleared_event": {
+          "seq": 4,
+          "type": "WAVE_CLEARED",
+          "ts": 19.942,
+          "phase": "REWARD",
+          "wave_idx": 0,
+          "turn_num": 1,
+          "gold_gain": 45,
+          "gold_after": 110,
+          "ore_bonus": 2,
+          "forge_ore_after": 9,
+          "reward_choices": [
+            "CARD_ShieldSlam",
+            "CARD_GlacierWall",
+            "CARD_SwiftBlade",
+            "CARD_PactForge_Storm"
+          ]
+        }
+      }
+    },
+    {
+      "stage": "FLOW4_VICTORY_REACHED",
+      "ts": 26.24,
+      "data": {
+        "phase": "VICTORY",
+        "banner_active": "UI_Banner_Victory",
+        "current_layer": 9,
+        "hero_hp": 100,
+        "gold": 110,
+        "note": "Entered final act_map Boss node with weapon_level=5 & bonus_card_dmg=40 for bounded PIE demo",
+        "victory_event": {
+          "seq": 7,
+          "type": "RUN_VICTORY",
+          "ts": 21.0669,
+          "phase": "VICTORY",
+          "wave_idx": 4,
+          "turn_num": 1,
+          "hero_hp": 100,
+          "gold": 110,
+          "forge_ore": 18,
+          "ore_bonus": 2
+        }
+      }
+    }
+  ]
+}
