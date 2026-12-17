@@ -1,0 +1,48 @@
+{
+  "status": "PASSED",
+  "note": "All 4 Phase 7 Native 3D UE 5.9 PIE milestones verified.",
+  "game_id": "nightwatch_action_roguelite",
+  "execution_mode": "UE5_NATIVE_3D_ACHARACTER_GUI_PIE_D3D12",
+  "human_playtest_performed": false,
+  "automation_note": "Event-driven verification on real UE 5.9 D3D12 3D world with native ACharacter pawns (not manual human keyboard playtest).",
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "map_path": "/Game/NightWatch/Maps/L_NightWatch_Alley",
+  "duration_sec": 6.65,
+  "captured_shots": {
+    "01_p7_native_3d_alley_hero_and_puppet": "D:\\Workspace\\AegisForge\\artifacts\\phase7\\screenshots\\01_p7_native_3d_alley_hero_and_puppet.png",
+    "02_p7_native_3d_boss_phase2_combat": "D:\\Workspace\\AegisForge\\artifacts\\phase7\\screenshots\\02_p7_native_3d_boss_phase2_combat.png"
+  },
+  "milestones": {
+    "native_ue5_characters_and_v3_assets_loaded": {
+      "release_id": "nw_rel_v3_paper_puppet",
+      "hero_character": "NightWatchHeroCharacter",
+      "enemy_pawns_spawned": 0,
+      "enemies": [
+        "NW_ENM_WanderingGhost",
+        "NW_ENM_LanternScout",
+        "NW_ENM_ShadowYaksha",
+        "NW_ENM_PaperPuppet"
+      ],
+      "sfx_loaded": 9
+    },
+    "native_movement_combo_puppet_curse_and_gate_unlock": {
+      "combo_step": 3,
+      "relics": [
+        "REL_BRONZE_BELL"
+      ],
+      "seal_gate_open": true,
+      "boss_spawned": true
+    },
+    "boss_phase2_summon_and_victory": {
+      "boss_phase2": true,
+      "boss_summoned_guard": true,
+      "final_phase": "VICTORY",
+      "soul_shards": 19
+    },
+    "clean_reset_verified": true
+  },
+  "release_id": "nw_rel_v3_paper_puppet",
+  "manifest_sha256": "f2227964b09a961d379b228a90881be2e0bec77202f5637515d43949092f0717",
+  "native_hero_character_class": "NightWatchHeroCharacter",
+  "native_enemy_pawns_spawned": 0
+}

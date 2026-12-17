@@ -693,6 +693,8 @@ class RiftTableRuntime:
         self.boss_blood_moon_suppressed = False
         self.phase6_fire_refund_used = False
         self.phase6_woodwater_proc_used = False
+        self.phase7_metal_procs_this_turn = 0
+        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0}
         self.phase6_route_history: list[dict[str, Any]] = []
 
         # Level-Up XP + LOL Hextech ARAM 3-Choice Augment State
@@ -1212,6 +1214,8 @@ class RiftTableRuntime:
         self.boss_blood_moon_suppressed = False
         self.phase6_fire_refund_used = False
         self.phase6_woodwater_proc_used = False
+        self.phase7_metal_procs_this_turn = 0
+        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0}
         self.phase6_route_history: list[dict[str, Any]] = []
         self.director_scale = 1.00
         self.hero_level = 1
@@ -1238,6 +1242,8 @@ class RiftTableRuntime:
         self.boss_blood_moon_suppressed = False
         self.phase6_fire_refund_used = False
         self.phase6_woodwater_proc_used = False
+        self.phase7_metal_procs_this_turn = 0
+        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0}
         self.phase6_route_history: list[dict[str, Any]] = []
         # Phase 4D Chapter Atmosphere & Backdrop Swap: Wave 4-5 shifts to Black Mountain Netherworld Shrine!
         is_nether = (self.wave_idx >= 3) and (not self.tutorial.is_active)
@@ -2079,6 +2085,8 @@ class RiftTableRuntime:
         self.boss_blood_moon_suppressed = False
         self.phase6_fire_refund_used = False
         self.phase6_woodwater_proc_used = False
+        self.phase7_metal_procs_this_turn = 0
+        self.phase7_build_telemetry: dict[str, int] = {"metal_shatter": 0, "fire_refund": 0, "woodwater_sustain": 0, "blood_moon_suppressed": 0}
         self.phase6_route_history: list[dict[str, Any]] = []
         # Phase 4D Chapter Atmosphere & Backdrop Swap: Wave 4-5 shifts to Black Mountain Netherworld Shrine!
         is_nether = (self.wave_idx >= 3) and (not self.tutorial.is_active)
@@ -2164,6 +2172,7 @@ class RiftTableRuntime:
         self.boss_blood_moon_suppressed = False
         self.phase6_fire_refund_used = False
         self.phase6_woodwater_proc_used = False
+        self.phase7_metal_procs_this_turn = 0
         bonus_en = 1 if any(c["id"] == "XIAOQIAN" for c in self.companions) else 0
         self.energy = self.max_energy + bonus_en
         self.hero_shield = 10 if (self._has_relic("TAIJI_MIRROR") and self.turn_num == 1) else 0
@@ -2997,25 +3006,34 @@ class RiftTableRuntime:
         enm["shield"] -= absorbed
         hp_loss = amount - absorbed
         enm["hp"] = max(0, enm["hp"] - hp_loss)
-        # Phase 6 Stage C: Build Archetype Deepening (Metal Shield-Break Counter & Fire Burn Energy Refund)
-        if prev_shd > 0 and enm["shield"] == 0 and elem == "METAL" and enm["hp"] > 0:
+        # Phase 6/7: Build Archetype Deepening with per-turn anti-snowball cap (Metal <=2/turn, Fire/WoodWater <=1/turn)
+        if prev_shd > 0 and enm["shield"] == 0 and elem == "METAL" and enm["hp"] > 0 and getattr(self, "phase7_metal_procs_this_turn", 0) < 2:
+            self.phase7_metal_procs_this_turn = getattr(self, "phase7_metal_procs_this_turn", 0) + 1
+            if hasattr(self, "phase7_build_telemetry"):
+                self.phase7_build_telemetry["metal_shatter"] += 1
             enm["hp"] = max(0, enm["hp"] - 8)
             self.hero_shield += 4
             self._add_float_text(enm["base_pos"], "金系碎甲追击! +8穿甲 / +4盾", (1.0, 0.88, 0.42, 1.0), scale=3.1)
             self._emit_combat_event("PHASE6_METAL_SHATTER_COUNTER", enemy=enm["name"], bonus_dmg=8, shield_gain=4)
         if elem == "FIRE" and "BURN" in enm.get("statuses", set()) and not self.phase6_fire_refund_used:
             self.phase6_fire_refund_used = True
+            if hasattr(self, "phase7_build_telemetry"):
+                self.phase7_build_telemetry["fire_refund"] += 1
             self.energy = min(self.max_energy + 2, self.energy + 1)
             self._add_float_text(self.hero_base_loc, "火系离火丹炉! +1能量", (1.0, 0.52, 0.22, 1.0), scale=2.9)
             self._emit_combat_event("PHASE6_FIRE_BURN_REFUND", enemy=enm["name"], energy_after=self.energy)
         if elem in {"WOOD", "WATER"} and not self.phase6_woodwater_proc_used and ("WOOD" in enm.get("statuses", set()) or "FROST" in enm.get("statuses", set())):
             self.phase6_woodwater_proc_used = True
+            if hasattr(self, "phase7_build_telemetry"):
+                self.phase7_build_telemetry["woodwater_sustain"] += 1
             self.hero_hp = min(self.hero_max_hp, self.hero_hp + 4)
             self._draw_cards(1)
             self._add_float_text(self.hero_base_loc, "木水青莲玉露! +4血 / +1牌", (0.35, 0.96, 0.80, 1.0), scale=2.9)
             self._emit_combat_event("PHASE6_WOODWATER_SUSTAIN", hero_hp=self.hero_hp, hand_size=len(self.hand))
         if self.boss_blood_moon_active and "BOSS" in enm["name"] and elem == "WATER":
             self.boss_blood_moon_suppressed = True
+            if hasattr(self, "phase7_build_telemetry"):
+                self.phase7_build_telemetry["blood_moon_suppressed"] += 1
             self._add_float_text(enm["base_pos"], "寒水镇压血月! 本回合回血中断!", (0.40, 0.88, 1.0, 1.0), scale=3.0)
             self._emit_combat_event("PHASE6_BLOOD_MOON_SUPPRESSED", by_element="WATER")
 
