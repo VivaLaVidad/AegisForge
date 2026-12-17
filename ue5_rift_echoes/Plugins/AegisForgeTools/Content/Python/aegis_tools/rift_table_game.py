@@ -57,6 +57,12 @@ from aegis_tools.runtime_release_adapter import (
     RuntimeCardEntity,
     RuntimeContentRegistry,
 )
+from aegis_tools.tutorial_controller import (
+    TutorialController,
+    TutorialStage,
+    TutorialStatus,
+    format_card_dynamic_overlay,
+)
 
 _UE_PROJECT_DIR = Path(__file__).resolve().parents[5]
 _CONTENT_REGISTRY = RuntimeContentRegistry(project_dir=_UE_PROJECT_DIR)
@@ -89,16 +95,22 @@ def _ue_key(name: str) -> unreal.Key:
     return k
 
 
-def _ensure_release_loaded(*, force_reload: bool = False) -> ReleaseLoadResult:
-    """Load and verify the active M1 Content Release via RuntimeContentRegistry (fail-closed)."""
+def _ensure_release_loaded(*, force_reload: bool = False, channel: str | None = None) -> ReleaseLoadResult:
+    """Load and verify the active Content Release via RuntimeContentRegistry (fail-closed)."""
     global _INITIAL_RELEASE_RESULT
-    if not force_reload and _INITIAL_RELEASE_RESULT is not None and _CONTENT_REGISTRY.active_snapshot is not None:
+    if (
+        not force_reload
+        and channel is None
+        and _INITIAL_RELEASE_RESULT is not None
+        and _CONTENT_REGISTRY.active_snapshot is not None
+    ):
         return _INITIAL_RELEASE_RESULT
-    res = _CONTENT_REGISTRY.load_active_release()
-    _INITIAL_RELEASE_RESULT = res
+    res = _CONTENT_REGISTRY.load_active_release(channel=channel)
+    if channel is None:
+        _INITIAL_RELEASE_RESULT = res
     log_payload = json.dumps(res.to_log_dict(), ensure_ascii=False)
     if res.ok:
-        unreal.log(f"[AegisForgeRelease] Loaded M1 Active Release: {log_payload}")
+        unreal.log(f"[AegisForgeRelease] Loaded Active Release (channel={channel or 'default'}): {log_payload}")
     else:
         unreal.log_error(f"[AegisForgeRelease] Release verification FAILED (fail-closed): {log_payload}")
     return res
@@ -342,7 +354,15 @@ PACT_FORGE_POOL = ["CARD_PactForge_Storm", "CARD_PactForge_Phoenix", "CARD_PactF
 class RiftTableRuntime:
     """High-juice 60-FPS tabletop roguelike + Live AI Agent / AIGC Forge runtime inside UE 5.9 PIE."""
 
-    def __init__(self, pc: unreal.PlayerController, *, level_spec_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        pc: unreal.PlayerController,
+        *,
+        level_spec_path: Path | None = None,
+        release_channel: str | None = None,
+        tutorial_progress_path: Path | None = None,
+        enable_onboarding: bool | None = None,
+    ) -> None:
         self.pc = pc
         self.world = pc.get_world()
         self.level_spec: dict[str, Any] | None = None
@@ -358,21 +378,48 @@ class RiftTableRuntime:
                 default_spec = Path(_REPO_ROOT) / "artifacts" / "phase3_playable_vertical_slice" / "generated_level_spec.json"
                 if default_spec.is_file():
                     self.level_spec = json.loads(default_spec.read_text(encoding="utf-8"))
-        enc_cfg = (self.level_spec or {}).get("encounter_config") or {}
-        raw_w_idx = enc_cfg.get("wave_indices")
-        if isinstance(raw_w_idx, list) and raw_w_idx:
-            mapped = [WAVES_CONFIG[int(i)] for i in raw_w_idx if 0 <= int(i) < len(WAVES_CONFIG)]
-            self.active_waves: list[dict[str, Any]] = mapped or list(WAVES_CONFIG)
+
+        # Determine release channel: UE 5.9 PIE defaults to Phase 4B channel (`rel_p4_core_rebalance_v1`),
+        # while headless legacy tests without `release_channel` preserve M1 default channel!
+        if release_channel is None and not _IS_HEADLESS_UNREAL:
+            env_ch = os.environ.get("AEGISFORGE_RELEASE_CHANNEL", "phase4b").strip()
+            self.release_channel: str | None = None if env_ch in {"", "default", "m1"} else env_ch
+        elif release_channel in {"", "default", "m1"}:
+            self.release_channel = None
         else:
-            self.active_waves = list(WAVES_CONFIG)
+            self.release_channel = release_channel
+
         self.combat_event_seq: int = 0
         self.combat_events: list[dict[str, Any]] = []
-        self.content_registry = _CONTENT_REGISTRY
-        self.release_load_result: ReleaseLoadResult = _ensure_release_loaded(force_reload=True)
+        self.content_registry = RuntimeContentRegistry(project_dir=_UE_PROJECT_DIR)
+        self.release_load_result: ReleaseLoadResult = self.content_registry.load_active_release(
+            channel=self.release_channel
+        )
         self.active_release_id: str = self.release_load_result.active_release_id or "UNVERIFIED"
         self.active_manifest_sha256: str = self.release_load_result.manifest_sha256 or ""
         self.vertical_slice_card: RuntimeCardEntity | None = self.content_registry.get_vertical_slice_card()
         self.catalog = self.content_registry.export_runtime_catalog_dicts()
+        rel_waves = self.content_registry.export_runtime_waves() or list(WAVES_CONFIG)
+        enc_cfg = (self.level_spec or {}).get("encounter_config") or {}
+        raw_w_idx = enc_cfg.get("wave_indices")
+        if isinstance(raw_w_idx, list) and raw_w_idx:
+            mapped = [rel_waves[int(i)] for i in raw_w_idx if 0 <= int(i) < len(rel_waves)]
+            self.active_waves: list[dict[str, Any]] = mapped or list(rel_waves)
+        else:
+            self.active_waves = list(rel_waves)
+
+        # Decoupled T0-T5 Progressive Onboarding Controller (auto-enabled in live UE 5.9 PIE)
+        if tutorial_progress_path is None and not _IS_HEADLESS_UNREAL:
+            env_tp = os.environ.get("AEGISFORGE_TUTORIAL_PROGRESS_PATH", "").strip()
+            tut_path: Path | None = Path(env_tp) if env_tp else (_UE_PROJECT_DIR / "Saved" / "AegisForge" / "tutorial_progress.json")
+        else:
+            tut_path = tutorial_progress_path
+        self.tutorial = TutorialController(progress_path=tut_path)
+        if enable_onboarding is None:
+            self._enable_onboarding = (not _IS_HEADLESS_UNREAL) and (os.environ.get("AEGISFORGE_DISABLE_TUTORIAL", "0") != "1")
+        else:
+            self._enable_onboarding = bool(enable_onboarding)
+        self._tutorial_encounter_title: str = ""
         if self.vertical_slice_card is not None:
             self.catalog[self.vertical_slice_card.card_id] = self.vertical_slice_card.to_runtime_dict()
             unreal.log(
@@ -678,7 +725,10 @@ class RiftTableRuntime:
         self.reward_choices: list[str] = []
         self.status_hint = "点手牌出牌(1-5) | [F] AI锻造新卡 | [C] AI双卡融合 | [E] 铁砧大招 | [空格] 结束回合 | [G] AI面板"
 
-        self.start_new_run()
+        if self._enable_onboarding and self.tutorial.should_start_on_boot:
+            self.start_tutorial(restart_from_t0=(self.tutorial.status == TutorialStatus.NOT_STARTED))
+        else:
+            self.start_new_run()
 
     def _get_mat(self, path: str) -> unreal.MaterialInterface | None:
         if path not in self.mat_cache:
@@ -902,6 +952,128 @@ class RiftTableRuntime:
         self.combat_events.append(ev)
         return ev
 
+    def start_tutorial(self, *, restart_from_t0: bool = False) -> None:
+        """Start or resume decoupled T0-T5 progressive onboarding without touching saved releases."""
+        self.tutorial.begin_or_resume(restart_from_t0=restart_from_t0)
+        self.start_new_run(open_class_select=True)
+        self._load_tutorial_stage_encounter()
+
+    def skip_tutorial_to_full_mode(self) -> None:
+        """Allow player to skip onboarding at any time into full 3-archetype roguelike mode."""
+        self.tutorial.skip_tutorial()
+        self._tutorial_encounter_title = ""
+        self.start_new_run(open_class_select=True)
+
+    def retry_tutorial_stage(self) -> None:
+        """Retry current tutorial stage cleanly after defeat (never deadlocks normal gameplay)."""
+        self.tutorial.retry_current_stage()
+        self._load_tutorial_stage_encounter()
+
+    def _load_tutorial_stage_encounter(self) -> None:
+        spec = self.tutorial.get_stage_encounter_spec()
+        self._tutorial_encounter_title = str(spec.get("title", "新手试炼"))
+        self.wave_idx = 0
+        self.turn_num = 1
+        self.phase = "PLAYER_TURN"
+        self.hero_max_hp = int(spec["hero_hp"])
+        self.hero_hp = self.hero_max_hp
+        self.hero_display_hp = float(self.hero_max_hp)
+        self.hero_shield = 0
+        self.energy = 3
+        self.max_energy = 3
+        self.combo_mult = 1.0
+        self.temper_mult = 1.0
+        self.relics = []
+        self.hex_augments = []
+        self.hex_choices = []
+        self.flying_card = None
+        self.action_queue = []
+        self.enemy_turn_queue = []
+        self.selected_hand_idx = None
+        self.banner_active = None
+        self.banner_timer = 0.0
+        self.tutorial_step = 3  # Suppress legacy 3-step banner in favor of TutorialController
+
+        for slot_k, e_act in self.enemy_actors.items():
+            if e_act:
+                e_act.set_actor_location(unreal.Vector(340.0, 0.0, -520.0), False, False)
+            ped = self.enemy_pedestals.get(slot_k)
+            if ped:
+                ped.set_actor_location(unreal.Vector(340.0, 0.0, -520.0), False, False)
+
+        self.enemies = []
+        for esp in spec["enemies"]:
+            slot = int(esp["slot"])
+            e_act = self.enemy_actors.get(slot)
+            ped = self.enemy_pedestals.get(slot)
+            bx, by, bz = esp["base_pos"]
+            is_hd25d = bool(e_act and not hasattr(e_act, "skeletal_mesh_component"))
+            stand_z = 176.0 if is_hd25d else bz
+            if ped:
+                ped.set_actor_location(unreal.Vector(bx, by, 0.5), False, False)
+            if e_act:
+                mc = self._mesh_comp(e_act)
+                mat_path = esp.get("sprite_mi") if is_hd25d and esp.get("sprite_mi") else esp["mat"]
+                mat = self._get_mat(mat_path)
+                if mc and mat and mc.get_num_materials() > 0:
+                    mc.set_material(0, mat)
+                if is_hd25d:
+                    e_act.set_actor_location(unreal.Vector(bx, by, stand_z), False, False)
+                    e_act.set_actor_rotation(unreal.Rotator(roll=76.0, pitch=0.0, yaw=0.0), False)
+                    e_act.set_actor_scale3d(unreal.Vector(3.30, 3.30, 1.0))
+            self.enemies.append(
+                {
+                    "slot": slot,
+                    "label": f"ENEMY_SLOT_{slot}",
+                    "name": esp["name"],
+                    "story": esp.get("story", ""),
+                    "skin_skill": None,
+                    "is_hd25d": is_hd25d,
+                    "base_scale": 3.30,
+                    "base_mat": esp.get("sprite_mi") or esp["mat"],
+                    "hp": int(esp["hp"]),
+                    "display_hp": float(esp["hp"]),
+                    "max_hp": int(esp["hp"]),
+                    "shield": int(esp.get("shield", 0)),
+                    "atk": int(esp["atk"]),
+                    "element": esp.get("element", "METAL"),
+                    "weakness": esp.get("weakness", "FIRE"),
+                    "stagger": int(esp.get("stagger", 2)),
+                    "max_stagger": int(esp.get("stagger", 2)),
+                    "elite": False,
+                    "xp": int(esp.get("xp", 15)),
+                    "ore": int(esp.get("ore", 0)),
+                    "broken": False,
+                    "burn_stacks": 0,
+                    "statuses": list(esp.get("initial_statuses", [])),
+                    "base_pos": unreal.Vector(bx, by, stand_z),
+                    "recoil": 0.0,
+                    "lunge": 0.0,
+                    "anim_timer": 0.0,
+                    "death_timer": 0.0,
+                    "intent_type": "ATK",
+                    "intent_val": int(esp["atk"]),
+                }
+            )
+
+        self.master_deck = [cid for cid in spec["deck"] if cid in self.catalog]
+        self.discard_pile = []
+        opening = spec.get("opening_hand")
+        if opening:
+            self.hand = [cid for cid in opening if cid in self.catalog]
+            rem = list(self.master_deck)
+            for cid in self.hand:
+                if cid in rem:
+                    rem.remove(cid)
+            self.draw_pile = rem
+        else:
+            self.draw_pile = list(self.master_deck)
+            random.shuffle(self.draw_pile)
+            self.hand = []
+            self._draw_cards(5)
+        self.card_draw_anim = [1.0] * max(7, len(self.hand))
+        self._sync_crystals()
+
     def _enter_defeat(self, killer_name: str = "") -> None:
         if self.phase == "DEFEAT":
             return
@@ -920,6 +1092,8 @@ class RiftTableRuntime:
         self.dragging_card_idx = None
         self.fusion_mode = False
         self.fusion_first_idx = None
+        if self.tutorial.is_active:
+            self.tutorial.on_hero_defeated()
         self._show_banner("UI_Banner_Defeat", 999.0)
         self._emit_combat_event(
             "RUN_DEFEAT",
@@ -1530,22 +1704,26 @@ class RiftTableRuntime:
         self._sync_bagua_orbs()
 
         n = len(self.bagua_chain)
+        is_p4 = self.active_release_id.startswith("rel_p4_")
         if n == 3:
             self.stats["bagua_triggers"] += 1
-            self.energy = min(self.max_energy + 1, self.energy + 1)
-            self._sync_crystals()
+            if not is_p4:
+                self.energy = min(self.max_energy + 1, self.energy + 1)
+                self._sync_crystals()
             self._trigger_cutin("三才生生大阵 · 天雷连爆！", "木→火→土→金→水 顺生三连引发天地共鸣", (1.0, 0.86, 0.28, 1.0), "CHAR_Hero", 0.85)
             self._add_float_text(unreal.Vector(0, 0, 120), "三才生生大阵!! 连爆启动!!", (1.0, 0.88, 0.25, 1.0), 3.8)
-            for idx, (dmg_v, el_k) in enumerate(zip([14, 22, 34], self.bagua_chain)):
+            dmg_seq3 = [5, 7, 9] if is_p4 else [14, 22, 34]
+            for idx, (dmg_v, el_k) in enumerate(zip(dmg_seq3, self.bagua_chain)):
                 self.bagua_barrage_queue.append({"dmg": dmg_v, "elem": el_k, "step": idx + 1, "label": f"三才连爆 #{idx+1}!!"})
             self.bagua_barrage_timer = 0.05
         elif n >= 5:
             self.stats["bagua_triggers"] += 1
-            self.energy = min(self.max_energy + 2, self.energy + 2)
+            self.energy = min(self.max_energy + (1 if is_p4 else 2), self.energy + (1 if is_p4 else 2))
             self._sync_crystals()
             self._trigger_cutin("五行圆满大阵 · 诛邪灭世！", "五德终始圆融归一 · 五段毁灭天雷齐发！", (1.0, 0.92, 0.36, 1.0), "CHAR_Hero", 0.96)
             self._add_float_text(unreal.Vector(0, 0, 140), "五行圆满大阵!! 天地灭杀!!", (1.0, 0.94, 0.42, 1.0), 4.2)
-            for idx, (dmg_v, el_k) in enumerate(zip([22, 34, 48, 65, 85], self.bagua_chain[:5])):
+            dmg_seq5 = [7, 9, 11, 13, 15] if is_p4 else [22, 34, 48, 65, 85]
+            for idx, (dmg_v, el_k) in enumerate(zip(dmg_seq5, self.bagua_chain[:5])):
                 self.bagua_barrage_queue.append({"dmg": dmg_v, "elem": el_k, "step": idx + 1, "label": f"五行圆满 #{idx+1}!!"})
             self.bagua_barrage_timer = 0.05
             self.bagua_chain = []
@@ -1650,25 +1828,29 @@ class RiftTableRuntime:
             self.stats["skins_stolen"] += 1
             self._add_float_text(self.hero_base_loc, f"剥获妖皮: {self.stolen_skin['name']} [Q]!", (0.42, 1.0, 0.80, 1.0), 3.0)
         self.stats["enemies_slain"] += 1
+        is_p4 = self.active_release_id.startswith("rel_p4_")
         leveled_up = False
         while self.hero_xp >= self.hero_xp_next:
             self.hero_xp -= self.hero_xp_next
             self.hero_level += 1
-            self.hero_xp_next = int(self.hero_xp_next * 1.45)
-            self.hero_max_hp += 10
-            self.hero_hp = min(self.hero_max_hp, self.hero_hp + 20)
+            self.hero_xp_next = int(self.hero_xp_next * (1.75 if is_p4 else 1.45))
+            self.hero_max_hp += 4 if is_p4 else 10
+            self.hero_hp = min(self.hero_max_hp, self.hero_hp + (6 if is_p4 else 20))
             leveled_up = True
 
         # Determine return phase: if all enemies dead -> WAVE_CLEAR, else stay in PLAYER_TURN!
         ret_phase = "WAVE_CLEAR" if not self._living_enemies() else "PLAYER_TURN"
+        if self.tutorial.is_active:
+            return False
         allow_hex = bool(((self.level_spec or {}).get("reward_config") or {}).get("grant_hex_on_level_up", True))
-        if leveled_up and allow_hex:
-            self._add_float_text(self.hero_base_loc, f"英雄升级 Lv.{self.hero_level}! +20生命!", (1.0, 0.92, 0.35, 1.0), 3.6)
+        if leveled_up and allow_hex and (not is_p4 or len(self.hex_augments) < 2):
+            heal_lbl = "+6生命!" if is_p4 else "+20生命!"
+            self._add_float_text(self.hero_base_loc, f"英雄升级 Lv.{self.hero_level}! {heal_lbl}", (1.0, 0.92, 0.35, 1.0), 3.6)
             return self._trigger_hex_choice(f"英雄升至 Lv.{self.hero_level} · 必选海克斯强化！", ret_phase)
 
-        # Small惊喜概率 drop on kill (28% normal, 65% elite!)
-        drop_chance = 0.65 if enm.get("elite") else 0.28
-        if random.random() < drop_chance:
+        # Small惊喜概率 drop on kill (in Phase 4B: only elites drop Hextech, capped at 2 total)
+        drop_chance = (0.35 if enm.get("elite") else 0.0) if is_p4 else (0.65 if enm.get("elite") else 0.28)
+        if (not is_p4 or len(self.hex_augments) < 2) and random.random() < drop_chance:
             return self._trigger_hex_choice(f"击败【{enm['name']}】惊喜掉落海克斯棱彩球！", ret_phase)
         return False
 
@@ -2092,6 +2274,13 @@ class RiftTableRuntime:
             return
         cid = self.hand[hand_idx]
         card = dict(self.catalog[cid])
+        if self.tutorial.is_active:
+            ok_act, msg_act = self.tutorial.is_action_allowed(
+                "PLAY_CARD", card_def=card, hand=self.hand, catalog=self.catalog, energy=self.energy
+            )
+            if not ok_act:
+                self._add_float_text(self.hero_base_loc, msg_act, (1.0, 0.86, 0.36, 1.0), 2.6)
+                return
         if hand_idx in self.card_elem_overrides:
             card["element"] = self.card_elem_overrides[hand_idx]
         cost = int(card["cost"])
@@ -2214,12 +2403,21 @@ class RiftTableRuntime:
         energy_gain = int(card.get("energy_gain", 0))
         self_hp_cost = int(card.get("self_cost_hp", 0))
 
-        # Golden Roguelike Tightened Combo Multiplier (+0.12/card, cap x2.2 / x3.0 with Lethal Tempo!)
-        max_combo = 3.0 if self._has_hex("HEX_LETHAL_TEMPO") else 2.2
-        combo_step = 0.20 if self._has_hex("HEX_LETHAL_TEMPO") else 0.12
-        self.combo_mult = round(min(max_combo, self.combo_mult + combo_step), 2)
-        self.combo_flash = 0.55
-        self._advance_bagua_chain(elem)
+        # Combo multiplier: disabled in T0-T5 tutorial, tightened in Phase 4B rebalance release
+        if self.tutorial.is_active:
+            self.combo_mult = 1.0
+        elif self.active_release_id.startswith("rel_p4_"):
+            max_combo = 2.0 if self._has_hex("HEX_LETHAL_TEMPO") else 1.50
+            combo_step = 0.10 if self._has_hex("HEX_LETHAL_TEMPO") else 0.06
+            self.combo_mult = round(min(max_combo, self.combo_mult + combo_step), 2)
+            self.combo_flash = 0.45
+        else:
+            max_combo = 3.0 if self._has_hex("HEX_LETHAL_TEMPO") else 2.2
+            combo_step = 0.20 if self._has_hex("HEX_LETHAL_TEMPO") else 0.12
+            self.combo_mult = round(min(max_combo, self.combo_mult + combo_step), 2)
+            self.combo_flash = 0.55
+        if not self.tutorial.is_active:
+            self._advance_bagua_chain(elem)
 
         if shield_gain > 0:
             if self._has_relic("IRON_LOTUS"):
@@ -2278,11 +2476,12 @@ class RiftTableRuntime:
 
         if elem in {"FIRE", "METAL"} and dmg_base > 0 and not self.fire_played_this_turn:
             self.fire_played_this_turn = True
+            rel_bonus = 2 if self.active_release_id.startswith("rel_p4_") else 4
             for rel in self.relics:
                 if rel["id"] in {"EMBER_CORE", "SWORD_MIND"}:
-                    dmg_base += 4
+                    dmg_base += rel_bonus
                     rel["flash"] = 1.2
-                    self._add_float_text(self.hero_base_loc, f"{rel['name'][:4]} +4伤!", (1.0, 0.78, 0.28, 1.0), 2.6)
+                    self._add_float_text(self.hero_base_loc, f"{rel['name'][:4]} +{rel_bonus}伤!", (1.0, 0.78, 0.28, 1.0), 2.6)
 
         # Element-specific punchy audio!
         if dmg_base > 0:
@@ -2466,10 +2665,7 @@ class RiftTableRuntime:
             self._resolve_card_impact(card, target_enemy if (target_enemy and target_enemy["hp"] > 0) else self._living_enemies()[0])
             return
 
-        if self.phase != "HEX_CHOICE" and not self._living_enemies():
-            self._on_wave_cleared()
-
-        self._emit_combat_event(
+        impact_ev = self._emit_combat_event(
             "CARD_IMPACT_RESOLVED",
             card_id=str(card.get("card_id", "")),
             targets=resolved_targets_meta,
@@ -2479,6 +2675,15 @@ class RiftTableRuntime:
             combo_mult=self.combo_mult,
             echo_cast=bool(self.echo_used_this_turn),
         )
+        if self.tutorial.is_active:
+            prev_stage = self.tutorial.stage
+            self.tutorial.on_card_resolved(impact_ev, card)
+            if self.tutorial.stage != prev_stage:
+                self._load_tutorial_stage_encounter()
+                return
+
+        if self.phase != "HEX_CHOICE" and not self._living_enemies():
+            self._on_wave_cleared()
 
     def _damage_enemy(self, enm: dict[str, Any], amount: int, elem: str, suffix: str = "", big: bool = False) -> None:
         if amount > self.stats["max_single_dmg"]:
@@ -2553,6 +2758,15 @@ class RiftTableRuntime:
 
     def _on_wave_cleared(self) -> None:
         self.selected_hand_idx = None
+        if self.tutorial.is_active:
+            outcome = self.tutorial.on_encounter_cleared()
+            if outcome == "NEXT_TUTORIAL_STAGE":
+                self._load_tutorial_stage_encounter()
+                return
+            if outcome == "TUTORIAL_COMPLETED":
+                self._tutorial_encounter_title = ""
+                self.start_new_run(open_class_select=True)
+                return
         if self.phase == "HEX_CHOICE":
             self.hex_return_phase = "WAVE_CLEAR"
             return
@@ -2592,8 +2806,12 @@ class RiftTableRuntime:
         self._play_sfx("SFX_ComboCrit", pitch=1.04, vol=0.90)
         n_picks = max(1, min(len(REWARD_POOL), int(rew_cfg.get("grant_card_reward_choices", 3))))
         picks = random.sample(REWARD_POOL, n_picks)
-        pact_cid = PACT_FORGE_POOL[self.forged_count % len(PACT_FORGE_POOL)]
-        self.reward_choices = picks + [pact_cid]
+        if self.active_release_id.startswith("rel_p4_"):
+            extra_pool = [c for c in REWARD_POOL if c not in picks]
+            self.reward_choices = picks + ([random.choice(extra_pool)] if extra_pool else [])
+        else:
+            pact_cid = PACT_FORGE_POOL[self.forged_count % len(PACT_FORGE_POOL)]
+            self.reward_choices = picks + [pact_cid]
         self._emit_combat_event(
             "WAVE_CLEARED",
             gold_gain=gold_gain,
@@ -2617,7 +2835,10 @@ class RiftTableRuntime:
                 self._play_sfx("SFX_AnvilForge", pitch=1.0, vol=0.95)
             else:
                 self._play_sfx("SFX_CardPlay", pitch=1.10, vol=0.88)
-        heal_amt = 6 if self.calamity_tier >= 2 else 12
+        if self.active_release_id.startswith("rel_p4_"):
+            heal_amt = 4
+        else:
+            heal_amt = 6 if self.calamity_tier >= 2 else 12
         self.hero_hp = min(self.hero_max_hp, self.hero_hp + heal_amt)
         self.banner_active = None
         if self.act_map and self.current_layer < len(self.act_map) - 1:
@@ -2753,10 +2974,20 @@ class RiftTableRuntime:
 
     def end_player_turn(self) -> None:
         if self.phase in {"VICTORY", "DEFEAT"}:
-            self.start_new_run(open_class_select=True)
+            if self.tutorial.is_active:
+                self.retry_tutorial_stage()
+            else:
+                self.start_new_run(open_class_select=True)
             return
         if self.phase != "PLAYER_TURN" or self.flying_card is not None:
             return
+        if self.tutorial.is_active:
+            ok_act, msg_act = self.tutorial.is_action_allowed(
+                "END_TURN", hand=self.hand, catalog=self.catalog, energy=self.energy
+            )
+            if not ok_act:
+                self._add_float_text(self.hero_base_loc, msg_act, (1.0, 0.86, 0.36, 1.0), 2.6)
+                return
         self.bell_wobble = 1.0
         if self.tutorial_step < 3:
             self.tutorial_step = 3
@@ -2981,7 +3212,7 @@ class RiftTableRuntime:
                 (1.0, 0.26, 0.22, 1.0) if hp_loss > 0 else (0.45, 0.92, 1.0, 1.0),
                 scale=3.4,
             )
-            self._emit_combat_event(
+            enm_ev = self._emit_combat_event(
                 "ENEMY_ACTION_RESOLVED",
                 enemy_slot=enm["slot"],
                 enemy_label=enm.get("label", f"ENEMY_SLOT_{enm['slot']}"),
@@ -2995,6 +3226,8 @@ class RiftTableRuntime:
                 hero_shield_before=shd_before,
                 hero_shield_after=int(self.hero_shield),
             )
+            if self.tutorial.is_active:
+                self.tutorial.on_enemy_action(enm_ev)
             if self.hero_hp <= 0:
                 self._enter_defeat(killer_name=str(enm.get("name", "")))
                 return
@@ -3034,8 +3267,14 @@ class RiftTableRuntime:
                 ra.set_actor_location(unreal.Vector(0.0, 0.0, -520.0), False, False)
 
         # 1. Progressive Keyboard Shortcuts (gated by wave unlock or [F9] full-unlock mode!)
+        if self.pc.was_input_key_just_pressed(_ue_key("F8")) and self.tutorial.is_active:
+            self.skip_tutorial_to_full_mode()
+            return
         if self.pc.was_input_key_just_pressed(_ue_key("R")):
-            self.start_new_run()
+            if self.tutorial.is_active:
+                self.retry_tutorial_stage()
+            else:
+                self.start_new_run()
             return
         if self.pc.was_input_key_just_pressed(_ue_key("F9")):
             self.unlock_all_mode = not self.unlock_all_mode
@@ -3131,6 +3370,8 @@ class RiftTableRuntime:
         hud_draw_pile_btn = _hit_btn("pile_draw")
         hud_disc_pile_btn = _hit_btn("pile_discard")
         hud_skip_rew_btn = _hit_btn("skip_reward")
+        hud_skip_tut_btn = _hit_btn("skip_tutorial")
+        hud_replay_tut_btn = _hit_btn("replay_tutorial")
 
         prev_h_card = self.hovered_card_idx
         prev_h_rew = self.hovered_reward_idx
@@ -3213,7 +3454,11 @@ class RiftTableRuntime:
             self._play_sfx("SFX_CardHover", pitch=random.uniform(0.96, 1.12), vol=0.7)
 
         if self.pc.was_input_key_just_pressed(_ue_key("LeftMouseButton")):
-            if self.pile_view_mode is not None:
+            if hud_skip_tut_btn and self.tutorial.is_active:
+                self.skip_tutorial_to_full_mode()
+            elif hud_replay_tut_btn and self.phase == "CLASS_SELECT":
+                self.start_tutorial(restart_from_t0=True)
+            elif self.pile_view_mode is not None:
                 self.pile_view_mode = None
             elif self.phase == "CLASS_SELECT":
                 picked_cal = False
@@ -3706,6 +3951,86 @@ class RiftTableHUD(unreal.HUD):
         self._draw_ui_tex(tex_name, x, y, bw, bh)
         self._draw_shadow_text(label, text_col, x + 16.0, y + (bh - 22.0) * 0.5, text_scale)
 
+    def _draw_dynamic_card_overlay(
+        self,
+        card_def: dict,
+        x: float,
+        y: float,
+        dw: float,
+        dh: float,
+        is_upgraded: bool = False,
+        override_element: str | None = None,
+        can_afford: bool = True,
+    ) -> None:
+        """Render 100% live Release-driven card cost, title, stats & rules over baked texture text."""
+        ov = format_card_dynamic_overlay(
+            card_def,
+            is_upgraded=is_upgraded,
+            effective_elem=override_element,
+        )
+        sc = max(0.24, dw / 512.0)
+        # 1. Top title & cost lacquer band (100% opaque, covers stale baked title/cost)
+        hdr_h = max(24.0, dh * 0.14)
+        self.draw_rect(unreal.LinearColor(0.07, 0.05, 0.04, 1.0), x + 4.0, y + 4.0, dw - 8.0, hdr_h)
+        # Cost gem badge (top-left)
+        cost_sz = max(22.0, hdr_h - 2.0)
+        cost_col = unreal.LinearColor(0.16, 0.56, 0.84, 1.0) if can_afford else unreal.LinearColor(0.45, 0.16, 0.16, 1.0)
+        self.draw_rect(unreal.LinearColor(0.96, 0.78, 0.34, 1.0), x + 5.0, y + 5.0, cost_sz + 2.0, cost_sz + 2.0)
+        self.draw_rect(cost_col, x + 6.0, y + 6.0, cost_sz, cost_sz)
+        self._draw_shadow_text(
+            ov["cost_text"],
+            unreal.LinearColor(1.0, 0.98, 0.88, 1.0),
+            x + 11.0,
+            y + 7.0,
+            max(0.88, sc * 2.75),
+        )
+        # Card Chinese title
+        self._draw_shadow_text(
+            ov["name_zh"][:8],
+            unreal.LinearColor(1.0, 0.94, 0.74, 1.0),
+            x + cost_sz + 12.0,
+            y + 8.0,
+            max(0.76, sc * 2.25),
+        )
+
+        # 2. Lower rules & stats 100% opaque dark-lacquer plate (completely covers baked tag strip & old numbers)
+        plate_y = y + dh * 0.50
+        plate_h = dh * 0.48
+        self.draw_rect(unreal.LinearColor(0.84, 0.66, 0.30, 1.0), x + 4.0, plate_y - 2.0, dw - 8.0, 2.0)
+        self.draw_rect(unreal.LinearColor(0.06, 0.04, 0.03, 1.0), x + 4.0, plate_y, dw - 8.0, plate_h)
+
+        # Element + role pill line
+        role_lbl = "防御" if (ov["shield"] > 0 and ov["damage"] == 0) else ("攻防" if (ov["shield"] > 0 and ov["damage"] > 0) else "攻击")
+        self._draw_shadow_text(
+            f"[{ov['elem_zh']}行 · {role_lbl}]",
+            unreal.LinearColor(0.62, 0.94, 0.84, 1.0),
+            x + 11.0,
+            plate_y + 5.0,
+            max(0.66, sc * 1.85),
+        )
+        # Primary live numeric stats line (Attack / Shield / Draw)
+        self._draw_shadow_text(
+            ov["stats_line"],
+            unreal.LinearColor(1.0, 0.88, 0.36, 1.0),
+            x + 11.0,
+            plate_y + max(20.0, dh * 0.08),
+            max(0.76, sc * 2.15),
+        )
+        # Live Release description lines (wrapped cleanly inside card width)
+        desc_y = plate_y + max(40.0, dh * 0.16)
+        line_step = max(14.0, dh * 0.072)
+        for dline in ov["desc_lines"][:3]:
+            if desc_y + line_step > y + dh - 6.0:
+                break
+            self._draw_shadow_text(
+                dline,
+                unreal.LinearColor(0.95, 0.93, 0.88, 1.0),
+                x + 11.0,
+                desc_y,
+                max(0.60, sc * 1.68),
+            )
+            desc_y += line_step
+
     @unreal.ufunction(override=True)
     def receive_draw_hud(self, size_x: int, size_y: int) -> None:
         sess = _ACTIVE_SESSION
@@ -3713,6 +4038,7 @@ class RiftTableHUD(unreal.HUD):
             return
         w, h = float(size_x), float(size_y)
         sess.hud_btn_rects = {}
+        vis = sess.tutorial.get_ui_visibility()
 
         # Full-screen Elemental Hit-Flash overlay (gentle anti-fatigue opacity <= 0.24)
         if sess.screen_flash_timer > 0.0:
@@ -3722,7 +4048,12 @@ class RiftTableHUD(unreal.HUD):
 
         # 1. ORNATE GILDED LACQUER TOP BAR (80px tall)
         self._draw_ui_tex("UI_Frame_TopBar", 0.0, 0.0, w, 80.0)
-        self._draw_shadow_text(WAVES_CONFIG[sess.wave_idx]["title"], unreal.LinearColor(1.0, 0.88, 0.52, 1.0), 24.0, 24.0, 1.38)
+        top_title = (
+            sess._tutorial_encounter_title
+            if sess.tutorial.is_active
+            else sess.active_waves[min(sess.wave_idx, len(sess.active_waves) - 1)]["title"]
+        )
+        self._draw_shadow_text(top_title, unreal.LinearColor(1.0, 0.88, 0.52, 1.0), 24.0, 24.0, 1.38)
 
         # Hero HP Bar WITH SMOOTH DELAYED GOLD DAMAGE TRAIL (Black Myth / Hades style!)
         hp_x, hp_w = w * 0.36, 224.0
@@ -3749,55 +4080,73 @@ class RiftTableHUD(unreal.HUD):
             self.draw_rect(unreal.LinearColor(1.0, 0.84, 0.44, 0.95), gx - 2.0, 24.0, 22.0, 28.0)
             self.draw_rect(gc, gx, 26.0, 18.0, 24.0)
 
-        # 2. ORNATE COMBO MULTIPLIER BADGE (Top-Right)
+        # 2. TOP-RIGHT: SKIP TUTORIAL BUTTON (when in tutorial) OR COMBO MULTIPLIER BADGE
         cb_x = w - 246.0
-        self._draw_ui_tex("UI_Btn_Crimson" if sess.combo_mult >= 2.0 else "UI_Btn_Gold", cb_x, 14.0, 228.0, 50.0)
-        self._draw_shadow_text(
-            f"连击倍率 ×{sess.combo_mult:.2f}",
-            unreal.LinearColor(1.0, 0.96, 0.78, 1.0),
-            cb_x + 18.0,
-            24.0,
-            1.65 if sess.combo_flash > 0 else 1.48,
-        )
+        if vis["show_skip_tutorial"]:
+            self._draw_ui_button(
+                "skip_tutorial",
+                "UI_Btn_Dark",
+                cb_x,
+                14.0,
+                228.0,
+                50.0,
+                "跳过教程 [F8]",
+                unreal.LinearColor(1.0, 0.92, 0.68, 1.0),
+                1.32,
+            )
+        elif vis["show_combo"]:
+            self._draw_ui_tex("UI_Btn_Crimson" if sess.combo_mult >= 2.0 else "UI_Btn_Gold", cb_x, 14.0, 228.0, 50.0)
+            self._draw_shadow_text(
+                f"连击倍率 ×{sess.combo_mult:.2f}",
+                unreal.LinearColor(1.0, 0.96, 0.78, 1.0),
+                cb_x + 18.0,
+                24.0,
+                1.65 if sess.combo_flash > 0 else 1.48,
+            )
 
-        # 3. CLEAN STATUS PILLS ROW (Progressive: only shows Weapon Forge pill once unlocked in Wave 2+!)
+        # 3. CLEAN STATUS PILLS ROW (Minimal in T0-T4 tutorial; full pills in normal gameplay)
         rx_rel = 18.0
         cur_w = WEAPON_TIERS[min(sess.weapon_level, len(WEAPON_TIERS) - 1)]
-        status_pills = [
-            (f"第{max(1, sess.current_layer + 1)}/10层 · {CALAMITY_TIERS[sess.calamity_tier]['name']}", "UI_Btn_Crimson" if sess.calamity_tier > 0 else "UI_Btn_Dark"),
-            (f"铜钱:{sess.gold} | Lv.{sess.hero_level}", "UI_Btn_Gold"),
-            (
-                f"Release:{sess.active_release_id} | {sess.active_manifest_sha256[:8]} | {len(sess.catalog)}卡"
-                if (sess.release_load_result.ok or sess.release_load_result.used_last_known_good)
-                else f"RELEASE ERROR:{sess.release_load_result.error_code.value}",
-                "UI_Btn_Jade" if sess.release_load_result.ok else "UI_Btn_Crimson",
-            ),
-        ]
-        if sess.is_unlocked("forge"):
-            status_pills.append((f"神兵 {cur_w['name']} | 矿石:{sess.forge_ore}", "UI_Btn_Gold"))
+        release_pill = (
+            f"Release:{sess.active_release_id} | {sess.active_manifest_sha256[:8]} | {len(sess.catalog)}卡"
+            if (sess.release_load_result.ok or sess.release_load_result.used_last_known_good)
+            else f"RELEASE ERROR:{sess.release_load_result.error_code.value}",
+            "UI_Btn_Jade" if sess.release_load_result.ok else "UI_Btn_Crimson",
+        )
+        if sess.tutorial.is_active:
+            status_pills = [release_pill]
+        else:
+            status_pills = [
+                (f"第{max(1, sess.current_layer + 1)}/10层 · {CALAMITY_TIERS[sess.calamity_tier]['name']}", "UI_Btn_Crimson" if sess.calamity_tier > 0 else "UI_Btn_Dark"),
+                (f"铜钱:{sess.gold} | Lv.{sess.hero_level}", "UI_Btn_Gold"),
+                release_pill,
+            ]
+            if sess.is_unlocked("forge"):
+                status_pills.append((f"神兵 {cur_w['name']} | 矿石:{sess.forge_ore}", "UI_Btn_Gold"))
         for st_txt, st_tex in status_pills:
             rw_p = max(188.0, len(st_txt) * 13.5 + 32.0)
             self._draw_ui_tex(st_tex, rx_rel, 84.0, rw_p, 38.0)
             self._draw_shadow_text(st_txt, unreal.LinearColor(1.0, 0.96, 0.86, 1.0), rx_rel + 14.0, 92.0, 1.12)
             rx_rel += rw_p + 10.0
 
-        for rel in sess.relics:
-            rw_rel = max(210.0, len(rel["name"]) * 13.5 + 30.0)
-            if rx_rel + rw_rel > w - 355.0:
-                break
-            self._draw_ui_tex("UI_Btn_Gold" if rel["flash"] > 0 else "UI_Btn_Dark", rx_rel, 84.0, rw_rel, 38.0)
-            self._draw_shadow_text(rel["name"], unreal.LinearColor(1.0, 0.92, 0.72, 1.0), rx_rel + 14.0, 92.0, 1.12)
-            rx_rel += rw_rel + 10.0
+        if vis["show_relics"]:
+            for rel in sess.relics:
+                rw_rel = max(210.0, len(rel["name"]) * 13.5 + 30.0)
+                if rx_rel + rw_rel > w - 355.0:
+                    break
+                self._draw_ui_tex("UI_Btn_Gold" if rel["flash"] > 0 else "UI_Btn_Dark", rx_rel, 84.0, rw_rel, 38.0)
+                self._draw_shadow_text(rel["name"], unreal.LinearColor(1.0, 0.92, 0.72, 1.0), rx_rel + 14.0, 92.0, 1.12)
+                rx_rel += rw_rel + 10.0
 
-        # Active Liaozhai Spirit Companion Pills (聂小倩 / 婴宁) & Judge Death Ledger Countdown!
-        for comp in sess.companions:
-            c_txt = f"☯ {comp['name']} ({comp['desc']})"
-            cw_p = max(230.0, len(c_txt) * 12.2 + 28.0)
-            if rx_rel + cw_p > w - 20.0:
-                break
-            self._draw_ui_tex("UI_Btn_Jade", rx_rel, 84.0, cw_p, 38.0)
-            self._draw_shadow_text(c_txt, unreal.LinearColor(0.90, 1.0, 0.95, 1.0), rx_rel + 12.0, 92.0, 1.02)
-            rx_rel += cw_p + 10.0
+            # Active Liaozhai Spirit Companion Pills (聂小倩 / 婴宁) & Judge Death Ledger Countdown!
+            for comp in sess.companions:
+                c_txt = f"☯ {comp['name']} ({comp['desc']})"
+                cw_p = max(230.0, len(c_txt) * 12.2 + 28.0)
+                if rx_rel + cw_p > w - 20.0:
+                    break
+                self._draw_ui_tex("UI_Btn_Jade", rx_rel, 84.0, cw_p, 38.0)
+                self._draw_shadow_text(c_txt, unreal.LinearColor(0.90, 1.0, 0.95, 1.0), rx_rel + 12.0, 92.0, 1.02)
+                rx_rel += cw_p + 10.0
         if sess.judge_mark_turns > 0:
             jm_txt = f"☠ 生死簿勾魂: {sess.judge_mark_turns}回合(破防陆判可解!)"
             self._draw_ui_tex("UI_Btn_Crimson", 18.0, 126.0, 320.0, 36.0)
@@ -3896,24 +4245,23 @@ class RiftTableHUD(unreal.HUD):
                     unreal.Vector2D(0.5, 0.5),
                 )
 
-        # 5A. INTERACTIVE WAVE 1 ONBOARDING SCROLL / WAVE UNLOCK SCROLL / DEMON TAUNT BUBBLE!
-        if sess.demon_taunt_timer > 0.0 and sess.demon_taunt_text:
+        # 5A. PHASE 4B T0-T5 TUTORIAL BANNER (NON-OCCLUDING TOP-SAFE BAND) / WAVE UNLOCK / TAUNT
+        if sess.tutorial.is_active:
+            t_head, t_body = sess.tutorial.get_prompt_banner()
+            if sess.phase == "DEFEAT":
+                t_head = "【新手试炼失败 · 随时可重来】"
+                t_body = "本关试炼未通过，点击右下角【重试本关 [R]】或右上角【跳过教程 [F8]】。"
+            tw = min(w - 60.0, 740.0)
+            tx = max(18.0, (w - tw) * 0.5)
+            ty = 126.0
+            self._draw_ui_tex("UI_Frame_Tutorial", tx, ty, tw, 76.0)
+            self._draw_shadow_text(t_head, unreal.LinearColor(1.0, 0.88, 0.36, 1.0), tx + 26.0, ty + 10.0, 1.18)
+            self._draw_shadow_text(t_body, unreal.LinearColor(0.98, 0.95, 0.88, 1.0), tx + 26.0, ty + 42.0, 1.02)
+        elif sess.demon_taunt_timer > 0.0 and sess.demon_taunt_text:
             tw = max(480.0, len(sess.demon_taunt_text) * 20.0 + 72.0)
             tx = (w - tw) * 0.5
             self._draw_ui_tex("UI_Frame_Tutorial", tx, 128.0, tw, 64.0, unreal.LinearColor(1.0, 0.80, 0.78, 1.0))
             self._draw_shadow_text(sess.demon_taunt_text, unreal.LinearColor(1.0, 0.88, 0.62, 1.0), tx + 34.0, 148.0, 1.30)
-        elif sess.phase == "PLAYER_TURN" and sess.wave_idx == 0 and sess.tutorial_step < 3:
-            tut_msgs = [
-                ("【新手引路 1/3 · 五行相生暴击】", "画皮恶鬼身带【木】印！请点击下方金光箭头指向的【火系牌】，体验「木生火 ×2.0」暴击！"),
-                ("【新手引路 2/3 · 八卦太极光盾】", "干得漂亮！接下来点击高亮的【护盾牌】，在身前展开太极八卦光盾挡住妖魔反击！"),
-                ("【新手引路 3/3 · 结束回合】", "护盾已展开！点击右下角闪烁的【结束回合 [空格]】，击败本波即解锁【神兵打铁】系统！"),
-            ]
-            t_head, t_body = tut_msgs[min(2, sess.tutorial_step)]
-            tw = min(w - 100.0, 820.0)
-            tx = (w - tw) * 0.5
-            self._draw_ui_tex("UI_Frame_Tutorial", tx, 124.0, tw, 92.0)
-            self._draw_shadow_text(t_head, unreal.LinearColor(1.0, 0.88, 0.36, 1.0), tx + 34.0, 138.0, 1.28)
-            self._draw_shadow_text(t_body, unreal.LinearColor(0.98, 0.95, 0.88, 1.0), tx + 34.0, 174.0, 1.15)
         elif sess.wave_unlock_timer > 0.0 and sess.wave_unlock_hint and sess.banner_active is None:
             uw = min(w - 100.0, 840.0)
             ux = (w - uw) * 0.5
@@ -3927,8 +4275,8 @@ class RiftTableHUD(unreal.HUD):
             self._draw_ui_tex("UI_Frame_Tutorial", qx, 126.0, qw, 60.0)
             self._draw_shadow_text(f"《聊斋志异》· 「{sess.wave_quote}」", unreal.LinearColor(0.96, 0.90, 0.74, 1.0), qx + 32.0, 144.0, 1.14)
 
-        # 5B. BAGUA WU XING 5-NODE PENTAGRAM TRACKER (Progressively unlocks at Wave 3+ or [F9]!)
-        if sess.is_unlocked("bagua_hud"):
+        # 5B. BAGUA WU XING 5-NODE PENTAGRAM TRACKER (Hidden during T0-T4 tutorial!)
+        if (not sess.tutorial.is_active) and sess.is_unlocked("bagua_hud"):
             bx_wx = w - 344.0
             self._draw_ui_tex("UI_Btn_Dark", bx_wx, 84.0, 328.0, 42.0)
             self._draw_shadow_text(f"八卦阵({len(sess.bagua_chain)}/3连爆):", unreal.LinearColor(1.0, 0.86, 0.44, 1.0), bx_wx + 12.0, 94.0, 1.04)
@@ -4038,10 +4386,14 @@ class RiftTableHUD(unreal.HUD):
             c = ft["color"]
             self._draw_shadow_text(ft["text"], unreal.LinearColor(c.r, c.g, c.b, c.a * fade_a), scr.x - 65.0, scr.y, ft["scale"] * pop_sc)
 
-        # 9. SILKY SPRING-LERP HAND CARDS WITH SMART SYNERGY TAGS & TUTORIAL SPOTLIGHT ARROW!
+        # 9. SILKY SPRING-LERP HAND CARDS WITH DYNAMIC RELEASE OVERLAY & TUTORIAL SPOTLIGHT!
         sess.hand_rects = []
         n_hand = len(sess.hand)
-        tut_idx = sess.get_tutorial_target_card_idx()
+        tut_idx = (
+            sess.tutorial.get_highlighted_card_index(sess.hand, sess.catalog, sess.energy)
+            if sess.tutorial.is_active
+            else sess.get_tutorial_target_card_idx()
+        )
         if n_hand > 0 and sess.phase in {"PLAYER_TURN", "ENEMY_TURN"}:
             avail_w = max(560.0, w - 420.0)
             base_scale = min(0.45, max(0.32, avail_w / max(1, n_hand) / 512.0))
@@ -4113,6 +4465,17 @@ class RiftTableHUD(unreal.HUD):
                     self.draw_rect(gc, x - 6.0, y - 6.0, dw + 12.0, dh + 12.0)
                 if tex:
                     self.draw_texture_simple(tex, x, y, sc, False)
+                # Phase 4B: 100% Release-driven dynamic card text overlay (replaces stale baked Pillow numbers/copy)
+                self._draw_dynamic_card_overlay(
+                    card_def,
+                    x,
+                    y,
+                    dw,
+                    dh,
+                    is_upgraded=cid.endswith("+"),
+                    override_element=ov_elem,
+                    can_afford=can_afford,
+                )
                 if not can_afford:
                     self.draw_rect(unreal.LinearColor(0.05, 0.04, 0.04, 0.58), x, y, dw, dh)
 
@@ -4135,7 +4498,16 @@ class RiftTableHUD(unreal.HUD):
                     self._draw_shadow_text("藤蔓缠绕(+1费)", unreal.LinearColor(0.95, 1.0, 0.72, 1.0), x + dw * 0.5 - 56.0, y - 30.0, 1.00)
                 elif is_tut:
                     bob_y = math.sin(sess.elapsed_time * 8.0) * 6.0
-                    tut_lbl = "▼ 点此触发暴击 ▼" if sess.tutorial_step == 0 else "▼ 点此展开光盾 ▼"
+                    if sess.tutorial.is_active:
+                        tut_lbl_map = {
+                            TutorialStage.T1_ATTACK: "▼ 点此出牌攻击 ▼",
+                            TutorialStage.T2_DEFEND: "▼ 点此展开护盾 ▼",
+                            TutorialStage.T3_COMBAT_LOOP: "▼ 攻防联动出牌 ▼",
+                            TutorialStage.T4_WUXING_SHENG: "▼ 先木后火×1.65 ▼",
+                        }
+                        tut_lbl = tut_lbl_map.get(sess.tutorial.stage, "▼ 推荐出牌 ▼")
+                    else:
+                        tut_lbl = "▼ 点此触发暴击 ▼" if sess.tutorial_step == 0 else "▼ 点此展开光盾 ▼"
                     self._draw_ui_tex("UI_Btn_Gold", x + dw * 0.5 - 88.0, y - 42.0 + bob_y, 176.0, 34.0)
                     self._draw_shadow_text(tut_lbl, unreal.LinearColor(1.0, 0.98, 0.82, 1.0), x + dw * 0.5 - 74.0, y - 35.0 + bob_y, 1.08)
                 elif syn_tag:
@@ -4155,7 +4527,7 @@ class RiftTableHUD(unreal.HUD):
                     f"盾:{preview_card.get('shield', 0)}  效:{preview_card.get('apply_status', 'NONE')}"
                 )
                 c_desc = str(preview_card.get("desc_zh", "")).replace("\n", " ")
-                c_src = f"M1 Release: {sess.active_release_id}  |  Manifest: {sess.active_manifest_sha256[:12]}  |  {preview_card.get('tag_zh', '')}"
+                c_src = f"Release: {sess.active_release_id}  |  Manifest: {sess.active_manifest_sha256[:12]}  |  {preview_card.get('tag_zh', '')}"
                 self._draw_shadow_text(c_hdr, unreal.LinearColor(1.0, 0.92, 0.56, 1.0), ins_x + 22.0, ins_y + 12.0, 1.08)
                 self._draw_shadow_text(c_desc, unreal.LinearColor(0.96, 0.96, 0.92, 1.0), ins_x + 22.0, ins_y + 42.0, 0.98)
                 self._draw_shadow_text(c_src, unreal.LinearColor(0.56, 0.94, 0.82, 1.0), ins_x + 22.0, ins_y + 72.0, 0.90)
@@ -4229,6 +4601,16 @@ class RiftTableHUD(unreal.HUD):
                 tex = sess.card_tex_cache.get(cid)
                 if tex:
                     self.draw_texture_simple(tex, x, y, sc, False)
+                if cid in sess.catalog:
+                    self._draw_dynamic_card_overlay(
+                        sess.catalog[cid],
+                        x,
+                        y,
+                        dw,
+                        dh,
+                        is_upgraded=cid.endswith("+"),
+                        can_afford=True,
+                    )
             self._draw_ui_button("skip_reward", "UI_Btn_Dark", (w - 230.0) * 0.5, min(h - 76.0, ry0 + rh + 24.0), 230.0, 44.0, "跳过选牌 (+25铜钱)", unreal.LinearColor(1.0, 0.90, 0.62, 1.0), 1.12)
 
         # 10D. 3-CHOICE ARCHETYPE & CALAMITY START SCREEN (CLASS_SELECT)!
@@ -4271,6 +4653,17 @@ class RiftTableHUD(unreal.HUD):
                 self._draw_ui_tex(tex_c, bx_c, cal_y, cal_w, 44.0)
                 self._draw_shadow_text(cinfo["name"], unreal.LinearColor(1.0, 0.94, 0.72, 1.0), bx_c + 16.0, cal_y + 11.0, 1.08)
             self._draw_shadow_text(f"当前劫难效果: {CALAMITY_TIERS[sess.calamity_tier]['desc']}", unreal.LinearColor(0.95, 0.88, 0.74, 1.0), cal_x0, cal_y + 54.0, 1.10)
+            self._draw_ui_button(
+                "replay_tutorial",
+                "UI_Btn_Jade",
+                w - 236.0,
+                cal_y,
+                212.0,
+                44.0,
+                "重温新手教程 (T0-T5)",
+                unreal.LinearColor(0.94, 1.0, 0.96, 1.0),
+                1.04,
+            )
 
         # 10E. 10-LAYER SLAY-THE-SPIRE BRANCHING ACT MAP OVERLAY (ACT_MAP)!
         sess.map_node_rects = {}
@@ -4544,9 +4937,17 @@ class RiftTableHUD(unreal.HUD):
         bx, bw = w - 226.0, 212.0
         ry_cursor = h - 100.0
 
-        # Always visible: End Turn / Restart
-        btn_lbl = "再来一局 [R]" if sess.phase in {"VICTORY", "DEFEAT"} else "结束回合 [空格]"
-        end_pulse = (sess.wave_idx == 0 and sess.tutorial_step == 2 and sess.phase == "PLAYER_TURN")
+        # Always visible: End Turn / Restart / Tutorial Retry
+        if sess.tutorial.is_active and sess.phase == "DEFEAT":
+            btn_lbl = "重试本关 [R]"
+        elif sess.phase in {"VICTORY", "DEFEAT"}:
+            btn_lbl = "再来一局 [R]"
+        else:
+            btn_lbl = "结束回合 [空格]"
+        end_pulse = (
+            (sess.tutorial.is_active and sess.phase == "PLAYER_TURN" and (sess.energy <= 0 or (sess.tutorial.stage == TutorialStage.T2_DEFEND and sess.hero_shield > 0)))
+            or (not sess.tutorial.is_active and sess.wave_idx == 0 and sess.tutorial_step == 2 and sess.phase == "PLAYER_TURN")
+        )
         self._draw_ui_button("end", "UI_Btn_Gold", bx, ry_cursor, bw, 56.0, btn_lbl, unreal.LinearColor(1.0, 0.98, 0.88, 1.0), 1.28, pulse_highlight=end_pulse)
         ry_cursor -= 62.0
 
@@ -4585,27 +4986,31 @@ class RiftTableHUD(unreal.HUD):
         ly_cursor -= 54.0
 
         if sess.phase in {"PLAYER_TURN", "ENEMY_TURN", "END_RESOLVE"}:
-            self._draw_ui_button("pile_draw", "UI_Btn_Dark", 14.0, ly_cursor, 100.0, 44.0, f"抽牌:{len(sess.draw_pile)}[D]", unreal.LinearColor(0.75, 0.95, 1.0, 1.0), 0.98)
-            self._draw_ui_button("pile_discard", "UI_Btn_Dark", 120.0, ly_cursor, 98.0, 44.0, f"弃牌:{len(sess.discard_pile)}", unreal.LinearColor(0.96, 0.84, 0.66, 1.0), 0.98)
-            ly_cursor -= 52.0
+            if vis["show_piles"]:
+                self._draw_ui_button("pile_draw", "UI_Btn_Dark", 14.0, ly_cursor, 100.0, 44.0, f"抽牌:{len(sess.draw_pile)}[D]", unreal.LinearColor(0.75, 0.95, 1.0, 1.0), 0.98)
+                self._draw_ui_button("pile_discard", "UI_Btn_Dark", 120.0, ly_cursor, 98.0, 44.0, f"弃牌:{len(sess.discard_pile)}", unreal.LinearColor(0.96, 0.84, 0.66, 1.0), 0.98)
+                ly_cursor -= 52.0
 
-            shift_ready = (sess.phase == "PLAYER_TURN") and (not sess.shift_used_this_turn) and (sess.energy >= 1)
-            self._draw_ui_button("shift_elem", "UI_Btn_Purple" if shift_ready else "UI_Btn_Dark", 14.0, ly_cursor, 206.0, 46.0, "五行转象 1费 [X]" if shift_ready else "本回合已转行", unreal.LinearColor(0.96, 0.92, 1.0, 1.0), 1.06)
-            ly_cursor -= 54.0
+            if vis["show_shift_elem"]:
+                shift_ready = (sess.phase == "PLAYER_TURN") and (not sess.shift_used_this_turn) and (sess.energy >= 1)
+                self._draw_ui_button("shift_elem", "UI_Btn_Purple" if shift_ready else "UI_Btn_Dark", 14.0, ly_cursor, 206.0, 46.0, "五行转象 1费 [X]" if shift_ready else "本回合已转行", unreal.LinearColor(0.96, 0.92, 1.0, 1.0), 1.06)
+                ly_cursor -= 54.0
 
-        mull_ready = (sess.phase == "PLAYER_TURN") and (not sess.mulligan_used_this_turn)
-        self._draw_ui_button("mulligan", "UI_Btn_Jade" if mull_ready else "UI_Btn_Dark", 14.0, ly_cursor, 206.0, 52.0, "八卦换牌 +5盾 [V]" if mull_ready else "本回合已换牌", unreal.LinearColor(0.90, 0.99, 1.0, 1.0), 1.12)
-        ly_cursor -= 58.0
+        if vis["show_mulligan"]:
+            mull_ready = (sess.phase == "PLAYER_TURN") and (not sess.mulligan_used_this_turn)
+            self._draw_ui_button("mulligan", "UI_Btn_Jade" if mull_ready else "UI_Btn_Dark", 14.0, ly_cursor, 206.0, 52.0, "八卦换牌 +5盾 [V]" if mull_ready else "本回合已换牌", unreal.LinearColor(0.90, 0.99, 1.0, 1.0), 1.12)
+            ly_cursor -= 58.0
 
-        if sess.is_unlocked("skin"):
+        if not sess.tutorial.is_active and sess.is_unlocked("skin"):
             skin_ready = (sess.stolen_skin is not None) and (not sess.skin_used_this_turn)
             sk_lbl = f"{sess.stolen_skin['name']} [Q]" if sess.stolen_skin else "画皮夺舍 (斩妖剥皮)"
             self._draw_ui_button("skin", "UI_Btn_Jade" if skin_ready else "UI_Btn_Dark", 14.0, ly_cursor, 206.0, 52.0, sk_lbl, unreal.LinearColor(0.86, 1.0, 0.94, 1.0), 1.08, pulse_highlight=skin_ready)
             ly_cursor -= 58.0
 
-        # Subtle compact dev/demo controls at very bottom-left corner
-        self._draw_ui_button("unlock_all", "UI_Btn_Dark", 14.0, h - 44.0, 198.0, 34.0, "全功能已解锁 [F9]" if sess.unlock_all_mode else "跳过引导/全解锁 [F9]", unreal.LinearColor(0.86, 0.80, 0.66, 0.95), 0.96)
-        self._draw_ui_button("agent", "UI_Btn_Dark", 220.0, h - 44.0, 152.0, 34.0, "研发管线 [G]", unreal.LinearColor(0.94, 0.84, 0.56, 0.95), 0.96)
+        # Subtle compact dev/demo controls at very bottom-left corner (hidden during T0-T4 tutorial)
+        if not sess.tutorial.is_active:
+            self._draw_ui_button("unlock_all", "UI_Btn_Dark", 14.0, h - 44.0, 198.0, 34.0, "全功能已解锁 [F9]" if sess.unlock_all_mode else "跳过引导/全解锁 [F9]", unreal.LinearColor(0.86, 0.80, 0.66, 0.95), 0.96)
+            self._draw_ui_button("agent", "UI_Btn_Dark", 220.0, h - 44.0, 152.0, 34.0, "研发管线 [G]", unreal.LinearColor(0.94, 0.84, 0.56, 0.95), 0.96)
 
 
 @unreal.uclass()
