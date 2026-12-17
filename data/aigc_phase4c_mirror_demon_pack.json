@@ -1,0 +1,89 @@
+{
+  "pack_id": "pack_liaozhai_mirror_demon_v1",
+  "pipeline_stages": [
+    "GameDesignerStage",
+    "ContentAuthorStage",
+    "DeterministicValidatorStage",
+    "AIGCAssetAgentStage",
+    "ApprovalAndReleaseStage"
+  ],
+  "design_brief": {
+    "pack_id": "pack_liaozhai_mirror_demon_v1",
+    "enemy_name": "镜妖·青铜照妖镜",
+    "story_chapter": "《照妖镜》",
+    "tactical_role": "TACTICAL_COUNTERPLAY_ENEMY",
+    "signature_mechanic": "MIRROR_WARD (偶回合展开镜影反照：+8护盾，玩家下一次非金系攻击被减半并反弹6点伤害)",
+    "counterplay": "使用【金行破甲】攻击直接碎镜并造成+5破镜重击（零反伤），或先用护盾/控场过渡。",
+    "element": "WATER",
+    "weakness": "METAL",
+    "target_wave_idx": 1,
+    "target_slot": 1,
+    "aigc_prompt": "Traditional Chinese Guofeng Gongbi ink-and-mineral-color full-body character standee of Liaozhai Mirror Demon (镜妖·青铜照妖镜) in indigo-celadon silk robes holding an antique bronze octagonal Bagua mirror with pale jade-cyan reflections, pure flat #FFFFFF background."
+  },
+  "enemy_spec": {
+    "slot": 1,
+    "name": "镜妖·青铜照妖镜",
+    "story": "《照妖镜》",
+    "hp": 64,
+    "shield": 10,
+    "atk": 13,
+    "element": "WATER",
+    "weakness": "METAL",
+    "stagger": 2,
+    "elite": false,
+    "xp": 26,
+    "ore": 1,
+    "mat": "/Game/RiftTable/Materials/MI_AncientBronze",
+    "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_MirrorDemon",
+    "base_pos": [
+      370.0,
+      95.0,
+      1.0
+    ],
+    "initial_statuses": [],
+    "skin_skill": {
+      "id": "SKIN_MIRROR_DEMON",
+      "name": "照妖镜反",
+      "desc": "自身+14护盾并令全体敌人破防-1"
+    }
+  },
+  "validation_passed": true,
+  "aigc_asset": {
+    "asset_name": "T_CHAR_MirrorDemon",
+    "game_object": "镜妖·青铜照妖镜 (Wave 2 Slot 1)",
+    "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+    "generator": "image-generator (Nano Banana)",
+    "prompt": "Traditional Chinese Guofeng Gongbi ink-and-mineral-color full-body character standee of Liaozhai Mirror Demon (镜妖·青铜照妖镜) in indigo-celadon silk robes holding an antique bronze octagonal Bagua mirror with pale jade-cyan reflections, pure flat #FFFFFF background.",
+    "raw_source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/mirror_demon_standee_1797506461611.jpg",
+    "raw_source_sha256": "236950868c4c320fccfa6ad4af08d02d3c05eb0bf0b5f812b7345b587ea924e3",
+    "processed_png_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_MirrorDemon.png",
+    "processed_png_sha256": "0c2125f2ef9f85a8c46363b3083f0e80e4776466ea8efd6593aee24a6a4df888",
+    "qa_report": {
+      "sprite_id": "CHAR_MirrorDemon",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/mirror_demon_standee_1797506461611.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_MirrorDemon.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "foreground_ratio": 0.2936,
+      "border_leak_ratio": 0.0,
+      "bbox_height_ratio": 0.9414,
+      "sha256": "0c2125f2ef9f85a8c46363b3083f0e80e4776466ea8efd6593aee24a6a4df888",
+      "passed": true,
+      "warnings": []
+    },
+    "ue5_texture_path": "/Game/RiftTable/Textures/T_CHAR_MirrorDemon",
+    "ue5_material_path": "/Game/RiftTable/Materials/MI_CHAR_MirrorDemon",
+    "approval_status": "APPROVED",
+    "produced_at_utc": "2026-12-17T11:34:09.767996Z"
+  },
+  "release": {
+    "release_id": "rel_p4c_mirror_demon_v1",
+    "parent_release_id": "rel_p4_core_rebalance_v1",
+    "manifest_sha256": "7266d0a97ef761aaa338278948042e6e0a937a9b81c1d7cb55bcbd555801bcd7",
+    "bundle_sha256": "9ac1b09a7db76421d031734cccb5685d1ed8e91e220b5b7216dd5d33b8c513b5",
+    "channel_pointer": "D:/Workspace/AegisForge/data/releases/channels/phase4b_active_release.json",
+    "activated": true
+  },
+  "generated_at_utc": "2026-12-17T11:34:09.882772Z"
+}
