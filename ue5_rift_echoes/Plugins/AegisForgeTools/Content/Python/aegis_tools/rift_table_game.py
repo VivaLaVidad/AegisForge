@@ -698,6 +698,9 @@ class RiftTableRuntime:
         self.phase6_route_history: list[dict[str, Any]] = []
         self.dev_overlay_enabled: bool = False
         self.current_bgm_track: str = "BGM_LanruoTemple"
+        self.audio_event_log: list[dict[str, Any]] = []
+        self.earth_thorns_vfx: list[dict[str, Any]] = []
+        self._load_phase10_audio_assets()
 
         # Level-Up XP + LOL Hextech ARAM 3-Choice Augment State
         self.hero_level = 1
@@ -788,10 +791,54 @@ class RiftTableRuntime:
             except Exception:
                 pass
 
+    def _load_phase10_audio_assets(self) -> None:
+        if not hasattr(unreal, "load_asset") or not hasattr(self, "sfx"):
+            return
+        for s_name in (
+            "AMB_DeepMountainWind", "BGM_EliteCombat", "BGM_BossPhase2",
+            "SFX_Elem_Metal", "SFX_Elem_Wood", "SFX_Elem_Water", "SFX_Elem_Fire", "SFX_Elem_Earth",
+            "SFX_ShieldBreak", "SFX_RelicGet", "SFX_Victory", "SFX_Defeat",
+        ):
+            if s_name not in self.sfx:
+                try:
+                    snd = unreal.load_asset(f"/Game/RiftTable/Audio/{s_name}")
+                    if snd is not None:
+                        self.sfx[s_name] = snd
+                except Exception:
+                    pass
+
+    def _switch_bgm_state(self, state_key: str) -> str:
+        track = {
+            "NORMAL": "BGM_LanruoTemple",
+            "ELITE": "BGM_EliteCombat",
+            "BOSS_P2": "BGM_BossPhase2",
+        }.get(state_key, "BGM_LanruoTemple")
+        if track != getattr(self, "current_bgm_track", ""):
+            self.current_bgm_track = track
+            self._play_sfx(track, pitch=1.0, vol=0.45)
+        if state_key == "ELITE":
+            self._play_sfx("AMB_DeepMountainWind", pitch=1.0, vol=0.38)
+        return track
+
+    def _play_element_sfx(self, elem: str) -> str:
+        s_map = {
+            "METAL": "SFX_Elem_Metal",
+            "WOOD": "SFX_Elem_Wood",
+            "WATER": "SFX_Elem_Water",
+            "FROST": "SFX_Elem_Water",
+            "FIRE": "SFX_Elem_Fire",
+            "EARTH": "SFX_Elem_Earth",
+        }
+        s_name = s_map.get(str(elem).upper(), "SFX_Elem_Metal")
+        self._play_sfx(s_name, pitch=1.0, vol=0.88)
+        return s_name
+
     def _play_sfx(self, name: str, pitch: float = 1.0, vol: float = 0.95) -> None:
-        """Studio-calibrated ear-friendly SFX playback (clamped pitch + warm headroom)."""
-        snd = self.sfx.get(name)
-        if snd and self.world:
+        """Studio-calibrated ear-friendly SFX playback (clamped pitch + warm headroom + audio telemetry log)."""
+        if hasattr(self, "audio_event_log"):
+            self.audio_event_log.append({"sfx": name, "t": round(float(getattr(self, "elapsed_time", 0.0)), 3)})
+        snd = self.sfx.get(name) if hasattr(self, "sfx") else None
+        if snd and getattr(self, "world", None):
             try:
                 safe_pitch = max(0.84, min(1.14, float(pitch)))
                 cat_gain = 0.34 if name == "SFX_CardHover" else 0.56
@@ -1221,6 +1268,9 @@ class RiftTableRuntime:
         self.phase6_route_history: list[dict[str, Any]] = []
         self.dev_overlay_enabled: bool = False
         self.current_bgm_track: str = "BGM_LanruoTemple"
+        self.audio_event_log: list[dict[str, Any]] = []
+        self.earth_thorns_vfx: list[dict[str, Any]] = []
+        self._load_phase10_audio_assets()
         self.director_scale = 1.00
         self.hero_level = 1
         self.hero_xp = 0
@@ -1251,6 +1301,9 @@ class RiftTableRuntime:
         self.phase6_route_history: list[dict[str, Any]] = []
         self.dev_overlay_enabled: bool = False
         self.current_bgm_track: str = "BGM_LanruoTemple"
+        self.audio_event_log: list[dict[str, Any]] = []
+        self.earth_thorns_vfx: list[dict[str, Any]] = []
+        self._load_phase10_audio_assets()
         # Phase 9: Hide out-of-style low-poly gold chest during combat & switch 3 unified ink-wash chapter backdrops!
         if self.reward_altar_actor is not None:
             try:
@@ -1259,6 +1312,8 @@ class RiftTableRuntime:
                 pass
         is_nether = (self.wave_idx >= 3) and (not self.tutorial.is_active)
         is_mist = (self.wave_idx == 2) and (not self.tutorial.is_active)
+        if hasattr(self, "_switch_bgm_state"):
+            self._switch_bgm_state("ELITE" if is_mist else ("BOSS_P2" if self.boss_blood_moon_active else "NORMAL"))
         bg_act = self.actors.get("BG_LiaozhaiLanruoTemple") or self.actors.get("BG_LanruoCourtyardWall")
         if bg_act is not None:
             mc_bg = self._mesh_comp(bg_act)
@@ -2106,6 +2161,9 @@ class RiftTableRuntime:
         self.phase6_route_history: list[dict[str, Any]] = []
         self.dev_overlay_enabled: bool = False
         self.current_bgm_track: str = "BGM_LanruoTemple"
+        self.audio_event_log: list[dict[str, Any]] = []
+        self.earth_thorns_vfx: list[dict[str, Any]] = []
+        self._load_phase10_audio_assets()
         # Phase 9: Hide out-of-style low-poly gold chest during combat & switch 3 unified ink-wash chapter backdrops!
         if self.reward_altar_actor is not None:
             try:
@@ -2114,6 +2172,8 @@ class RiftTableRuntime:
                 pass
         is_nether = (self.wave_idx >= 3) and (not self.tutorial.is_active)
         is_mist = (self.wave_idx == 2) and (not self.tutorial.is_active)
+        if hasattr(self, "_switch_bgm_state"):
+            self._switch_bgm_state("ELITE" if is_mist else ("BOSS_P2" if self.boss_blood_moon_active else "NORMAL"))
         bg_act = self.actors.get("BG_LiaozhaiLanruoTemple") or self.actors.get("BG_LanruoCourtyardWall")
         if bg_act is not None:
             mc_bg = self._mesh_comp(bg_act)
@@ -3071,8 +3131,14 @@ class RiftTableRuntime:
             self.hero_thorns = min(18, getattr(self, "hero_thorns", 0) + 4)
             if hasattr(self, "phase7_build_telemetry"):
                 self.phase7_build_telemetry["earth_thorns_proc"] = self.phase7_build_telemetry.get("earth_thorns_proc", 0) + 1
+            if hasattr(self, "earth_thorns_vfx"):
+                self.earth_thorns_vfx.append({"src": self.hero_base_loc, "dst": enm["base_pos"], "life": 0.65, "max_life": 0.65})
             self._add_float_text(self.hero_base_loc, "玄土厚载! +4荆棘反伤", (0.90, 0.76, 0.42, 1.0), scale=2.8)
             self._emit_combat_event("PHASE9_EARTH_THORNS_PROC", hero_thorns=self.hero_thorns, hero_shield=self.hero_shield)
+        if prev_shd > 0 and enm["shield"] == 0:
+            self._play_sfx("SFX_ShieldBreak", pitch=1.0, vol=0.90)
+        if hasattr(self, "_play_element_sfx"):
+            self._play_element_sfx(elem)
         if self.boss_blood_moon_active and "BOSS" in enm["name"] and elem == "WATER":
             self.boss_blood_moon_suppressed = True
             if hasattr(self, "phase7_build_telemetry"):
@@ -3110,6 +3176,8 @@ class RiftTableRuntime:
         ):
             self.boss_enraged = True
             self.boss_blood_moon_active = True
+            if hasattr(self, "_switch_bgm_state"):
+                self._switch_bgm_state("BOSS_P2")
             enm["shield"] += 30
             enm["atk"] += 6
             enm["intent_type"] = "HEAVY"
@@ -4736,48 +4804,105 @@ class RiftTableHUD(unreal.HUD):
                 self.draw_line(lx, ly, nx, ny, unreal.LinearColor(1.0, 1.0, 1.0, 0.95), 2.2)
                 lx, ly = nx, ny
 
+        # Phase 10: Chapter Atmospheric Drifting Particles (Mist / Falling Ink-Leaves / Blood-Moon Embers)
+        t_now = float(sess.elapsed_time)
+        is_mist_ch = (sess.wave_idx == 2) and (not sess.tutorial.is_active)
+        is_nether_ch = (sess.wave_idx >= 3) and (not sess.tutorial.is_active)
+        for pi in range(14):
+            seed_x = ((pi * 173.0 + t_now * (22.0 if is_mist_ch else 12.0)) % (w + 80.0)) - 40.0
+            if is_mist_ch:
+                # Deep Mountain Mist: drifting jade-mist wisps & falling autumn ink-leaves!
+                py_m = 130.0 + ((pi * 97.0 + t_now * 28.0) % max(200.0, h - 380.0))
+                sway = math.sin(t_now * 2.2 + pi) * 18.0
+                self.draw_rect(unreal.LinearColor(0.32, 0.78, 0.68, 0.24), seed_x + sway, py_m, 10.0, 5.0)
+            elif is_nether_ch:
+                # Black Mountain Shrine: rising crimson ash embers!
+                py_e = h - 220.0 - ((pi * 83.0 + t_now * 36.0) % max(200.0, h - 320.0))
+                self.draw_rect(unreal.LinearColor(1.0, 0.32, 0.16, 0.45), seed_x, py_e, 5.0, 5.0)
+            else:
+                # Lanruo Temple: warm candle dust motes
+                py_d = h - 240.0 - ((pi * 71.0 + t_now * 16.0) % max(200.0, h - 340.0))
+                self.draw_rect(unreal.LinearColor(1.0, 0.84, 0.48, 0.26), seed_x, py_d, 4.0, 4.0)
+
+        # Phase 10: Five-Element Distinct Eastern Ink-Wash VFX Architecture!
         for sv in sess.slash_vfx:
             sc = self.project(sv["loc"])
             cx, cy = sc.x, sc.y
             prog = 1.0 - max(0.0, sv["life"] / max(0.01, sv["max_life"]))
-            # Smooth pop-in & gentle fade-out curve (no abrupt vanish!)
             alpha = min(1.0, prog * 4.5) * max(0.0, (1.0 - prog) ** 0.75)
             el = sv["elem"]
-            if el == "SHIELD":
-                vtex = sess.vfx_tex_cache.get("VFX_BaguaShield")
-                rot_deg = prog * 36.0
-                v_sz = 320.0 + prog * 140.0
-            elif el == "FIRE":
-                vtex = sess.vfx_tex_cache.get("VFX_SlashFire")
-                rot_deg = prog * 52.0
-                v_sz = 270.0 + prog * 230.0
-            elif el in {"WOOD", "WATER", "FROST"}:
-                vtex = sess.vfx_tex_cache.get("VFX_SlashWoodWater")
-                rot_deg = -prog * 64.0
-                v_sz = 270.0 + prog * 230.0
-            else:
+            if el == "METAL":
+                # Cold-Gold Triple Razor Sword-Qi Slashes + White-Gold Cross-Glint!
+                c_gold = unreal.LinearColor(0.95, 0.86, 0.56, alpha)
+                c_core = unreal.LinearColor(1.0, 0.99, 0.92, alpha)
+                span = 115.0 + prog * 85.0
+                for off in (-22.0, 0.0, 22.0):
+                    self.draw_line(cx - span, cy - span * 0.45 + off, cx + span, cy + span * 0.45 + off, c_gold, 4.8)
+                    self.draw_line(cx - span * 0.8, cy - span * 0.35 + off, cx + span * 0.8, cy + span * 0.35 + off, c_core, 1.8)
                 vtex = sess.vfx_tex_cache.get("VFX_SlashMetal")
-                rot_deg = (prog - 0.5) * 28.0
-                v_sz = 290.0 + prog * 240.0
+            elif el == "WOOD":
+                # Emerald-Jade Curving Vine Tendrils + Ink-Leaf Burst!
+                c_vine = unreal.LinearColor(0.24, 0.84, 0.52, alpha)
+                for k in range(5):
+                    ang = (k * 1.25) + prog * 1.8
+                    r0 = 28.0 + prog * 110.0
+                    self.draw_line(cx, cy, cx + math.cos(ang) * r0, cy + math.sin(ang) * r0, c_vine, 4.2)
+                    self.draw_rect(unreal.LinearColor(0.45, 0.96, 0.65, alpha), cx + math.cos(ang) * r0 - 5.0, cy + math.sin(ang) * r0 - 3.0, 10.0, 6.0)
+                vtex = sess.vfx_tex_cache.get("VFX_SlashWoodWater")
+            elif el in {"WATER", "FROST"}:
+                # Moon-White Concentric Ink-Water Ripples + Frost Crystal Shards!
+                c_wat = unreal.LinearColor(0.62, 0.92, 1.0, alpha)
+                for rr in (48.0 + prog * 90.0, 26.0 + prog * 62.0):
+                    for s in range(18):
+                        a0, a1 = 2.0 * math.pi * s / 18.0, 2.0 * math.pi * (s + 1) / 18.0
+                        self.draw_line(cx + math.cos(a0) * rr, cy + math.sin(a0) * rr * 0.65, cx + math.cos(a1) * rr, cy + math.sin(a1) * rr * 0.65, c_wat, 2.8)
+                vtex = sess.vfx_tex_cache.get("VFX_SlashWoodWater")
+            elif el == "FIRE":
+                # Vermilion-Cinnabar & Molten-Gold Flame Plume + Rising Cinders!
+                c_fire = unreal.LinearColor(0.96, 0.28, 0.14, alpha)
+                c_molt = unreal.LinearColor(1.0, 0.74, 0.22, alpha)
+                for k in range(6):
+                    ang = -math.pi * 0.85 + k * 0.34
+                    r_f = 55.0 + prog * 115.0
+                    self.draw_line(cx, cy, cx + math.cos(ang) * r_f, cy + math.sin(ang) * r_f, c_fire, 5.2)
+                    self.draw_rect(c_molt, cx + math.cos(ang) * (r_f * 1.1) - 4.0, cy + math.sin(ang) * (r_f * 1.1) - 4.0, 8.0, 8.0)
+                vtex = sess.vfx_tex_cache.get("VFX_SlashFire")
+            elif el == "EARTH":
+                # Ochre-Amber Ground Fissure Shockwave + Rock Fragments!
+                c_earth = unreal.LinearColor(0.86, 0.66, 0.28, alpha)
+                for k in range(6):
+                    ang = k * (math.pi / 3.0) + 0.2
+                    r_e = 45.0 + prog * 105.0
+                    self.draw_line(cx, cy + 20.0, cx + math.cos(ang) * r_e, cy + 20.0 + math.sin(ang) * r_e * 0.55, c_earth, 5.0)
+                    self.draw_rect(unreal.LinearColor(0.62, 0.48, 0.26, alpha), cx + math.cos(ang) * r_e - 6.0, cy + 14.0 + math.sin(ang) * r_e * 0.55, 12.0, 10.0)
+                vtex = sess.vfx_tex_cache.get("VFX_BaguaShield")
+            else:
+                vtex = sess.vfx_tex_cache.get("VFX_BaguaShield" if el == "SHIELD" else "VFX_SlashMetal")
+            rot_deg = prog * 48.0
+            v_sz = 260.0 + prog * 210.0
 
             if vtex is not None:
                 self.draw_texture(
-                    vtex,
-                    cx - v_sz * 0.5,
-                    cy - v_sz * 0.52,
-                    v_sz,
-                    v_sz,
-                    0.0,
-                    0.0,
-                    1.0,
-                    1.0,
-                    unreal.LinearColor(alpha, alpha, alpha, alpha),
-                    unreal.BlendMode.BLEND_ADDITIVE,
-                    1.0,
-                    False,
-                    rot_deg,
-                    unreal.Vector2D(0.5, 0.5),
+                    vtex, cx - v_sz * 0.5, cy - v_sz * 0.52, v_sz, v_sz,
+                    0.0, 0.0, 1.0, 1.0, unreal.LinearColor(alpha, alpha, alpha, alpha),
+                    unreal.BlendMode.BLEND_ADDITIVE, 1.0, False, rot_deg, unreal.Vector2D(0.5, 0.5),
                 )
+
+        # Phase 10: Directional Earth Thorns Counterplay VFX (Rock-Armor Gather -> Spiky Counter Thrust!)
+        kept_et = []
+        for et in getattr(sess, "earth_thorns_vfx", []):
+            et["life"] -= 0.016
+            if et["life"] > 0.0:
+                p_et = 1.0 - (et["life"] / max(0.01, et["max_life"]))
+                a_et = max(0.0, 1.0 - p_et)
+                s0, s1 = self.project(et["src"]), self.project(et["dst"])
+                tx = s0.x + (s1.x - s0.x) * min(1.0, p_et * 1.4)
+                ty = s0.y + (s1.y - s0.y) * min(1.0, p_et * 1.4)
+                self.draw_line(s0.x, s0.y, tx, ty, unreal.LinearColor(0.92, 0.72, 0.30, a_et), 6.0)
+                self.draw_rect(unreal.LinearColor(1.0, 0.86, 0.44, a_et), tx - 10.0, ty - 10.0, 20.0, 20.0)
+                kept_et.append(et)
+        if hasattr(sess, "earth_thorns_vfx"):
+            sess.earth_thorns_vfx = kept_et
 
         # Phase 4D Visual Polish: Persistent Hero Bagua Shield Halo + Mirror Ward Ring + Blood-Moon Vignette!
         if sess.boss_blood_moon_active and sess.phase in {"PLAYER_TURN", "ENEMY_TURN"}:
@@ -4904,6 +5029,10 @@ class RiftTableHUD(unreal.HUD):
             sy = max(196.0, min(h - 335.0, scr.y))
             is_hov = (sess.hovered_enemy_slot == enm["slot"])
             tint = unreal.LinearColor(1.12, 1.06, 0.95, 1.0) if (is_hov or sess.selected_hand_idx is not None) else unreal.LinearColor(1.0, 1.0, 1.0, 1.0)
+            # Phase 10: Heavy-Attack Threat Telegraph Halo (explicit danger cue before enemy strikes!)
+            if enm.get("intent_type") == "HEAVY" or int(enm.get("intent_val", 0)) >= 16:
+                th_a = 0.55 + 0.35 * math.sin(sess.elapsed_time * 7.0)
+                self.draw_rect(unreal.LinearColor(0.95, 0.16, 0.14, th_a * 0.35), sx - bw * 0.5 - 6.0, sy - 66.0, bw + 12.0, bh + 12.0)
             self._draw_ui_tex("UI_Frame_EnemyPlaque", sx - bw * 0.5, sy - 60.0, bw, bh, tint)
 
             # Name + Chapter + HP/Shield
