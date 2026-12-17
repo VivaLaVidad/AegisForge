@@ -690,6 +690,10 @@ class RiftTableRuntime:
         self.bonus_card_dmg = 0
         self.boss_enraged = False
         self.boss_blood_moon_active = False
+        self.boss_blood_moon_suppressed = False
+        self.phase6_fire_refund_used = False
+        self.phase6_woodwater_proc_used = False
+        self.phase6_route_history: list[dict[str, Any]] = []
 
         # Level-Up XP + LOL Hextech ARAM 3-Choice Augment State
         self.hero_level = 1
@@ -1205,6 +1209,10 @@ class RiftTableRuntime:
         self.bonus_card_dmg = 0
         self.boss_enraged = False
         self.boss_blood_moon_active = False
+        self.boss_blood_moon_suppressed = False
+        self.phase6_fire_refund_used = False
+        self.phase6_woodwater_proc_used = False
+        self.phase6_route_history: list[dict[str, Any]] = []
         self.director_scale = 1.00
         self.hero_level = 1
         self.hero_xp = 0
@@ -1227,6 +1235,10 @@ class RiftTableRuntime:
         self.bag_items_used_this_run = 0
         self.boss_enraged = False
         self.boss_blood_moon_active = False
+        self.boss_blood_moon_suppressed = False
+        self.phase6_fire_refund_used = False
+        self.phase6_woodwater_proc_used = False
+        self.phase6_route_history: list[dict[str, Any]] = []
         # Phase 4D Chapter Atmosphere & Backdrop Swap: Wave 4-5 shifts to Black Mountain Netherworld Shrine!
         is_nether = (self.wave_idx >= 3) and (not self.tutorial.is_active)
         bg_act = self.actors.get("BG_LiaozhaiLanruoTemple") or self.actors.get("BG_LanruoCourtyardWall")
@@ -2064,6 +2076,10 @@ class RiftTableRuntime:
         self.discard_pile = []
         self.boss_enraged = False
         self.boss_blood_moon_active = False
+        self.boss_blood_moon_suppressed = False
+        self.phase6_fire_refund_used = False
+        self.phase6_woodwater_proc_used = False
+        self.phase6_route_history: list[dict[str, Any]] = []
         # Phase 4D Chapter Atmosphere & Backdrop Swap: Wave 4-5 shifts to Black Mountain Netherworld Shrine!
         is_nether = (self.wave_idx >= 3) and (not self.tutorial.is_active)
         bg_act = self.actors.get("BG_LiaozhaiLanruoTemple") or self.actors.get("BG_LanruoCourtyardWall")
@@ -2112,8 +2128,42 @@ class RiftTableRuntime:
                 enm["intent_type"] = "ATK"
                 enm["intent_val"] = enm["atk"]
 
+    def resolve_map_route_node(self, node_type: str) -> dict[str, Any]:
+        """Phase 6 Stage C: Real gameplay consequences for 10-layer Roguelike map nodes."""
+        nt = str(node_type).upper()
+        outcome: dict[str, Any] = {"node_type": nt}
+        if nt == "ELITE":
+            self.gold += 25
+            self.hero_max_hp += 4
+            self.hero_hp = min(self.hero_max_hp, self.hero_hp + 4)
+            outcome.update({"gold_gain": 25, "max_hp_gain": 4})
+        elif nt == "EVENT":
+            # Blood-Pact Risk/Reward: sacrifice 6 HP for +18 gold and +1 weapon forge level!
+            self.hero_hp = max(1, self.hero_hp - 6)
+            self.gold += 18
+            self.forge_level += 1
+            outcome.update({"hp_cost": 6, "gold_gain": 18, "forge_level": self.forge_level})
+        elif nt == "SPRING":
+            before = self.hero_hp
+            self.hero_hp = min(self.hero_max_hp, self.hero_hp + 22)
+            self.bag_items["HEAL_PILL"] = self.bag_items.get("HEAL_PILL", 0) + 1
+            outcome.update({"healed": self.hero_hp - before, "heal_pill_count": self.bag_items["HEAL_PILL"]})
+        elif nt == "SHOP":
+            if self.gold >= 15:
+                self.gold -= 15
+                self.forge_level += 1
+                outcome.update({"gold_spent": 15, "forge_level": self.forge_level})
+            else:
+                outcome.update({"gold_spent": 0, "note": "INSUFFICIENT_GOLD"})
+        self.phase6_route_history.append(outcome)
+        self._emit_combat_event("PHASE6_MAP_NODE_RESOLVED", **outcome)
+        return outcome
+
     def _begin_player_turn(self) -> None:
         self.phase = "PLAYER_TURN"
+        self.boss_blood_moon_suppressed = False
+        self.phase6_fire_refund_used = False
+        self.phase6_woodwater_proc_used = False
         bonus_en = 1 if any(c["id"] == "XIAOQIAN" for c in self.companions) else 0
         self.energy = self.max_energy + bonus_en
         self.hero_shield = 10 if (self._has_relic("TAIJI_MIRROR") and self.turn_num == 1) else 0
@@ -2947,6 +2997,28 @@ class RiftTableRuntime:
         enm["shield"] -= absorbed
         hp_loss = amount - absorbed
         enm["hp"] = max(0, enm["hp"] - hp_loss)
+        # Phase 6 Stage C: Build Archetype Deepening (Metal Shield-Break Counter & Fire Burn Energy Refund)
+        if prev_shd > 0 and enm["shield"] == 0 and elem == "METAL" and enm["hp"] > 0:
+            enm["hp"] = max(0, enm["hp"] - 8)
+            self.hero_shield += 4
+            self._add_float_text(enm["base_pos"], "金系碎甲追击! +8穿甲 / +4盾", (1.0, 0.88, 0.42, 1.0), scale=3.1)
+            self._emit_combat_event("PHASE6_METAL_SHATTER_COUNTER", enemy=enm["name"], bonus_dmg=8, shield_gain=4)
+        if elem == "FIRE" and "BURN" in enm.get("statuses", set()) and not self.phase6_fire_refund_used:
+            self.phase6_fire_refund_used = True
+            self.energy = min(self.max_energy + 2, self.energy + 1)
+            self._add_float_text(self.hero_base_loc, "火系离火丹炉! +1能量", (1.0, 0.52, 0.22, 1.0), scale=2.9)
+            self._emit_combat_event("PHASE6_FIRE_BURN_REFUND", enemy=enm["name"], energy_after=self.energy)
+        if elem in {"WOOD", "WATER"} and not self.phase6_woodwater_proc_used and ("WOOD" in enm.get("statuses", set()) or "FROST" in enm.get("statuses", set())):
+            self.phase6_woodwater_proc_used = True
+            self.hero_hp = min(self.hero_max_hp, self.hero_hp + 4)
+            self._draw_cards(1)
+            self._add_float_text(self.hero_base_loc, "木水青莲玉露! +4血 / +1牌", (0.35, 0.96, 0.80, 1.0), scale=2.9)
+            self._emit_combat_event("PHASE6_WOODWATER_SUSTAIN", hero_hp=self.hero_hp, hand_size=len(self.hand))
+        if self.boss_blood_moon_active and "BOSS" in enm["name"] and elem == "WATER":
+            self.boss_blood_moon_suppressed = True
+            self._add_float_text(enm["base_pos"], "寒水镇压血月! 本回合回血中断!", (0.40, 0.88, 1.0, 1.0), scale=3.0)
+            self._emit_combat_event("PHASE6_BLOOD_MOON_SUPPRESSED", by_element="WATER")
+
         # Painted Skin Demon active mechanic: shattering her disguised skin shield triggers +15 bonus True Damage!
         if prev_shd > 0 and enm["shield"] == 0 and enm.get("disguised") and enm["hp"] > 0:
             enm["disguised"] = False
@@ -3516,13 +3588,17 @@ class RiftTableRuntime:
                     }
                 self.discard_pile.append("CARD_CursedPaper")
                 self._add_float_text(self.hero_base_loc, "冥纸缠手! 弃牌堆塞入1张【阴司冥纸】!", (0.85, 0.65, 1.0, 1.0), 2.8)
-            # Phase 4D Boss Blood-Moon Rule: living summoned/revived Wraith heals Boss +8 HP each turn!
+            # Phase 4D/6 Boss Blood-Moon Rule: living summoned Wraith heals Boss +8 HP unless suppressed by Water/Frost!
             if self.boss_blood_moon_active and "BOSS" not in enm["name"]:
                 boss_e = next((b for b in self._living_enemies() if "BOSS" in b["name"]), None)
                 if boss_e is not None and boss_e["hp"] < boss_e["max_hp"]:
-                    boss_e["hp"] = min(boss_e["max_hp"], boss_e["hp"] + 8)
-                    self._spawn_impact_fx(boss_e["base_pos"], "WOOD")
-                    self._add_float_text(boss_e["base_pos"], "血月献祭 +8生命! (先斩鬼卒!)", (1.0, 0.35, 0.45, 1.0), 2.7)
+                    if self.boss_blood_moon_suppressed or "FROST" in boss_e.get("statuses", set()):
+                        self._add_float_text(boss_e["base_pos"], "血月受水系镇压! 回血失效!", (0.42, 0.90, 1.0, 1.0), 2.7)
+                        self._emit_combat_event("PHASE6_BLOOD_MOON_HEAL_BLOCKED", boss_hp=boss_e["hp"])
+                    else:
+                        boss_e["hp"] = min(boss_e["max_hp"], boss_e["hp"] + 8)
+                        self._spawn_impact_fx(boss_e["base_pos"], "WOOD")
+                        self._add_float_text(boss_e["base_pos"], "血月献祭 +8生命! (用水系或先斩鬼卒!)", (1.0, 0.35, 0.45, 1.0), 2.7)
             dmg = int(enm["intent_val"])
             if "FROST" in enm["statuses"]:
                 dmg = max(4, int(round(dmg * 0.7)))
