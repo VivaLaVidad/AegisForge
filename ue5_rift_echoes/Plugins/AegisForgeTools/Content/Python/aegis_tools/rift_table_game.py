@@ -28,7 +28,12 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-import unreal
+try:
+    import unreal
+    _IS_HEADLESS_UNREAL = False
+except ImportError:
+    from aegis_tools import _headless_unreal_shim as unreal  # type: ignore[no-redef]
+    _IS_HEADLESS_UNREAL = True
 
 _REPO_ROOT = str(Path(__file__).resolve().parents[6])
 if _REPO_ROOT not in sys.path:
@@ -337,9 +342,31 @@ PACT_FORGE_POOL = ["CARD_PactForge_Storm", "CARD_PactForge_Phoenix", "CARD_PactF
 class RiftTableRuntime:
     """High-juice 60-FPS tabletop roguelike + Live AI Agent / AIGC Forge runtime inside UE 5.9 PIE."""
 
-    def __init__(self, pc: unreal.PlayerController) -> None:
+    def __init__(self, pc: unreal.PlayerController, *, level_spec_path: Path | None = None) -> None:
         self.pc = pc
         self.world = pc.get_world()
+        self.level_spec: dict[str, Any] | None = None
+        if level_spec_path is not None and Path(level_spec_path).is_file():
+            self.level_spec = json.loads(Path(level_spec_path).read_text(encoding="utf-8"))
+        else:
+            w_name = ""
+            try:
+                w_name = str(self.world.get_name()) if self.world is not None else ""
+            except Exception:
+                w_name = ""
+            if "Lanruo" in w_name:
+                default_spec = Path(_REPO_ROOT) / "artifacts" / "phase3_playable_vertical_slice" / "generated_level_spec.json"
+                if default_spec.is_file():
+                    self.level_spec = json.loads(default_spec.read_text(encoding="utf-8"))
+        enc_cfg = (self.level_spec or {}).get("encounter_config") or {}
+        raw_w_idx = enc_cfg.get("wave_indices")
+        if isinstance(raw_w_idx, list) and raw_w_idx:
+            mapped = [WAVES_CONFIG[int(i)] for i in raw_w_idx if 0 <= int(i) < len(WAVES_CONFIG)]
+            self.active_waves: list[dict[str, Any]] = mapped or list(WAVES_CONFIG)
+        else:
+            self.active_waves = list(WAVES_CONFIG)
+        self.combat_event_seq: int = 0
+        self.combat_events: list[dict[str, Any]] = []
         self.content_registry = _CONTENT_REGISTRY
         self.release_load_result: ReleaseLoadResult = _ensure_release_loaded(force_reload=True)
         self.active_release_id: str = self.release_load_result.active_release_id or "UNVERIFIED"
@@ -448,7 +475,13 @@ class RiftTableRuntime:
         self.hero_actor = self.actors.get("HERO_PAWN")
         self.hero_sword_actor = self.actors.get("GEAR_HeroSword")
         self.hero_is_hd25d = bool(self.hero_actor and not hasattr(self.hero_actor, "skeletal_mesh_component"))
-        self.hero_base_loc = unreal.Vector(-320.0, 10.0, 182.0 if self.hero_is_hd25d else 1.0)
+        spec_ps = ((self.level_spec or {}).get("player_spawn") or {}).get("position")
+        if self.hero_actor is not None:
+            self.hero_base_loc = self.hero_actor.get_actor_location()
+        elif isinstance(spec_ps, dict) and all(k in spec_ps for k in ("x", "y", "z")):
+            self.hero_base_loc = unreal.Vector(float(spec_ps["x"]), float(spec_ps["y"]), float(spec_ps["z"]))
+        else:
+            self.hero_base_loc = unreal.Vector(-320.0, 10.0, 182.0 if self.hero_is_hd25d else 1.0)
         self.hero_base_scale = (3.40, 3.40) if self.hero_is_hd25d else (1.40, 1.40)
         self.enemy_pedestals = {i: self.actors.get(f"PED_ENEMY_{i}") for i in range(3)}
         self.wx_orbs = {
@@ -460,6 +493,9 @@ class RiftTableRuntime:
         }
         self.bell_actor = self.actors.get("ACT_EndTurnBell")
         self.anvil_actor = self.actors.get("ACT_ForgeAnvil")
+        self.deck_stack_actor = self.actors.get("PROP_DeckStack")
+        self.reward_altar_actor = self.actors.get("ACT_RewardAltar")
+        self.exit_gate_actor = self.actors.get("ACT_ExitGate")
         self.impact_light = self.actors.get("FX_ImpactLight")
         self.projectile_orb = self.actors.get("FX_ProjectileOrb")
         self.shockwave_ring = self.actors.get("FX_ShockwaveRing")
@@ -529,7 +565,7 @@ class RiftTableRuntime:
         self.wallwalk_used_this_turn = False
         # === 6-Point Golden Roguelike Overhaul State ===
         self.archetype_idx = 0
-        self.calamity_tier = 0
+        self.calamity_tier = int(((self.level_spec or {}).get("encounter_config") or {}).get("starting_calamity_tier", 0))
         self.max_calamity_unlocked = 5  # Allow trying any Calamity tier (0..5) or climbing naturally!
         self.gold = 65
         self.hero_thorns = 0
@@ -852,15 +888,93 @@ class RiftTableRuntime:
             }
         )
 
+    def _emit_combat_event(self, event_type: str, **payload: Any) -> dict[str, Any]:
+        self.combat_event_seq += 1
+        ev: dict[str, Any] = {
+            "seq": self.combat_event_seq,
+            "type": event_type,
+            "ts": round(float(self.elapsed_time), 4),
+            "phase": self.phase,
+            "wave_idx": self.wave_idx,
+            "turn_num": self.turn_num,
+            **payload,
+        }
+        self.combat_events.append(ev)
+        return ev
+
+    def _enter_defeat(self, killer_name: str = "") -> None:
+        if self.phase == "DEFEAT":
+            return
+        self.hero_hp = 0
+        self.phase = "DEFEAT"
+        self.flying_card = None
+        self.hero_dash = None
+        self.action_queue = []
+        self.action_queue_timer = 0.0
+        self.enemy_turn_queue = []
+        self.enemy_turn_timer = 0.0
+        self.bagua_barrage_queue = []
+        self.bagua_barrage_timer = 0.0
+        self.hex_choices = []
+        self.selected_hand_idx = None
+        self.dragging_card_idx = None
+        self.fusion_mode = False
+        self.fusion_first_idx = None
+        self._show_banner("UI_Banner_Defeat", 999.0)
+        self._emit_combat_event(
+            "RUN_DEFEAT",
+            killer_name=killer_name,
+            hero_hp=0,
+            hero_shield=self.hero_shield,
+        )
+
+    def trigger_scene_interaction(self, actor_label: str) -> bool:
+        """Execute runtime gameplay interaction bound to a 3D LevelSpec scene interaction actor."""
+        if actor_label == "ACT_EndTurnBell":
+            if self.phase in {"PLAYER_TURN", "VICTORY", "DEFEAT"} and self.flying_card is None:
+                self.end_player_turn()
+                return True
+            return False
+        if actor_label == "ACT_ForgeAnvil":
+            if self.phase == "PLAYER_TURN" and self.is_unlocked("forge"):
+                self.upgrade_hero_weapon()
+                return True
+            return False
+        if actor_label == "PROP_DeckStack":
+            if self.phase in {"PLAYER_TURN", "ENEMY_TURN", "END_RESOLVE"}:
+                self.pile_view_mode = "DRAW" if self.pile_view_mode is None else None
+                return True
+            return False
+        if actor_label == "ACT_RewardAltar":
+            if self.phase == "REWARD" and self.reward_choices:
+                self._pick_reward(0)
+                return True
+            return False
+        if actor_label == "ACT_ExitGate":
+            if self.phase == "ACT_MAP":
+                reach = sorted(self.get_reachable_node_ids())
+                if reach:
+                    self.enter_act_node(reach[0])
+                    return True
+            return False
+        return False
+
     def _show_banner(self, banner_id: str, duration: float = 1.8) -> None:
         self.banner_active = banner_id
         self.banner_timer = duration
 
     def start_new_run(self, open_class_select: bool = True) -> None:
         self.wave_idx = 0
+        self.turn_num = 1
         self.forged_count = 0
         self.forge_charge = 0
         self.max_energy = 3
+        self.energy = 3
+        self.combo_mult = 1.0
+        self.combo_flash = 0.0
+        self.temper_mult = 1.0
+        self.reaction_refunds = 0
+        self.last_turn_elements = []
         self.bonus_card_dmg = 0
         self.boss_enraged = False
         self.director_scale = 1.00
@@ -880,6 +994,9 @@ class RiftTableRuntime:
         self.slash_vfx = []
         self.mulligan_used_this_turn = False
         self.sword_flight = None
+        self.flying_card = None
+        self.hero_dash = None
+        self.hitstop_timer = 0.0
         self.vfx_burst_timer = 0.0
         self.demon_taunt_text = ""
         self.demon_taunt_timer = 0.0
@@ -893,18 +1010,41 @@ class RiftTableRuntime:
         self.judge_mark_turns = 0
         self.entangled_card_idx = None
         self.wallwalk_used_this_turn = False
+        self.hero_shield = 0
         self.hero_thorns = 0
         self.first_strike_used_this_turn = False
         self.shift_weak_next = False
         self.shift_used_this_turn = False
         self.manual_retain_idx = None
         self.card_elem_overrides = {}
+        self.selected_hand_idx = None
+        self.hovered_card_idx = None
+        self.hovered_reward_idx = None
+        self.hovered_enemy_slot = None
         self.dragging_card_idx = None
         self.drag_moved = False
+        self.fusion_mode = False
+        self.fusion_first_idx = None
         self.pile_view_mode = None
         self.action_queue = []
         self.action_queue_timer = 0.0
+        self.enemy_turn_queue = []
+        self.enemy_turn_timer = 0.0
         self.deck_pick_mode = None
+        self.master_deck = []
+        self.draw_pile = []
+        self.hand = []
+        self.discard_pile = []
+        self.enemies = []
+        self.reward_choices = []
+        self.relics = []
+        self.combat_event_seq = 0
+        self.combat_events = []
+        base_arch = ARCHETYPES[max(0, min(len(ARCHETYPES) - 1, int(self.archetype_idx)))]
+        self.hero_max_hp = int(base_arch["hp"])
+        self.hero_hp = self.hero_max_hp
+        self.hero_display_hp = float(self.hero_max_hp)
+        self.gold = int(base_arch["gold"])
         self.act_map = generate_10_layer_act_map()
         self.current_node_id = None
         self.current_layer = -1
@@ -1412,6 +1552,9 @@ class RiftTableRuntime:
             self._sync_bagua_orbs()
 
     def _step_bagua_barrage(self, dt: float) -> None:
+        if self.phase in {"DEFEAT", "VICTORY"}:
+            self.bagua_barrage_queue = []
+            return
         if not self.bagua_barrage_queue:
             return
         self.bagua_barrage_timer -= dt
@@ -1518,7 +1661,8 @@ class RiftTableRuntime:
 
         # Determine return phase: if all enemies dead -> WAVE_CLEAR, else stay in PLAYER_TURN!
         ret_phase = "WAVE_CLEAR" if not self._living_enemies() else "PLAYER_TURN"
-        if leveled_up:
+        allow_hex = bool(((self.level_spec or {}).get("reward_config") or {}).get("grant_hex_on_level_up", True))
+        if leveled_up and allow_hex:
             self._add_float_text(self.hero_base_loc, f"英雄升级 Lv.{self.hero_level}! +20生命!", (1.0, 0.92, 0.35, 1.0), 3.6)
             return self._trigger_hex_choice(f"英雄升至 Lv.{self.hero_level} · 必选海克斯强化！", ret_phase)
 
@@ -1556,7 +1700,17 @@ class RiftTableRuntime:
             if ped:
                 ped.set_actor_location(unreal.Vector(340.0, 0.0, -520.0), False, False)
 
-        wave_cfg = WAVES_CONFIG[idx]
+        waves_src = self.active_waves or WAVES_CONFIG
+        wave_cfg = waves_src[min(max(0, idx), len(waves_src) - 1)]
+        spec_enemy_pos: dict[int, tuple[float, float, float]] = {}
+        for esp in (self.level_spec or {}).get("enemy_spawns") or []:
+            pos_d = esp.get("position") or {}
+            if esp.get("enemy_slot") is not None and all(k in pos_d for k in ("x", "y", "z")):
+                spec_enemy_pos[int(esp["enemy_slot"])] = (
+                    float(pos_d["x"]),
+                    float(pos_d["y"]),
+                    float(pos_d["z"]),
+                )
         self.wave_quote = str(wave_cfg.get("lore_quote", ""))
         self.wave_quote_timer = 7.5 if self.wave_quote else 0.0
         self.wave_unlock_hint = str(wave_cfg.get("unlock_hint", ""))
@@ -1566,7 +1720,7 @@ class RiftTableRuntime:
             slot = spec["slot"]
             e_act = self.enemy_actors.get(slot)
             ped = self.enemy_pedestals.get(slot)
-            bx, by, bz = spec["base_pos"]
+            bx, by, bz = spec_enemy_pos.get(slot, tuple(spec["base_pos"]))
             is_hd25d = bool(e_act and not hasattr(e_act, "skeletal_mesh_component"))
             is_boss = ("BOSS" in spec["name"])
             stand_z = (232.0 if is_boss else 176.0) if is_hd25d else bz
@@ -1632,8 +1786,9 @@ class RiftTableRuntime:
 
         self.draw_pile = list(self.master_deck)
         random.shuffle(self.draw_pile)
-        # Wave 1 Turn 1 Onboarding Guarantee: put 1 real SHIELD card + 1 real archetype ATTACK card at top of draw pile
-        if idx == 0:
+        # Wave 1 Turn 1 Onboarding Guarantee (respecting LevelSpec encounter_config)
+        guar_w1 = bool(((self.level_spec or {}).get("encounter_config") or {}).get("guaranteed_wave1_shield_and_attack", True))
+        if idx == 0 and guar_w1:
             self.draw_pile = select_wave1_guaranteed_cards(self.draw_pile)
         self.hand = []
         self.discard_pile = []
@@ -1848,7 +2003,11 @@ class RiftTableRuntime:
 
     def fuse_two_hand_cards(self, idx_a: int, idx_b: int) -> None:
         """AI-Native 2-Card Synthesis: Fuse ANY 2 cards in hand via FastAPI Agent -> CRN -> Runtime GPU Card PNG!"""
-        if idx_a == idx_b or idx_a >= len(self.hand) or idx_b >= len(self.hand):
+        if self.phase != "PLAYER_TURN" or self.flying_card is not None:
+            self.fusion_mode = False
+            self.fusion_first_idx = None
+            return
+        if idx_a == idx_b or idx_a < 0 or idx_b < 0 or idx_a >= len(self.hand) or idx_b >= len(self.hand):
             self.fusion_mode = False
             self.fusion_first_idx = None
             return
@@ -2143,6 +2302,7 @@ class RiftTableRuntime:
         crit_chance = 0.30 if self._has_hex("HEX_JEWELED") else 0.0
         has_cinnabar = self._has_relic("CINNABAR_PEN")
         has_exec = self._has_hex("HEX_EXECUTIONER")
+        resolved_targets_meta: list[dict[str, Any]] = []
         for enm in targets:
             if elem in {"METAL", "ELECTRO"}:
                 self._add_lightning_bolt(self.hero_base_loc, enm["base_pos"], (1.0, 0.90, 0.42, 1.0))
@@ -2229,6 +2389,20 @@ class RiftTableRuntime:
                     self._add_float_text(self.hero_base_loc, "破防撕毁生死簿!! 勾魂解除!", (0.42, 1.0, 0.72, 1.0), 3.2)
                 if kres["executioner_bonus_applied"]:
                     self._add_float_text(enm["base_pos"], "海克斯处决 +18真伤!", (1.0, 0.42, 0.82, 1.0), 3.2)
+            resolved_targets_meta.append(
+                {
+                    "slot": enm["slot"],
+                    "label": enm.get("label", f"ENEMY_SLOT_{enm['slot']}"),
+                    "name": enm.get("name", ""),
+                    "hp_before": _hp_before,
+                    "hp_after": int(enm["hp"]),
+                    "shield_before": _shd_before,
+                    "shield_after": int(enm["shield"]),
+                    "burn_stacks": int(enm.get("burn_stacks", 0)),
+                    "reaction_kind": kres.get("reaction_kind"),
+                    "killed": int(enm["hp"]) <= 0,
+                }
+            )
             if enm["hp"] > 0:
                 self._sync_enemy_tint(enm)
 
@@ -2278,12 +2452,33 @@ class RiftTableRuntime:
             and self._living_enemies()
         ):
             self.echo_used_this_turn = True
+            self._emit_combat_event(
+                "CARD_IMPACT_RESOLVED",
+                card_id=str(card.get("card_id", "")),
+                targets=resolved_targets_meta,
+                hero_hp=self.hero_hp,
+                hero_shield=self.hero_shield,
+                energy=self.energy,
+                combo_mult=self.combo_mult,
+                echo_cast=False,
+            )
             self._add_float_text(self.hero_base_loc, "裂隙回响 · 双重施法!!", (0.86, 0.58, 1.0, 1.0), 3.4)
             self._resolve_card_impact(card, target_enemy if (target_enemy and target_enemy["hp"] > 0) else self._living_enemies()[0])
             return
 
         if self.phase != "HEX_CHOICE" and not self._living_enemies():
             self._on_wave_cleared()
+
+        self._emit_combat_event(
+            "CARD_IMPACT_RESOLVED",
+            card_id=str(card.get("card_id", "")),
+            targets=resolved_targets_meta,
+            hero_hp=self.hero_hp,
+            hero_shield=self.hero_shield,
+            energy=self.energy,
+            combo_mult=self.combo_mult,
+            echo_cast=bool(self.echo_used_this_turn),
+        )
 
     def _damage_enemy(self, enm: dict[str, Any], amount: int, elem: str, suffix: str = "", big: bool = False) -> None:
         if amount > self.stats["max_single_dmg"]:
@@ -2361,20 +2556,33 @@ class RiftTableRuntime:
         if self.phase == "HEX_CHOICE":
             self.hex_return_phase = "WAVE_CLEAR"
             return
-        self.forge_ore += 2
         self._finish_wave_clear_transition()
 
     def _finish_wave_clear_transition(self) -> None:
-        is_final_boss = (self.current_layer >= len(self.act_map) - 1) if self.act_map else (self.wave_idx >= len(WAVES_CONFIG) - 1)
+        if self.phase in {"VICTORY", "DEFEAT", "REWARD"}:
+            return
+        rew_cfg = (self.level_spec or {}).get("reward_config") or {}
+        ore_bonus = int(rew_cfg.get("bonus_ore", 2))
+        self.forge_ore += ore_bonus
+        waves_total = len(self.active_waves or WAVES_CONFIG)
+        is_final_boss = (self.current_layer >= len(self.act_map) - 1) if self.act_map else (self.wave_idx >= waves_total - 1)
         if is_final_boss:
             self.phase = "VICTORY"
             self.max_calamity_unlocked = min(len(CALAMITY_TIERS) - 1, max(self.max_calamity_unlocked, self.calamity_tier + 1))
             self._show_banner("UI_Banner_Victory", 999.0)
             self._play_sfx("SFX_ComboCrit", pitch=1.12, vol=1.0)
+            self._emit_combat_event(
+                "RUN_VICTORY",
+                hero_hp=self.hero_hp,
+                gold=self.gold,
+                forge_ore=self.forge_ore,
+                ore_bonus=ore_bonus,
+            )
             return
 
         cur_nd = self._find_act_node(self.current_node_id) if self.current_node_id else None
-        gold_gain = 65 if (cur_nd and cur_nd["type"] == "ELITE") else 38
+        normal_gold = int(rew_cfg.get("victory_gold", 38))
+        gold_gain = max(65, normal_gold + 20) if (cur_nd and cur_nd["type"] == "ELITE") else normal_gold
         self.gold += gold_gain
         self._add_float_text(self.hero_base_loc, f"+{gold_gain} 铜钱!", (1.0, 0.88, 0.34, 1.0), 3.0)
 
@@ -2382,9 +2590,18 @@ class RiftTableRuntime:
         self.hand = []
         self._show_banner("UI_Banner_Reward", 999.0)
         self._play_sfx("SFX_ComboCrit", pitch=1.04, vol=0.90)
-        picks = random.sample(REWARD_POOL, 3)
+        n_picks = max(1, min(len(REWARD_POOL), int(rew_cfg.get("grant_card_reward_choices", 3))))
+        picks = random.sample(REWARD_POOL, n_picks)
         pact_cid = PACT_FORGE_POOL[self.forged_count % len(PACT_FORGE_POOL)]
         self.reward_choices = picks + [pact_cid]
+        self._emit_combat_event(
+            "WAVE_CLEARED",
+            gold_gain=gold_gain,
+            gold_after=self.gold,
+            ore_bonus=ore_bonus,
+            forge_ore_after=self.forge_ore,
+            reward_choices=list(self.reward_choices),
+        )
 
     def _pick_reward(self, reward_idx: int) -> None:
         if self.phase != "REWARD":
@@ -2586,9 +2803,20 @@ class RiftTableRuntime:
         if ev["kind"] == "BURN":
             enm = ev["enemy"]
             if enm["hp"] > 0 and int(enm.get("burn_stacks", 0)) > 0:
+                hp_b = int(enm["hp"])
                 b_dmg = int(enm["burn_stacks"])
                 enm["burn_stacks"] = max(0, int(b_dmg * 0.7))
                 self._damage_enemy(enm, b_dmg, "FIRE", f" 业火灼烧({b_dmg})")
+                self._emit_combat_event(
+                    "BURN_DOT_RESOLVED",
+                    enemy_slot=enm["slot"],
+                    enemy_label=enm.get("label", f"ENEMY_SLOT_{enm['slot']}"),
+                    enemy_name=enm.get("name", ""),
+                    burn_dmg=b_dmg,
+                    hp_before=hp_b,
+                    hp_after=int(enm["hp"]),
+                    burn_stacks_after=int(enm["burn_stacks"]),
+                )
                 self.action_queue_timer = 0.30
             else:
                 self.action_queue_timer = 0.02
@@ -2624,10 +2852,15 @@ class RiftTableRuntime:
             self._on_wave_cleared()
 
     def _step_enemy_turn(self, dt: float) -> None:
+        if self.phase != "ENEMY_TURN":
+            return
         self.enemy_turn_timer -= dt
         if self.enemy_turn_timer > 0.0:
             return
         if not self.enemy_turn_queue:
+            if not self._living_enemies():
+                self._on_wave_cleared()
+                return
             self.turn_num += 1
             self._begin_player_turn()
             return
@@ -2640,6 +2873,20 @@ class RiftTableRuntime:
         # Broken / Stunned enemies SKIP their deadly attack!
         if enm.get("broken") or enm.get("intent_type") == "STUNNED":
             self._add_float_text(enm["base_pos"], "眩晕! 跳过本回合!", (1.0, 0.84, 0.30, 1.0), 3.0)
+            self._emit_combat_event(
+                "ENEMY_ACTION_RESOLVED",
+                enemy_slot=enm["slot"],
+                enemy_label=enm.get("label", f"ENEMY_SLOT_{enm['slot']}"),
+                enemy_name=enm.get("name", ""),
+                intent_type="STUNNED",
+                raw_dmg=0,
+                shield_absorbed=0,
+                hp_loss=0,
+                hero_hp_before=self.hero_hp,
+                hero_hp_after=self.hero_hp,
+                hero_shield_before=self.hero_shield,
+                hero_shield_after=self.hero_shield,
+            )
             self.enemy_turn_timer = 0.35
             return
 
@@ -2686,6 +2933,21 @@ class RiftTableRuntime:
                 self._add_float_text(enm["base_pos"], f"+{enm['intent_val']} 护盾", (0.85, 0.85, 0.55, 1.0), 3.0)
             self._play_sfx("SFX_ShieldClang", pitch=0.92, vol=0.85)
             self._spawn_impact_fx(enm["base_pos"], "BRASS")
+            self._emit_combat_event(
+                "ENEMY_ACTION_RESOLVED",
+                enemy_slot=enm["slot"],
+                enemy_label=enm.get("label", f"ENEMY_SLOT_{enm['slot']}"),
+                enemy_name=enm.get("name", ""),
+                intent_type="GUARD",
+                raw_dmg=0,
+                shield_absorbed=0,
+                hp_loss=0,
+                hero_hp_before=self.hero_hp,
+                hero_hp_after=self.hero_hp,
+                hero_shield_before=self.hero_shield,
+                hero_shield_after=self.hero_shield,
+                enemy_shield_after=int(enm["shield"]),
+            )
         else:
             # Unique Liaozhai Demon Active Mechanics on Attack!
             if "判官" in enm["name"] and self.judge_mark_turns == 0:
@@ -2694,16 +2956,14 @@ class RiftTableRuntime:
             elif "树妖" in enm["name"] and self.entangled_card_idx is None:
                 self.entangled_card_idx = -1  # Will entangle 1 card on next player draw!
                 self._add_float_text(self.hero_base_loc, "老槐缠手! 下回合1张牌+1费!", (0.35, 0.94, 0.52, 1.0), 2.7)
-            dmg = enm["intent_val"]
+            dmg = int(enm["intent_val"])
             if "FROST" in enm["statuses"]:
                 dmg = max(4, int(round(dmg * 0.7)))
-            absorbed = min(self.hero_shield, dmg)
+            hp_before = int(self.hero_hp)
+            shd_before = int(self.hero_shield)
+            absorbed = min(self.hero_shield, max(0, dmg))
             self.hero_shield -= absorbed
-            if absorbed > 0 and self._has_hex("HEX_IRON_WALL") and enm["hp"] > 0:
-                self._damage_enemy(enm, 10, "FIRE", " 铁壁反伤!")
-            if self.hero_thorns > 0 and enm["hp"] > 0:
-                self._damage_enemy(enm, self.hero_thorns, "METAL", " 八门反震!")
-            hp_loss = dmg - absorbed
+            hp_loss = max(0, dmg) - absorbed
             self.hero_hp = max(0, self.hero_hp - hp_loss)
             self.hero_recoil = 1.0
             self.hitstop_timer = 0.05
@@ -2721,10 +2981,31 @@ class RiftTableRuntime:
                 (1.0, 0.26, 0.22, 1.0) if hp_loss > 0 else (0.45, 0.92, 1.0, 1.0),
                 scale=3.4,
             )
+            self._emit_combat_event(
+                "ENEMY_ACTION_RESOLVED",
+                enemy_slot=enm["slot"],
+                enemy_label=enm.get("label", f"ENEMY_SLOT_{enm['slot']}"),
+                enemy_name=enm.get("name", ""),
+                intent_type=str(enm.get("intent_type", "ATK")),
+                raw_dmg=dmg,
+                shield_absorbed=absorbed,
+                hp_loss=hp_loss,
+                hero_hp_before=hp_before,
+                hero_hp_after=int(self.hero_hp),
+                hero_shield_before=shd_before,
+                hero_shield_after=int(self.hero_shield),
+            )
             if self.hero_hp <= 0:
-                self.phase = "DEFEAT"
-                self._show_banner("UI_Banner_Defeat", 999.0)
+                self._enter_defeat(killer_name=str(enm.get("name", "")))
+                return
+            # Counter-damage only resolves if the Hero survived the strike!
+            if absorbed > 0 and self._has_hex("HEX_IRON_WALL") and enm["hp"] > 0:
+                self._damage_enemy(enm, 10, "FIRE", " 铁壁反伤!")
+            if self.hero_thorns > 0 and enm["hp"] > 0:
+                self._damage_enemy(enm, self.hero_thorns, "METAL", " 八门反震!")
+            if self.phase == "ENEMY_TURN" and not self._living_enemies():
                 self.enemy_turn_queue = []
+                self._on_wave_cleared()
                 return
 
         self.enemy_turn_timer = 0.46
@@ -3046,6 +3327,28 @@ class RiftTableRuntime:
                         enm = self._living_enemies()[0] if (mx > vx * 0.42 and self._living_enemies()) else None
                     if enm:
                         self._play_card(self.selected_hand_idx, enm)
+                else:
+                    for i_lbl, i_act in (
+                        ("ACT_EndTurnBell", self.bell_actor),
+                        ("ACT_ForgeAnvil", self.anvil_actor),
+                        ("PROP_DeckStack", self.deck_stack_actor),
+                    ):
+                        if i_act is not None:
+                            sc_i = self.pc.project_world_location_to_screen(i_act.get_actor_location(), False)
+                            if sc_i and abs(mx - sc_i.x) < 74.0 and abs(my - sc_i.y) < 74.0:
+                                if self.trigger_scene_interaction(i_lbl):
+                                    break
+            elif self.phase in {"REWARD", "ACT_MAP", "VICTORY", "DEFEAT"}:
+                for i_lbl, i_act in (
+                    ("ACT_RewardAltar", self.reward_altar_actor),
+                    ("ACT_ExitGate", self.exit_gate_actor),
+                    ("ACT_EndTurnBell", self.bell_actor),
+                ):
+                    if i_act is not None:
+                        sc_i = self.pc.project_world_location_to_screen(i_act.get_actor_location(), False)
+                        if sc_i and abs(mx - sc_i.x) < 78.0 and abs(my - sc_i.y) < 78.0:
+                            if self.trigger_scene_interaction(i_lbl):
+                                break
 
         # 3. Step Staged Action Queue, Enemy Turn & Bagua Auto-Barrage!
         if self.bagua_barrage_queue:
