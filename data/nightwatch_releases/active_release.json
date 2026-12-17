@@ -1,6 +1,7 @@
 {
-  "active_release_id": "nw_rel_v1_lantern_wraith",
+  "active_release_id": "nw_rel_v2_shadow_yaksha",
+  "previous_release_id": "nw_rel_v1_lantern_wraith",
   "game_id": "nightwatch_action_roguelite",
-  "manifest_sha256": "af426cf61f5f76423cf05ff0b902791a4146a65a00946ca61f7db505ce647d2a",
-  "switched_at_utc": "2026-12-17T11:59:02.195956Z"
+  "manifest_sha256": "626bedf169c55791168bd30eaebb2b85ba2f58088f10c96c345b999b8e739a84",
+  "switched_at_utc": "2026-12-17T13:23:24.166825+00:00"
 }
