@@ -103,7 +103,7 @@ class ReleaseLocator:
     def _read_ini_settings(self) -> dict[str, str]:
         return _parse_ue_ini_section(self.project_dir / "Config" / "DefaultGame.ini", self.INI_SECTION)
 
-    def locate(self, *, releases_root: Path | str | None = None) -> ReleaseLocation:
+    def locate(self, *, releases_root: Path | str | None = None, channel: str | None = None) -> ReleaseLocation:
         ini = self._read_ini_settings()
         slice_card = ini.get("VerticalSliceCardId") or DEFAULT_VERTICAL_SLICE_CARD_ID
         schema_ver = ini.get("SupportedSchemaVersion") or SUPPORTED_SCHEMA_VERSION
@@ -130,9 +130,18 @@ class ReleaseLocator:
                     root = monorepo_dir
                     source_kind = "relative:../data/releases"
 
+        ch_name = (channel or "").strip()
+        if ch_name:
+            if not _SAFE_RELEASE_ID_RE.match(ch_name):
+                raise ValueError(f"Invalid release channel name: {ch_name!r}")
+            ptr_path = root / "channels" / f"{ch_name}_active_release.json"
+            source_kind = f"{source_kind}:channel={ch_name}"
+        else:
+            ptr_path = root / "active_release.json"
+
         return ReleaseLocation(
             releases_root=root,
-            pointer_path=root / "active_release.json",
+            pointer_path=ptr_path,
             snapshots_dir=root / "snapshots",
             source_kind=source_kind,
             vertical_slice_card_id=slice_card,
@@ -925,8 +934,13 @@ class RuntimeContentRegistry:
         with self._lock:
             return self._last_load_result
 
-    def load_active_release(self, *, releases_root: Path | str | None = None) -> ReleaseLoadResult:
-        """Load, verify, build, and atomically activate the current M1 Active Release.
+    def load_active_release(
+        self,
+        *,
+        releases_root: Path | str | None = None,
+        channel: str | None = None,
+    ) -> ReleaseLoadResult:
+        """Load, verify, build, and atomically activate the current Active Release (or named channel).
 
         On failure:
         - NEVER installs a half-loaded snapshot.
@@ -935,7 +949,7 @@ class RuntimeContentRegistry:
         - If no valid snapshot is active yet, leaves registry empty (fail-closed, zero silent fallback).
         """
         t0 = time.perf_counter()
-        location = self._locator.locate(releases_root=releases_root)
+        location = self._locator.locate(releases_root=releases_root, channel=channel)
         try:
             verified = self._verifier.verify_and_read(location)
 

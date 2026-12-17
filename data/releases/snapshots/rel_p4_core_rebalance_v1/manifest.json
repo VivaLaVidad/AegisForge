@@ -1,0 +1,40 @@
+{
+  "release_id": "rel_p4_core_rebalance_v1",
+  "schema_version": "liaozhai-game-data-v1",
+  "content_version": "2.0.0-phase4b-core-rebalance",
+  "created_at": "2026-12-17T06:00:44.264136Z",
+  "source_version": "phase4b-rebalance-v1",
+  "parent_release_id": "rel_m1_copy_aligned_v1",
+  "entity_files": {
+    "cards": "card_catalog.json",
+    "bestiary": "liaozhai_bestiary.json",
+    "events": "liaozhai_events.json"
+  },
+  "file_sha256": {
+    "card_catalog.json": "2d72ce85c4c7c1cfb2556cc6594596b58ca994308dff66ec37e677c6874bd643",
+    "liaozhai_bestiary.json": "f6bc3b3305d6bc30d979fe89d8789caa4b65e5c82dfa114c0d81294f19d7527b",
+    "liaozhai_events.json": "8a223ff7c892f0c072631eef758fbbc670fb85b865095c908395167d077b2128"
+  },
+  "bundle_sha256": "ce1cd24787d8ae7cd845cea3e0e82757a57549c2d3bac724eed568de1a1816af",
+  "validation_status": "PASSED",
+  "validation_report_file": "validation_report.json",
+  "validation_summary": {
+    "passed": true,
+    "blocker_count": 0,
+    "warning_count": 0,
+    "copy_drift_count": 0,
+    "strict_copy_as_blocker": false
+  },
+  "release_status": "PUBLISHED",
+  "approved_by": "phase4b-owner-approved",
+  "approved_at": "2026-12-17T06:00:44.327582Z",
+  "approval_reason": "Approved Phase 4B core rebalance default design",
+  "published_at": "2026-12-17T06:00:44.340113Z",
+  "change_summary": "Phase 4B core combat rebalance: attack/defense separation, anti-inflation 1-cost baseline, wave curve tuning.",
+  "entity_counts": {
+    "cards": 24,
+    "waves": 5,
+    "enemies": 10,
+    "events": 4
+  }
+}
