@@ -703,6 +703,12 @@ class RiftTableRuntime:
         self.anim_mid_cache: dict[int, Any] = {}
         self.anim_state_telemetry: dict[str, list[int]] = {"hero": [], "treedemon": [], "boss": []}
         self._load_phase10_audio_assets()
+        try:
+            _mf = unreal.load_asset(f"{TEX_PKG}/T_ENV_DeepMountain_MidFrame")
+            if _mf is not None:
+                self.ui_tex_cache["ENV_DeepMountain_MidFrame"] = _mf
+        except Exception:
+            pass
 
         # Level-Up XP + LOL Hextech ARAM 3-Choice Augment State
         self.hero_level = 1
@@ -1275,6 +1281,12 @@ class RiftTableRuntime:
         self.anim_mid_cache: dict[int, Any] = {}
         self.anim_state_telemetry: dict[str, list[int]] = {"hero": [], "treedemon": [], "boss": []}
         self._load_phase10_audio_assets()
+        try:
+            _mf = unreal.load_asset(f"{TEX_PKG}/T_ENV_DeepMountain_MidFrame")
+            if _mf is not None:
+                self.ui_tex_cache["ENV_DeepMountain_MidFrame"] = _mf
+        except Exception:
+            pass
         self.director_scale = 1.00
         self.hero_level = 1
         self.hero_xp = 0
@@ -1310,6 +1322,12 @@ class RiftTableRuntime:
         self.anim_mid_cache: dict[int, Any] = {}
         self.anim_state_telemetry: dict[str, list[int]] = {"hero": [], "treedemon": [], "boss": []}
         self._load_phase10_audio_assets()
+        try:
+            _mf = unreal.load_asset(f"{TEX_PKG}/T_ENV_DeepMountain_MidFrame")
+            if _mf is not None:
+                self.ui_tex_cache["ENV_DeepMountain_MidFrame"] = _mf
+        except Exception:
+            pass
         # Phase 9: Hide out-of-style low-poly gold chest during combat & switch 3 unified ink-wash chapter backdrops!
         if self.reward_altar_actor is not None:
             try:
@@ -2172,6 +2190,12 @@ class RiftTableRuntime:
         self.anim_mid_cache: dict[int, Any] = {}
         self.anim_state_telemetry: dict[str, list[int]] = {"hero": [], "treedemon": [], "boss": []}
         self._load_phase10_audio_assets()
+        try:
+            _mf = unreal.load_asset(f"{TEX_PKG}/T_ENV_DeepMountain_MidFrame")
+            if _mf is not None:
+                self.ui_tex_cache["ENV_DeepMountain_MidFrame"] = _mf
+        except Exception:
+            pass
         # Phase 9: Hide out-of-style low-poly gold chest during combat & switch 3 unified ink-wash chapter backdrops!
         if self.reward_altar_actor is not None:
             try:
@@ -2204,6 +2228,7 @@ class RiftTableRuntime:
                     )
                 except Exception:
                     pass
+        self._apply_phase12_stage_atmosphere(boss_phase2=False)
         self.fusion_used_this_combat = False
         self.fusion_preview_pair = None
         self._begin_player_turn()
@@ -3186,6 +3211,9 @@ class RiftTableRuntime:
             self.boss_blood_moon_active = True
             if hasattr(self, "_switch_bgm_state"):
                 self._switch_bgm_state("BOSS_P2")
+            if hasattr(self, "_apply_phase12_stage_atmosphere"):
+                self._apply_phase12_stage_atmosphere(boss_phase2=True)
+            enm["base_scale"] = float(enm.get("base_scale", 4.45)) * 1.18
             enm["shield"] += 30
             enm["atk"] += 6
             enm["intent_type"] = "HEAVY"
@@ -3194,8 +3222,7 @@ class RiftTableRuntime:
             self._play_sfx("SFX_AnvilForge", pitch=0.78, vol=1.0)
             self._spawn_impact_fx(enm["base_pos"], "FIRE", big=True)
             self._trigger_screen_flash(1.0, 0.25, 0.08, 0.35)
-            self._show_banner("UI_Banner_BossEnrage", 2.8)
-            self._trigger_cutin("黑山老妖 · 百鬼迎亲狂暴！", "幽冥鬼火护盾+30 · 招魂幡动鬼将复生！", (1.0, 0.32, 0.18, 1.0), "CHAR_BlackMountainBoss", 0.95)
+            self._trigger_cutin("黑山老妖 · 百鬼迎亲狂暴！", "幽冥鬼火护盾+30 · 招魂幡动鬼将复生！", (1.0, 0.32, 0.18, 1.0), "CHAR_BlackMountainBoss", 2.4)
             self._add_float_text(enm["base_pos"], "BOSS 二阶段狂暴!! +30护盾", (1.0, 0.48, 0.14, 1.0), scale=3.6)
             self._emit_combat_event(
                 "BOSS_PHASE_2_TRIGGERED",
@@ -4483,8 +4510,62 @@ class RiftTableRuntime:
                 alive_ft.append(ft)
         self.floating_texts = alive_ft
 
-    def _bind_or_set_anim_frame(self, actor: Any, mi_path: str, frame_idx: int, role_key: str) -> int:
-        """Phase 11: Drive real UE 5.9 M_HD25D_SpriteSheet MaterialInstanceDynamic FrameIndex on 3D character actors."""
+    def _apply_phase12_stage_atmosphere(self, boss_phase2: bool = False) -> None:
+        """Phase 12: Dynamically drive UE 5.9 3D DirectionalLight, PointLights & ExponentialHeightFog per chapter/Boss phase."""
+        is_nether = (self.wave_idx >= 3) and (not self.tutorial.is_active)
+        is_mist = (self.wave_idx == 2) and (not self.tutorial.is_active)
+        if boss_phase2 or self.boss_blood_moon_active:
+            key_col = unreal.LinearColor(1.0, 0.22, 0.16, 1.0)
+            lantern_col = unreal.LinearColor(1.0, 0.18, 0.12, 1.0)
+            fog_col = unreal.LinearColor(0.28, 0.04, 0.05, 1.0)
+            fog_dens = 0.032
+        elif is_mist:
+            key_col = unreal.LinearColor(0.72, 0.94, 0.88, 1.0)
+            lantern_col = unreal.LinearColor(1.0, 0.74, 0.34, 1.0)
+            fog_col = unreal.LinearColor(0.08, 0.22, 0.20, 1.0)
+            fog_dens = 0.026
+        elif is_nether:
+            key_col = unreal.LinearColor(0.68, 0.72, 0.96, 1.0)
+            lantern_col = unreal.LinearColor(0.95, 0.34, 0.22, 1.0)
+            fog_col = unreal.LinearColor(0.10, 0.08, 0.16, 1.0)
+            fog_dens = 0.022
+        else:
+            key_col = unreal.LinearColor(0.92, 0.90, 0.84, 1.0)
+            lantern_col = unreal.LinearColor(1.0, 0.78, 0.42, 1.0)
+            fog_col = unreal.LinearColor(0.12, 0.14, 0.16, 1.0)
+            fog_dens = 0.014
+        try:
+            if self.world is not None:
+                for dl in unreal.GameplayStatics.get_all_actors_of_class(self.world, unreal.DirectionalLight):
+                    lc = dl.get_editor_property("light_component")
+                    if lc is not None:
+                        lc.set_light_color(key_col)
+                for fg in unreal.GameplayStatics.get_all_actors_of_class(self.world, unreal.ExponentialHeightFog):
+                    fc = fg.get_editor_property("component")
+                    if fc is not None:
+                        fc.set_fog_inscattering_color(fog_col)
+                        fc.set_fog_density(fog_dens)
+        except Exception:
+            pass
+        for cl in getattr(self, "candle_lights", []):
+            if cl is not None:
+                try:
+                    cl.point_light_component.set_light_color(lantern_col)
+                except Exception:
+                    pass
+
+    def _bind_or_set_anim_frame(
+        self,
+        actor: Any,
+        mi_path: str,
+        frame_idx: int,
+        role_key: str,
+        hit_flash: float = 0.0,
+        aura_intensity: float = 0.0,
+        aura_tint: tuple[float, float, float, float] | None = None,
+        alpha_scale: float = 1.0,
+    ) -> int:
+        """Phase 12: Drive real UE 5.9 M_HD25D_SpriteSheet GPU Shader (FrameIndex, HitFlash, AuraTint/Intensity, AlphaScale)."""
         if hasattr(self, "anim_state_telemetry"):
             hist = self.anim_state_telemetry.setdefault(role_key, [])
             if not hist or hist[-1] != frame_idx:
@@ -4504,38 +4585,63 @@ class RiftTableRuntime:
             if mid is not None and hasattr(mid, "set_scalar_parameter_value"):
                 mid.set_scalar_parameter_value("FrameIndex", float(frame_idx))
                 mid.set_scalar_parameter_value("NumFrames", 4.0)
+                mid.set_scalar_parameter_value("HitFlash", float(max(0.0, min(1.0, hit_flash))))
+                mid.set_scalar_parameter_value("AuraIntensity", float(max(0.0, aura_intensity)))
+                mid.set_scalar_parameter_value("AlphaScale", float(max(0.0, min(1.0, alpha_scale))))
+                if aura_tint is not None and hasattr(mid, "set_vector_parameter_value"):
+                    mid.set_vector_parameter_value("AuraTint", unreal.LinearColor(*aura_tint))
         except Exception:
             pass
         return frame_idx
 
     def _update_phase11_3d_char_animations(self) -> None:
-        """Phase 11: Update 4-frame animated HD-2.5D character sprite-sheet state machines on 3D UE5 actors."""
+        """Phase 12: Drive 4-frame HD-2.5D GPU character rig shaders (Pose + HitFlash + Elemental/Boss Aura + Dissolve)."""
+        t_pulse = 0.5 + 0.5 * math.sin(float(getattr(self, "elapsed_time", 0.0)) * 5.2)
         # 1. Hero 4-frame animation state machine (Idle=0, Slash=1, ShieldGuard=2, HitRecoil=3)
+        h_recoil = float(getattr(self, "hero_recoil", 0.0))
         h_frame = (
-            3 if self.hero_recoil > 0.15
+            3 if h_recoil > 0.15
             else (1 if (self.hero_dash is not None or self.hero_anim_timer > 0.0)
                   else (2 if self.hero_shield > 0 else 0))
         )
-        self._bind_or_set_anim_frame(self.hero_actor, f"{MAT_PKG}/MI_CHAR_Hero_Anim", h_frame, "hero")
+        h_aura_i = 0.24 + 0.14 * t_pulse if h_frame == 1 else (0.18 + 0.10 * t_pulse if h_frame == 2 else 0.0)
+        h_aura_c = (1.0, 0.86, 0.42, 1.0) if h_frame == 1 else (0.36, 0.84, 0.96, 1.0)
+        self._bind_or_set_anim_frame(
+            self.hero_actor, f"{MAT_PKG}/MI_CHAR_Hero_Anim", h_frame, "hero",
+            hit_flash=min(1.0, h_recoil * 1.4), aura_intensity=h_aura_i, aura_tint=h_aura_c, alpha_scale=1.0,
+        )
 
-        # 2. TreeDemon & BlackMountain Boss 4-frame animation state machines
+        # 2. TreeDemon & BlackMountain Boss 4-frame animation + GPU Shader Aura / Dissolve
         for enm in self.enemies:
             e_act = enm.get("actor")
             nm = str(enm.get("name", ""))
+            e_recoil = float(enm.get("recoil", 0.0))
+            e_dead = enm.get("hp", 1) <= 0
             if "BOSS" in nm or "黑山" in nm:
                 b_frame = (
-                    3 if enm.get("recoil", 0.0) > 0.15
+                    3 if e_recoil > 0.15
                     else (1 if enm.get("lunge", 0.0) > 0.2
                           else (2 if self.boss_enraged else 0))
                 )
-                self._bind_or_set_anim_frame(e_act, f"{MAT_PKG}/MI_CHAR_BlackMountain_Anim", b_frame, "boss")
+                b_aura_i = (0.48 + 0.32 * t_pulse) if self.boss_enraged else 0.06
+                b_aura_c = (1.0, 0.16, 0.10, 1.0) if self.boss_enraged else (0.28, 0.72, 0.78, 1.0)
+                self._bind_or_set_anim_frame(
+                    e_act, f"{MAT_PKG}/MI_CHAR_BlackMountain_Anim", b_frame, "boss",
+                    hit_flash=min(1.0, e_recoil * 1.5), aura_intensity=b_aura_i, aura_tint=b_aura_c,
+                    alpha_scale=0.15 if e_dead else 1.0,
+                )
             elif "树妖" in nm:
                 t_frame = (
-                    3 if enm.get("hp", 1) <= 0
-                    else (2 if enm.get("recoil", 0.0) > 0.15
+                    3 if e_dead
+                    else (2 if e_recoil > 0.15
                           else (1 if enm.get("lunge", 0.0) > 0.2 else 0))
                 )
-                self._bind_or_set_anim_frame(e_act, f"{MAT_PKG}/MI_CHAR_TreeDemon_Anim", t_frame, "treedemon")
+                t_aura_i = (0.30 + 0.18 * t_pulse) if t_frame == 1 else 0.08
+                self._bind_or_set_anim_frame(
+                    e_act, f"{MAT_PKG}/MI_CHAR_TreeDemon_Anim", t_frame, "treedemon",
+                    hit_flash=min(1.0, e_recoil * 1.5), aura_intensity=t_aura_i, aura_tint=(0.24, 0.92, 0.56, 1.0),
+                    alpha_scale=0.25 if e_dead else 1.0,
+                )
 
 
 @unreal.uclass()
@@ -4868,10 +4974,29 @@ class RiftTableHUD(unreal.HUD):
                 self.draw_line(lx, ly, nx, ny, unreal.LinearColor(1.0, 1.0, 1.0, 0.95), 2.2)
                 lx, ly = nx, ny
 
-        # Phase 10: Chapter Atmospheric Drifting Particles (Mist / Falling Ink-Leaves / Blood-Moon Embers)
+        # Phase 12: Song-Dynasty Gongbi Midground Parallax Architectural Framing (Stone Lantern + Pine + Ruined Pillar & Talismans!)
         t_now = float(sess.elapsed_time)
         is_mist_ch = (sess.wave_idx == 2) and (not sess.tutorial.is_active)
         is_nether_ch = (sess.wave_idx >= 3) and (not sess.tutorial.is_active)
+        mid_tex = sess.ui_tex_cache.get("ENV_DeepMountain_MidFrame")
+        if mid_tex is not None and sess.phase in {"PLAYER_TURN", "ENEMY_TURN"}:
+            par_x = math.sin(t_now * 0.55) * 6.0
+            par_y = math.cos(t_now * 0.42) * 3.0
+            if sess.boss_blood_moon_active:
+                frame_tint = unreal.LinearColor(1.0, 0.58, 0.52, 0.90)
+            elif is_mist_ch:
+                frame_tint = unreal.LinearColor(0.92, 0.98, 0.95, 0.94)
+            elif is_nether_ch:
+                frame_tint = unreal.LinearColor(0.76, 0.78, 0.92, 0.88)
+            else:
+                frame_tint = unreal.LinearColor(0.96, 0.94, 0.88, 0.86)
+            self.draw_texture(
+                mid_tex, -10.0 + par_x, 58.0 + par_y, w + 20.0, h - 190.0,
+                0.0, 0.0, 1.0, 1.0, frame_tint,
+                unreal.BlendMode.BLEND_TRANSLUCENT, 1.0, False, 0.0, unreal.Vector2D(0.5, 0.5),
+            )
+
+        # Phase 10/12: Chapter Atmospheric Drifting Particles (Mist / Falling Ink-Leaves / Blood-Moon Embers)
         for pi in range(14):
             seed_x = ((pi * 173.0 + t_now * (22.0 if is_mist_ch else 12.0)) % (w + 80.0)) - 40.0
             if is_mist_ch:
@@ -5042,22 +5167,19 @@ class RiftTableHUD(unreal.HUD):
             self._draw_shadow_text(t_head, unreal.LinearColor(1.0, 0.88, 0.36, 1.0), tx + 26.0, ty + 10.0, 1.18)
             self._draw_shadow_text(t_body, unreal.LinearColor(0.98, 0.95, 0.88, 1.0), tx + 26.0, ty + 42.0, 1.02)
         elif sess.demon_taunt_timer > 0.0 and sess.demon_taunt_text:
-            tw = max(480.0, len(sess.demon_taunt_text) * 20.0 + 72.0)
-            tx = (w - tw) * 0.5
-            self._draw_ui_tex("UI_Frame_Tutorial", tx, 128.0, tw, 64.0, unreal.LinearColor(1.0, 0.80, 0.78, 1.0))
-            self._draw_shadow_text(sess.demon_taunt_text, unreal.LinearColor(1.0, 0.88, 0.62, 1.0), tx + 34.0, 148.0, 1.30)
+            tw = min(w * 0.44, max(360.0, len(sess.demon_taunt_text) * 16.0 + 52.0))
+            self._draw_ui_tex("UI_Frame_Tutorial", 18.0, 126.0, tw, 56.0, unreal.LinearColor(1.0, 0.80, 0.78, 0.94))
+            self._draw_shadow_text(sess.demon_taunt_text, unreal.LinearColor(1.0, 0.88, 0.62, 1.0), 36.0, 142.0, 1.12)
         elif sess.wave_unlock_timer > 0.0 and sess.wave_unlock_hint and sess.banner_active is None:
-            uw = min(w - 100.0, 840.0)
-            ux = (w - uw) * 0.5
-            self._draw_ui_tex("UI_Frame_Tutorial", ux, 124.0, uw, 86.0)
-            self._draw_shadow_text(sess.wave_unlock_hint, unreal.LinearColor(1.0, 0.90, 0.44, 1.0), ux + 34.0, 140.0, 1.18)
+            uw = min(w * 0.45, 520.0)
+            self._draw_ui_tex("UI_Frame_Tutorial", 18.0, 126.0, uw, 68.0, unreal.LinearColor(1.0, 1.0, 1.0, 0.92))
+            self._draw_shadow_text(sess.wave_unlock_hint[:30], unreal.LinearColor(1.0, 0.90, 0.44, 1.0), 34.0, 134.0, 1.00)
             if sess.wave_quote:
-                self._draw_shadow_text(f"《聊斋志异》· 「{sess.wave_quote}」", unreal.LinearColor(0.88, 0.84, 0.74, 1.0), ux + 34.0, 174.0, 1.04)
+                self._draw_shadow_text(f"《聊斋》· {sess.wave_quote[:28]}", unreal.LinearColor(0.88, 0.84, 0.74, 1.0), 34.0, 162.0, 0.94)
         elif sess.wave_quote_timer > 0.0 and sess.wave_quote and sess.banner_active is None:
-            qw = min(w - 160.0, max(540.0, len(sess.wave_quote) * 18.0 + 120.0))
-            qx = (w - qw) * 0.5
-            self._draw_ui_tex("UI_Frame_Tutorial", qx, 126.0, qw, 60.0)
-            self._draw_shadow_text(f"《聊斋志异》· 「{sess.wave_quote}」", unreal.LinearColor(0.96, 0.90, 0.74, 1.0), qx + 32.0, 144.0, 1.14)
+            qw = min(w * 0.45, 500.0)
+            self._draw_ui_tex("UI_Frame_Tutorial", 18.0, 126.0, qw, 52.0, unreal.LinearColor(1.0, 1.0, 1.0, 0.90))
+            self._draw_shadow_text(f"《聊斋》· {sess.wave_quote[:30]}", unreal.LinearColor(0.96, 0.90, 0.74, 1.0), 34.0, 140.0, 1.00)
 
         # 5B. BAGUA WU XING 5-NODE PENTAGRAM TRACKER (Hidden during T0-T4 tutorial!)
         if (not sess.tutorial.is_active) and sess.is_unlocked("bagua_hud"):
@@ -5787,11 +5909,10 @@ class RiftTableHUD(unreal.HUD):
                 self._draw_shadow_text(sln, col_s, sx0 + 40.0, sy_l, 1.22)
                 sy_l += 42.0
 
-        # 11B. PERSONA / STAR RAIL STYLE ULTIMATE PORTRAIT CUT-IN FLASH!
+        # 11B. PHASE 12 SLEEK NON-BLOCKING TOP-LEFT INK-SCROLL CALLOUT RIBBON (Never obscures 3D Hero/Boss!)
         if sess.cutin_anim is not None:
             ci = sess.cutin_anim
             cp = min(1.0, ci["t"] / max(0.01, ci["duration"]))
-            # Fast slide in (0..0.18), dramatic hold (0.18..0.76), smooth fade-out (0.76..1.0)!
             if cp < 0.18:
                 slide_k = 1.0 - (1.0 - cp / 0.18) ** 3
                 ca_alpha = slide_k
@@ -5801,22 +5922,15 @@ class RiftTableHUD(unreal.HUD):
             else:
                 slide_k = 1.0
                 ca_alpha = max(0.0, 1.0 - (cp - 0.76) / 0.24)
-            band_y = h * 0.34
-            band_h = 166.0
+            band_x = 18.0 - (1.0 - slide_k) * 180.0
+            band_y = 122.0
+            band_w = min(w * 0.46, 520.0)
+            band_h = 74.0
             ac = ci["accent"]
-            self.draw_rect(unreal.LinearColor(ac.r, ac.g, ac.b, 0.95 * ca_alpha), 0.0, band_y - 5.0, w, band_h + 10.0)
-            self.draw_rect(unreal.LinearColor(0.06, 0.04, 0.04, 0.92 * ca_alpha), 0.0, band_y, w, band_h)
-            ptex = sess.portrait_cache.get(ci["portrait"])
-            if ptex is not None:
-                px_p = w * 0.14 - (1.0 - slide_k) * 260.0
-                self.draw_texture(
-                    ptex, px_p, band_y - 46.0, 240.0, 240.0, 0.0, 0.0, 1.0, 1.0,
-                    unreal.LinearColor(1.0, 1.0, 1.0, ca_alpha), unreal.BlendMode.BLEND_TRANSLUCENT,
-                    1.0, False, 0.0, unreal.Vector2D(0.5, 0.5),
-                )
-            tx_c = w * 0.35 + (1.0 - slide_k) * 180.0
-            self._draw_shadow_text(ci["title"], unreal.LinearColor(ac.r, ac.g, ac.b, ca_alpha), tx_c, band_y + 34.0, 2.20)
-            self._draw_shadow_text(ci["subtitle"], unreal.LinearColor(0.98, 0.95, 0.88, ca_alpha), tx_c + 4.0, band_y + 104.0, 1.28)
+            self.draw_rect(unreal.LinearColor(ac.r, ac.g, ac.b, 0.92 * ca_alpha), band_x - 3.0, band_y - 3.0, band_w + 6.0, band_h + 6.0)
+            self.draw_rect(unreal.LinearColor(0.06, 0.04, 0.04, 0.86 * ca_alpha), band_x, band_y, band_w, band_h)
+            self._draw_shadow_text(ci["title"], unreal.LinearColor(ac.r, ac.g, ac.b, ca_alpha), band_x + 18.0, band_y + 10.0, 1.32)
+            self._draw_shadow_text(ci["subtitle"], unreal.LinearColor(0.98, 0.95, 0.88, ca_alpha), band_x + 20.0, band_y + 44.0, 0.98)
 
         # 12. PROGRESSIVE ORNATE RIGHT-SIDE ACTION STACK (Wave 1 shows ONLY End Turn; Wave 2-5 unlock step-by-step!)
         bx, bw = w - 226.0, 212.0
