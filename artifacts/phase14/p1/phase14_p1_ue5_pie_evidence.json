@@ -1,0 +1,61 @@
+{
+  "ok": true,
+  "error": "",
+  "release_channel_env": "phase14",
+  "checks": {
+    "active_release_id": "rel_p14_balanced_wuxing_v1",
+    "manifest_sha256": "d8ac4378e76cafdd8fb92aa1c9ffe41db528ca6624461b4f102e1249ece2d62b",
+    "layer1_enemies": [
+      {
+        "name": "荒祠狐魅",
+        "hp": 38,
+        "atk": 8
+      },
+      {
+        "name": "阴司纸人童",
+        "hp": 36,
+        "atk": 7
+      }
+    ],
+    "l1_card_played": true,
+    "event_xiaoqian_hp_cost": 12,
+    "event_companion_recruited": true,
+    "shop_real_upgrade_delta": 1,
+    "wave3_elite_enemies": [
+      {
+        "name": "千年树妖姥姥 [精英]",
+        "hp": 211,
+        "atk": 30
+      },
+      {
+        "name": "赤面画皮卒",
+        "hp": 123,
+        "atk": 22
+      }
+    ],
+    "boss_p1_enemies": [
+      {
+        "name": "黑山老妖 [BOSS]",
+        "hp": 490,
+        "atk": 42
+      },
+      {
+        "name": "画皮鬼将",
+        "hp": 154,
+        "atk": 25
+      }
+    ],
+    "boss_p2_hp": 187,
+    "boss_p2_triggered": true
+  },
+  "shots": {
+    "01_p14_layer1_combat": "D:\\Workspace\\AegisForge\\artifacts\\phase14\\p1\\screenshots\\01_p14_layer1_combat.png",
+    "02_p14_event_tradeoff": "D:\\Workspace\\AegisForge\\artifacts\\phase14\\p1\\screenshots\\02_p14_event_tradeoff.png",
+    "03_p14_shop_upgrade": "D:\\Workspace\\AegisForge\\artifacts\\phase14\\p1\\screenshots\\03_p14_shop_upgrade.png",
+    "04_p14_mid_elite_wave3": "D:\\Workspace\\AegisForge\\artifacts\\phase14\\p1\\screenshots\\04_p14_mid_elite_wave3.png",
+    "05_p14_boss_p1": "D:\\Workspace\\AegisForge\\artifacts\\phase14\\p1\\screenshots\\05_p14_boss_p1.png",
+    "06_p14_boss_p2": "D:\\Workspace\\AegisForge\\artifacts\\phase14\\p1\\screenshots\\06_p14_boss_p2.png"
+  },
+  "elapsed_sec": 11.32,
+  "human_playtested": "NOT_VERIFIED"
+}

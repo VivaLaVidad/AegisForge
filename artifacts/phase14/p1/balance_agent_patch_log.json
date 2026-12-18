@@ -1,0 +1,629 @@
+{
+  "agent_version": "phase14-balance-agent-v1",
+  "timestamp_utc": "2026-12-18T12:35:43.948652Z",
+  "anomalies": [
+    {
+      "id": "ANOM-01",
+      "severity": "P0",
+      "summary": "Official default release rel_m1_copy_aligned_v1 has 0% skill gradient (all 8 bots 100.0% clear, ending at 121-135 HP).",
+      "metric": {
+        "random_clear_rate": 1.0,
+        "basic_clear_rate": 1.0,
+        "expert_clear_rate": 1.0,
+        "expert_minus_random": 0.0,
+        "expert_minus_basic": 0.0
+      }
+    },
+    {
+      "id": "ANOM-02",
+      "severity": "P1",
+      "summary": "Even on rel_p4c_mirror_demon_v1, basic_bot clears 93.3% (76.8 HP) and defensive_bot clears 90.0% (88.4/107.4 HP), yielding flat expert-basic gradient (6.7%).",
+      "metric": {
+        "random_clear_rate": 0.0667,
+        "basic_clear_rate": 0.9333,
+        "expert_clear_rate": 1.0,
+        "expert_minus_random": 0.9333,
+        "expert_minus_basic": 0.0667
+      }
+    },
+    {
+      "id": "ANOM-03",
+      "severity": "P1",
+      "summary": "Mid/late waves (Waves 2-4) and Layer 10 Black Mountain Boss die in 11.1 total turns for expert/economy bots with 80+ HP remaining.",
+      "metric": {
+        "expert_turns": 11.13,
+        "expert_hp_end": 84.37,
+        "basic_boss_win_rate": 0.9655
+      }
+    }
+  ],
+  "validated_patches": [
+    {
+      "patch_id": "P14-E01",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave0:画皮恶鬼",
+      "target_parameter": "hp",
+      "old_value": 40,
+      "proposed_value": 46,
+      "reason": "Layer 1-2 enemies die too fast before demonstrating WuXing primer->detonation.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Extends early combat by ~0.5 turns for WuXing setup.",
+      "regression_risk": "Low; L1 remains fair for beginners.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E02",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave0:画皮恶鬼",
+      "target_parameter": "atk",
+      "old_value": 9,
+      "proposed_value": 11,
+      "reason": "Early pressure too mild; basic_bot clears L1-3 with near-full HP.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Encourages blocking on heavy turns.",
+      "regression_risk": "Low; starter shield cards absorb 8-12.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E03",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave0:阴司纸人童",
+      "target_parameter": "hp",
+      "old_value": 30,
+      "proposed_value": 36,
+      "reason": "Paper Puppet dies before applying CURSE_PAPER mechanic.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Lets Paper Puppet survive to turn 2.",
+      "regression_risk": "Low; curses can be purged in Shop.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E04",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave1:青面陆判官",
+      "target_parameter": "hp",
+      "old_value": 78,
+      "proposed_value": 96,
+      "reason": "Wave 2 Judge Lu HP too low; basic_bot bursts before Death Ledger threatens.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Makes Judge Lu stagger-break mechanic meaningful.",
+      "regression_risk": "Low-medium; Metal/WuXing breaks stagger fast.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E05",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave1:青面陆判官",
+      "target_parameter": "atk",
+      "old_value": 18,
+      "proposed_value": 21,
+      "reason": "Wave 2 attack pressure insufficient against defensive_bot (90% clear).",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Requires active shield/frost mitigation.",
+      "regression_risk": "Medium; watch aggressive_bot survival.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E06",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave1:镜妖·青铜照妖镜",
+      "target_parameter": "hp",
+      "old_value": 64,
+      "proposed_value": 80,
+      "reason": "Mirror Demon dies before MIRROR_WARD counterplay triggers.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Rewards Metal-element counterplay.",
+      "regression_risk": "Low; Metal cards get +5 bonus vs Mirror Ward.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E07",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave1:镜妖·青铜照妖镜",
+      "target_parameter": "atk",
+      "old_value": 13,
+      "proposed_value": 16,
+      "reason": "Mirror Demon base attack too low to punish non-defensive lines.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Raises mid-game tension.",
+      "regression_risk": "Low.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E08",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave2:千年树妖姥姥 [精英]",
+      "target_parameter": "hp",
+      "old_value": 148,
+      "proposed_value": 185,
+      "reason": "Layer 5-6 Elite clears too easily (basic_bot 93.3% full clear).",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Creates authentic mid-run Roguelike build check.",
+      "regression_risk": "Medium; watch basic_bot drop-off.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E09",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave2:千年树妖姥姥 [精英]",
+      "target_parameter": "atk",
+      "old_value": 26,
+      "proposed_value": 30,
+      "reason": "Tree Demon Elite attack needs to threaten unoptimized decks.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Rewards Frost/Earth/Shield planning.",
+      "regression_risk": "Medium.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E10",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave2:赤面画皮卒",
+      "target_parameter": "hp",
+      "old_value": 86,
+      "proposed_value": 108,
+      "reason": "Wave 3 add dies instantly to AoE.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Preserves 2-enemy target-priority decision.",
+      "regression_risk": "Low.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E11",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave2:赤面画皮卒",
+      "target_parameter": "atk",
+      "old_value": 19,
+      "proposed_value": 22,
+      "reason": "Wave 3 add attack too low relative to mid-game shield.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Rewards killing low-HP add first.",
+      "regression_risk": "Low.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E12",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave3:幽冥树妖王 [精英]",
+      "target_parameter": "hp",
+      "old_value": 165,
+      "proposed_value": 205,
+      "reason": "Pre-Boss dual elite HP too low for 11-turn clear runs.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Tests deck synergy & upgraded cards.",
+      "regression_risk": "Medium.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E13",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave3:幽冥树妖王 [精英]",
+      "target_parameter": "atk",
+      "old_value": 28,
+      "proposed_value": 32,
+      "reason": "Pre-Boss damage pressure needed so players arrive at L10 Boss with real HP stakes.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Forces genuine Rest vs Upgrade decision at L9.",
+      "regression_risk": "Medium.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E14",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave3:寒江判官 [精英]",
+      "target_parameter": "hp",
+      "old_value": 144,
+      "proposed_value": 178,
+      "reason": "Dual elite partner HP scaling.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Prevents instant 1-turn wipe.",
+      "regression_risk": "Low-medium.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E15",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave3:寒江判官 [精英]",
+      "target_parameter": "atk",
+      "old_value": 24,
+      "proposed_value": 28,
+      "reason": "Dual elite partner attack pressure.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Rewards intent-aware blocking.",
+      "regression_risk": "Medium.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E16",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave4:黑山老妖 [BOSS]",
+      "target_parameter": "hp",
+      "old_value": 340,
+      "proposed_value": 430,
+      "reason": "Black Mountain Boss dies in 2-3 turns; P2 rarely exerts lethal pressure (basic_bot 96.5% boss win).",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Gives Boss P1 & P2 full 4-6 turn climactic arc.",
+      "regression_risk": "Medium; verify expert & element_specialist stay >=70%.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E17",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave4:黑山老妖 [BOSS]",
+      "target_parameter": "atk",
+      "old_value": 36,
+      "proposed_value": 42,
+      "reason": "Boss base attack too low against 90+ HP defensive builds.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Makes Boss heavy turns genuinely dangerous.",
+      "regression_risk": "Medium.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E18",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave4:画皮鬼将",
+      "target_parameter": "hp",
+      "old_value": 110,
+      "proposed_value": 135,
+      "reason": "Boss escort dies on turn 1.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Forces target-priority choice vs Boss.",
+      "regression_risk": "Low.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-E19",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave4:画皮鬼将",
+      "target_parameter": "atk",
+      "old_value": 22,
+      "proposed_value": 25,
+      "reason": "Boss escort threat tuning.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Encourages AoE or fast focus-fire.",
+      "regression_risk": "Low.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-C01",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "card:CARD_BloodPactSlash",
+      "target_parameter": "damage",
+      "old_value": 13,
+      "proposed_value": 11,
+      "reason": "1-cost 13 dmg + draw 1 is over-budget even with 6 HP cost.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Aligns 1-cost burst ceiling while staying strong.",
+      "regression_risk": "Low; retains draw 1 and Wood mark.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-C02",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "card:CARD_PactForge_Phoenix",
+      "target_parameter": "damage",
+      "old_value": 16,
+      "proposed_value": 14,
+      "reason": "2-cost 16 dmg + draw 1 + Fire mark spikes too hard with WuXing x1.65.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Keeps Phoenix as premier Fire finisher without 1-shotting elites.",
+      "regression_risk": "Low.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-C03",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "card:CARD_ClockShield",
+      "target_parameter": "shield",
+      "old_value": 8,
+      "proposed_value": 7,
+      "reason": "defensive_bot clears 90% ending at 88.4 HP; trim 1-cost base shield 8->7 (Earth still gains +3 Thorns!).",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Prevents passive full-block stall while preserving Earth Thorns identity.",
+      "regression_risk": "Low; Earth specialist retains Thorns counterplay.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    {
+      "patch_id": "P14-C04",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "card:CARD_GlacierWall",
+      "target_parameter": "shield",
+      "old_value": 12,
+      "proposed_value": 11,
+      "reason": "2-cost 12 shield + AoE 4 dmg + Water mark slightly over-defensive.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Keeps Water AoE+defense strong without invulnerability.",
+      "regression_risk": "Low.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    }
+  ],
+  "rejected_patches_audit": [
+    {
+      "patch_id": "P14-REJ-01",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "card:CARD_EmberSlash",
+      "target_parameter": "damage",
+      "old_value": 7,
+      "proposed_value": 6,
+      "reason": "",
+      "evidence": {},
+      "expected_effect": "None",
+      "regression_risk": "Unknown",
+      "validation_status": "REJECTED_INSUFFICIENT_EVIDENCE",
+      "approval_status": "REJECTED",
+      "rejection_detail": "Missing quantitative simulation evidence or rationale."
+    },
+    {
+      "patch_id": "P14-REJ-02",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "card:CARD_EmberSlash",
+      "target_parameter": "crit_multiplier_fake",
+      "old_value": null,
+      "proposed_value": 5,
+      "reason": "Hallucinated non-existent schema parameter test.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Should be rejected by schema gate.",
+      "regression_risk": "Runtime KeyError.",
+      "validation_status": "REJECTED_NONEXISTENT_PARAMETER",
+      "approval_status": "REJECTED",
+      "rejection_detail": "Card parameter 'crit_multiplier_fake' is not in allowed schema parameters."
+    },
+    {
+      "patch_id": "P14-REJ-03",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "enemy:wave4:黑山老妖 [BOSS]",
+      "target_parameter": "hp",
+      "old_value": 340,
+      "proposed_value": 9999,
+      "reason": "Extreme out-of-range Boss HP mutation test.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Should be rejected by range gate.",
+      "regression_risk": "Unwinnable Boss.",
+      "validation_status": "REJECTED_OUT_OF_RANGE",
+      "approval_status": "REJECTED",
+      "rejection_detail": "Proposed enemy value 9999 outside [20, 600]."
+    },
+    {
+      "patch_id": "P14-REJ-04",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "card:CARD_SwiftBlade",
+      "target_parameter": "energy_gain",
+      "old_value": 0,
+      "proposed_value": 1,
+      "reason": "0-cost draw-1 card gaining +1 energy with 0 HP cost creates infinite loop.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Should be rejected by infinite-loop gate.",
+      "regression_risk": "Infinite turn-1 OTK loop.",
+      "validation_status": "REJECTED_INFINITE_LOOP_RISK",
+      "approval_status": "REJECTED",
+      "rejection_detail": "0-cost card granting both draw and energy with zero HP cost risks infinite loop."
+    },
+    {
+      "patch_id": "P14-REJ-05",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "card:CARD_Superconduct",
+      "target_parameter": "damage",
+      "old_value": 12,
+      "proposed_value": 4,
+      "reason": "Excessive >66% single-step nerf on Metal finisher.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Should be rejected by archetype regression gate.",
+      "regression_risk": "Cripples Metal archetype.",
+      "validation_status": "REJECTED_ARCHETYPE_REGRESSION",
+      "approval_status": "REJECTED",
+      "rejection_detail": "Single-step nerf 12->4 exceeds 45% safety cap; risks crippling archetype."
+    },
+    {
+      "patch_id": "P14-REJ-06",
+      "base_release_id": "rel_p4c_mirror_demon_v1",
+      "target_entity": "global_sim_only:random_bot_handicap",
+      "target_parameter": "penalty",
+      "old_value": 0,
+      "proposed_value": 50,
+      "reason": "Attempting to handicap bot inside simulator instead of real game release.",
+      "evidence": {
+        "p4c_basic_clear": 0.9333,
+        "p4c_expert_turns": 11.13,
+        "p4c_expert_hp_end": 84.37,
+        "p4c_defensive_hp_end": 88.43
+      },
+      "expected_effect": "Should be rejected by sim/game parity gate.",
+      "regression_risk": "Falsifies simulation results.",
+      "validation_status": "REJECTED_SIM_GAME_MISMATCH",
+      "approval_status": "REJECTED",
+      "rejection_detail": "Unsupported target namespace 'global_sim_only:random_bot_handicap' (cannot map cleanly to UE5 Release schema)."
+    }
+  ],
+  "candidate_release": {
+    "release_id": "rel_p14_balanced_wuxing_v1",
+    "parent_release_id": "rel_p4c_mirror_demon_v1",
+    "applied_patches": 23,
+    "manifest_sha256": "d8ac4378e76cafdd8fb92aa1c9ffe41db528ca6624461b4f102e1249ece2d62b",
+    "bundle_sha256": "f99f5a211f6a5c28032e93d36c6e95d6c1e891d527189d217921c9156025044f",
+    "channel_pointer": "D:\\Workspace\\AegisForge\\data\\releases\\channels\\phase14_active_release.json",
+    "default_active_release_untouched": true,
+    "default_promotion_status": "PENDING_HUMAN_APPROVAL"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "release_id": "rel_p14_balanced_wuxing_v1",
+  "schema_version": "liaozhai-game-data-v1",
+  "content_version": "3.0.0-phase14-p1-balanced-wuxing",
+  "created_at": "2026-12-18T12:35:43.858334Z",
+  "source_version": "phase14-p1-balance-agent-v1",
+  "parent_release_id": "rel_p4c_mirror_demon_v1",
+  "entity_files": {
+    "cards": "card_catalog.json",
+    "bestiary": "liaozhai_bestiary.json",
+    "events": "liaozhai_events.json"
+  },
+  "file_sha256": {
+    "card_catalog.json": "b328278137b0907af6b574212c98e51157794856762fe935168b0e94809e355f",
+    "liaozhai_bestiary.json": "65cb865527ab3024c9fd327bf503b72d8245fa918d09990c01fca997f8cea033",
+    "liaozhai_events.json": "8a223ff7c892f0c072631eef758fbbc670fb85b865095c908395167d077b2128"
+  },
+  "bundle_sha256": "f99f5a211f6a5c28032e93d36c6e95d6c1e891d527189d217921c9156025044f",
+  "validation_status": "PASSED",
+  "validation_report_file": "validation_report.json",
+  "validation_summary": {
+    "passed": true,
+    "blocker_count": 0,
+    "warning_count": 1,
+    "copy_drift_count": 0,
+    "strict_copy_as_blocker": false
+  },
+  "release_status": "PUBLISHED",
+  "approved_by": "phase14-candidate-gate",
+  "approved_at": "2026-12-18T12:35:43.921941Z",
+  "approval_reason": "Passed deterministic BalancePatchValidator; isolated to phase14 candidate channel pending human playtest approval.",
+  "published_at": "2026-12-18T12:35:43.934586Z",
+  "change_summary": "Phase 14 P1 AI Balance Agent candidate (23 validated patches): skill gradient, Boss P1/P2 tuning, economy/event tradeoffs.",
+  "entity_counts": {
+    "cards": 24,
+    "waves": 5,
+    "enemies": 10,
+    "events": 4
+  }
+}

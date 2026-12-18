@@ -1523,6 +1523,7 @@ class RiftTableRuntime:
         self.archetype_idx = idx
         arch = ARCHETYPES[idx]
         self.hero_max_hp = int(arch["hp"])
+        self.initial_max_hp = int(arch["hp"])
         self.hero_hp = self.hero_max_hp
         self.hero_display_hp = float(self.hero_max_hp)
         self.hero_shield = 0
@@ -1651,7 +1652,11 @@ class RiftTableRuntime:
         if self.phase != "REST":
             return
         if idx == 0:
-            heal = int(round(self.hero_max_hp * (0.25 if self.calamity_tier >= 2 else 0.42)))
+            if self._is_p14_balanced_release():
+                heal_pct = 0.20 if self.calamity_tier >= 2 else 0.28
+            else:
+                heal_pct = 0.25 if self.calamity_tier >= 2 else 0.42
+            heal = int(round(self.hero_max_hp * heal_pct))
             self.hero_hp = min(self.hero_max_hp, self.hero_hp + heal)
             self.hero_display_hp = float(self.hero_hp)
             self._play_sfx("SFX_ShieldClang", pitch=1.06, vol=0.85)
@@ -1689,6 +1694,25 @@ class RiftTableRuntime:
 
     def _has_relic(self, relic_id: str) -> bool:
         return any(r["id"] == relic_id for r in self.relics)
+
+    def _is_modern_balanced_release(self) -> bool:
+        return self.active_release_id.startswith(("rel_p4", "rel_p14"))
+
+    def _is_p14_balanced_release(self) -> bool:
+        return self.active_release_id.startswith("rel_p14")
+
+    def _add_max_hp_capped(self, delta: int) -> int:
+        """Increase hero_max_hp while enforcing a +25 MaxHP cap in rel_p14* releases."""
+        if delta <= 0:
+            return 0
+        if self._is_p14_balanced_release():
+            base_hp = int(getattr(self, "initial_max_hp", 85))
+            cap = base_hp + 25
+            actual = max(0, min(delta, cap - int(self.hero_max_hp)))
+            self.hero_max_hp += actual
+            return actual
+        self.hero_max_hp += delta
+        return delta
 
     def _trigger_cutin(
         self,
@@ -1977,7 +2001,7 @@ class RiftTableRuntime:
         self._sync_bagua_orbs()
 
         n = len(self.bagua_chain)
-        is_p4 = self.active_release_id.startswith("rel_p4")
+        is_p4 = self._is_modern_balanced_release()
         if n == 3:
             self.stats["bagua_triggers"] += 1
             if not is_p4:
@@ -2101,14 +2125,18 @@ class RiftTableRuntime:
             self.stats["skins_stolen"] += 1
             self._add_float_text(self.hero_base_loc, f"剥获妖皮: {self.stolen_skin['name']} [Q]!", (0.42, 1.0, 0.80, 1.0), 3.0)
         self.stats["enemies_slain"] += 1
-        is_p4 = self.active_release_id.startswith("rel_p4")
+        is_p4 = self._is_modern_balanced_release()
+        is_p14 = self._is_p14_balanced_release()
         leveled_up = False
         while self.hero_xp >= self.hero_xp_next:
             self.hero_xp -= self.hero_xp_next
             self.hero_level += 1
-            self.hero_xp_next = int(self.hero_xp_next * (1.75 if is_p4 else 1.45))
-            self.hero_max_hp += 4 if is_p4 else 10
-            self.hero_hp = min(self.hero_max_hp, self.hero_hp + (6 if is_p4 else 20))
+            xp_mult = 1.85 if is_p14 else (1.75 if is_p4 else 1.45)
+            self.hero_xp_next = int(self.hero_xp_next * xp_mult)
+            mhp_inc = 3 if is_p14 else (4 if is_p4 else 10)
+            self._add_max_hp_capped(mhp_inc)
+            heal_inc = 4 if is_p14 else (6 if is_p4 else 20)
+            self.hero_hp = min(self.hero_max_hp, self.hero_hp + heal_inc)
             leveled_up = True
 
         # Determine return phase: if all enemies dead -> WAVE_CLEAR, else stay in PLAYER_TURN!
@@ -2344,7 +2372,7 @@ class RiftTableRuntime:
         self._begin_player_turn()
 
     def _roll_enemy_intents(self) -> None:
-        is_p4 = self.active_release_id.startswith("rel_p4") and (not self.tutorial.is_active)
+        is_p4 = self._is_modern_balanced_release() and (not self.tutorial.is_active)
         for enm in self.enemies:
             if enm["hp"] <= 0:
                 continue
@@ -2418,7 +2446,11 @@ class RiftTableRuntime:
         self.phase6_fire_refund_used = False
         self.phase6_woodwater_proc_used = False
         self.phase7_metal_procs_this_turn = 0
-        bonus_en = 1 if any(c["id"] == "XIAOQIAN" for c in self.companions) else 0
+        has_xiaoqian = any(c["id"] == "XIAOQIAN" for c in self.companions)
+        if self._is_p14_balanced_release():
+            bonus_en = 1 if (has_xiaoqian and self.turn_num == 1) else 0
+        else:
+            bonus_en = 1 if has_xiaoqian else 0
         self.energy = self.max_energy + bonus_en
         self.hero_shield = 10 if (self._has_relic("TAIJI_MIRROR") and self.turn_num == 1) else 0
         self.hero_thorns = 0
@@ -2464,9 +2496,10 @@ class RiftTableRuntime:
                 rel["flash"] = 1.3
                 self._add_float_text(self.hero_base_loc, "遗物触发 +6护盾!", (0.45, 0.92, 1.0, 1.0), 2.8)
             elif rel["id"] == "JADE_URN":
-                self.hero_shield += 10
+                urn_shd = 5 if self._is_p14_balanced_release() else 10
+                self.hero_shield += urn_shd
                 rel["flash"] = 1.3
-                self._add_float_text(self.hero_base_loc, "白玉骨灰坛 +10护盾!", (0.48, 0.98, 0.82, 1.0), 2.8)
+                self._add_float_text(self.hero_base_loc, f"白玉骨灰坛 +{urn_shd}护盾!", (0.48, 0.98, 0.82, 1.0), 2.8)
         self._roll_enemy_intents()
         draw_n = 5 + (1 if self._has_hex("HEX_GOLDEN_START") else 0) + (1 if self._has_relic("LINGLONG_HEART") else 0)
         # Keep retained cards already in self.hand and top up to draw_n!
@@ -2924,7 +2957,7 @@ class RiftTableRuntime:
         # Combo multiplier: disabled in T0-T5 tutorial, tightened in Phase 4B rebalance release
         if self.tutorial.is_active:
             self.combo_mult = 1.0
-        elif self.active_release_id.startswith("rel_p4"):
+        elif self._is_modern_balanced_release():
             max_combo = 2.0 if self._has_hex("HEX_LETHAL_TEMPO") else 1.50
             combo_step = 0.10 if self._has_hex("HEX_LETHAL_TEMPO") else 0.06
             self.combo_mult = round(min(max_combo, self.combo_mult + combo_step), 2)
@@ -2942,7 +2975,7 @@ class RiftTableRuntime:
                 shield_gain += 4
             self.hero_shield += shield_gain
             # Phase 4C Wu Xing Earth Identity: Earth defense grants +3 Thorns (厚土反震)
-            if self.active_release_id.startswith("rel_p4") and elem == "EARTH":
+            if self._is_modern_balanced_release() and elem == "EARTH":
                 self.hero_thorns += 3
                 self._add_float_text(self.hero_base_loc, "厚土反震 +3反伤!", (0.96, 0.78, 0.30, 1.0), 2.5)
             self._play_sfx("SFX_ShieldClang", pitch=1.05, vol=0.95)
@@ -2998,7 +3031,7 @@ class RiftTableRuntime:
 
         if elem in {"FIRE", "METAL"} and dmg_base > 0 and not self.fire_played_this_turn:
             self.fire_played_this_turn = True
-            rel_bonus = 2 if self.active_release_id.startswith("rel_p4") else 4
+            rel_bonus = 2 if self._is_modern_balanced_release() else 4
             for rel in self.relics:
                 if rel["id"] in {"EMBER_CORE", "SWORD_MIND"}:
                     dmg_base += rel_bonus
@@ -3024,7 +3057,7 @@ class RiftTableRuntime:
         has_cinnabar = self._has_relic("CINNABAR_PEN")
         has_exec = self._has_hex("HEX_EXECUTIONER")
         resolved_targets_meta: list[dict[str, Any]] = []
-        is_p4_wuxing = self.active_release_id.startswith("rel_p4")
+        is_p4_wuxing = self._is_modern_balanced_release()
         for enm in targets:
             # Phase 4C Tactical Counterplay: Mirror Demon MIRROR_WARD (金系破镜重击 vs 其他属性反伤6!)
             hit_dmg_base = dmg_base
@@ -3132,7 +3165,7 @@ class RiftTableRuntime:
             if kres["hero_shield_delta"] > 0:
                 self.hero_shield += kres["hero_shield_delta"]
             if kres["max_hp_delta"] > 0:
-                self.hero_max_hp += kres["max_hp_delta"]
+                self._add_max_hp_capped(kres["max_hp_delta"])
                 self._add_float_text(self.hero_base_loc, f"摄魂斩杀! 生命上限+{kres['max_hp_delta']}!", (0.45, 0.96, 1.0, 1.0), 3.2)
             if kres["hero_heal_delta"] > 0:
                 self.hero_hp = min(self.hero_max_hp, self.hero_hp + kres["hero_heal_delta"])
@@ -3446,7 +3479,7 @@ class RiftTableRuntime:
         self._show_banner("UI_Banner_Reward", 999.0)
         self._play_sfx("SFX_ComboCrit", pitch=1.04, vol=0.90)
         n_picks = max(1, min(len(REWARD_POOL), int(rew_cfg.get("grant_card_reward_choices", 3))))
-        if self.active_release_id.startswith("rel_p4"):
+        if self._is_modern_balanced_release():
             # Stage C Build-Aware Growth: slot 0 favors player's dominant Wu Xing element or its Sheng partner!
             el_cnt: dict[str, int] = {}
             for dcid in self.master_deck:
@@ -3493,8 +3526,8 @@ class RiftTableRuntime:
                 self._play_sfx("SFX_AnvilForge", pitch=1.0, vol=0.95)
             else:
                 self._play_sfx("SFX_CardPlay", pitch=1.10, vol=0.88)
-        if self.active_release_id.startswith("rel_p4"):
-            heal_amt = 4
+        if self._is_modern_balanced_release():
+            heal_amt = 3 if self._is_p14_balanced_release() else 4
         else:
             heal_amt = 6 if self.calamity_tier >= 2 else 12
         self.hero_hp = min(self.hero_max_hp, self.hero_hp + heal_amt)
@@ -3536,56 +3569,112 @@ class RiftTableRuntime:
         self.current_event = None
         self._play_sfx("SFX_AnvilForge", pitch=1.04, vol=0.9)
 
+        is_p14 = self._is_p14_balanced_release()
         if act == "RECRUIT_XIAOQIAN":
+            if is_p14:
+                self.hero_hp = max(1, self.hero_hp - 12)
             if not any(c["id"] == "XIAOQIAN" for c in self.companions):
-                self.companions.append({"id": "XIAOQIAN", "name": "灵侍·聂小倩", "desc": "回合末全体9伤 + 下回合+1能"})
-            self._trigger_cutin("结契灵侍 · 聂小倩！", "每回合末自动施放【幽兰摄魂】并赐予 +1 能量！", (0.38, 0.96, 0.88, 1.0), "CHAR_Hero", 0.92)
+                desc_xq = "血契代价-12命 · 回合末全体5伤 + 首回合+1能" if is_p14 else "回合末全体9伤 + 下回合+1能"
+                self.companions.append({"id": "XIAOQIAN", "name": "灵侍·聂小倩", "desc": desc_xq})
+            self._trigger_cutin("结契灵侍 · 聂小倩！", "每回合末自动施放【幽兰摄魂】" + ("（首回合赐+1能）" if is_p14 else "并赐予 +1 能量！"), (0.38, 0.96, 0.88, 1.0), "CHAR_Hero", 0.92)
         elif act == "XIAOQIAN_TREASURE":
-            self.forge_ore += 4
+            if is_p14:
+                if self.gold >= 35:
+                    self.gold -= 35
+                else:
+                    self.hero_hp = max(1, self.hero_hp - 8)
+                self.forge_ore += 2
+            else:
+                self.forge_ore += 4
             if not self._has_relic("JADE_URN"):
-                self.relics.append({"id": "JADE_URN", "name": "白玉骨灰坛 (每回合+10盾)", "flash": 1.6})
+                self.relics.append({"id": "JADE_URN", "name": f"白玉骨灰坛 (每回合+{5 if is_p14 else 10}盾)", "flash": 1.6})
         elif act == "BLOOD_TEMPER":
-            self.hero_hp = max(1, self.hero_hp - 12)
+            self.hero_hp = max(1, self.hero_hp - (14 if is_p14 else 12))
             self.weapon_level = min(len(WEAPON_TIERS) - 1, self.weapon_level + 1)
-            self.bonus_card_dmg += 5
+            self.bonus_card_dmg += 3 if is_p14 else 5
             self._sync_hero_weapon_visuals()
         elif act == "RECRUIT_YINGNING":
+            if is_p14:
+                self.hero_hp = max(1, self.hero_hp - 10)
             if not any(c["id"] == "YINGNING" for c in self.companions):
-                self.companions.append({"id": "YINGNING", "name": "灵侍·婴宁", "desc": "回合末全体10木伤+挂[木印]"})
+                desc_yn = "血契代价-10命 · 回合末全体6木伤+挂[木印]" if is_p14 else "回合末全体10木伤+挂[木印]"
+                self.companions.append({"id": "YINGNING", "name": "灵侍·婴宁", "desc": desc_yn})
             self._trigger_cutin("结契灵侍 · 婴宁！", "每回合末自动洒下【曼陀罗花雨】全体挂[木印]！", (0.34, 0.98, 0.56, 1.0), "CHAR_Hero", 0.92)
         elif act == "FULL_HEAL_MAXHP":
-            self.hero_max_hp += 15
-            self.hero_hp = self.hero_max_hp
+            if is_p14:
+                if self.gold >= 45:
+                    self.gold -= 45
+                    self._add_max_hp_capped(8)
+                    self.hero_hp = min(self.hero_max_hp, self.hero_hp + int(round(self.hero_max_hp * 0.50)))
+                else:
+                    self._add_max_hp_capped(5)
+                    self.hero_hp = min(self.hero_max_hp, self.hero_hp + int(round(self.hero_max_hp * 0.30)))
+            else:
+                self.hero_max_hp += 15
+                self.hero_hp = self.hero_max_hp
             self.hero_display_hp = float(self.hero_hp)
         elif act == "TRIGGER_HEX":
-            self._trigger_hex_choice("婴宁赐福 · 狐仙海克斯三选一！", "ACT_MAP")
-            return
+            if is_p14 and len(self.hex_augments) >= 2:
+                self.gold += 25
+                self.forge_ore += 1
+            else:
+                if is_p14:
+                    self.hero_hp = max(1, self.hero_hp - 8)
+                self._trigger_hex_choice("婴宁赐福 · 狐仙海克斯三选一！", "ACT_MAP")
+                return
         elif act == "RELIC_WALLWALK":
-            self.max_energy = min(5, self.max_energy + 1)
+            if is_p14:
+                self.hero_hp = max(1, self.hero_hp - 14)
+            else:
+                self.max_energy = min(5, self.max_energy + 1)
             if not self._has_relic("WALLWALK"):
-                self.relics.append({"id": "WALLWALK", "name": "穿墙玄符 (首牌0费+1能上限)", "flash": 1.6})
+                lbl_ww = "穿墙玄符 (首牌0费)" if is_p14 else "穿墙玄符 (首牌0费+1能上限)"
+                self.relics.append({"id": "WALLWALK", "name": lbl_ww, "flash": 1.6})
         elif act == "RELIC_THUNDER_SEAL":
-            self.forge_ore += 3
+            if is_p14:
+                if self.gold >= 30:
+                    self.gold -= 30
+                else:
+                    self.hero_hp = max(1, self.hero_hp - 8)
+                self.forge_ore += 2
+            else:
+                self.forge_ore += 3
             if not self._has_relic("THUNDER_SEAL"):
                 self.relics.append({"id": "THUNDER_SEAL", "name": "天雷符箓 (开局满格大招)", "flash": 1.6})
         elif act == "REST_AND_EDGE":
-            self.hero_hp = min(self.hero_max_hp, self.hero_hp + 35)
-            self.bonus_card_dmg += 4
+            self.hero_hp = min(self.hero_max_hp, self.hero_hp + (18 if is_p14 else 35))
+            self.bonus_card_dmg += 2 if is_p14 else 4
         elif act == "RELIC_LINGLONG_HEART":
-            self.hero_hp = max(1, self.hero_hp - 14)
-            self.bonus_card_dmg += 6
+            self.hero_hp = max(1, self.hero_hp - (16 if is_p14 else 14))
+            self.bonus_card_dmg += 3 if is_p14 else 6
             if not self._has_relic("LINGLONG_HEART"):
-                self.relics.append({"id": "LINGLONG_HEART", "name": "七窍玲珑心 (+1抽牌+6全攻)", "flash": 1.6})
+                lbl_lh = "七窍玲珑心 (+1抽牌+3全攻)" if is_p14 else "七窍玲珑心 (+1抽牌+6全攻)"
+                self.relics.append({"id": "LINGLONG_HEART", "name": lbl_lh, "flash": 1.6})
         elif act == "JUDGE_FORGE_BLESS":
             self.weapon_level = min(len(WEAPON_TIERS) - 1, self.weapon_level + 1)
             self._sync_hero_weapon_visuals()
             self.trigger_live_aigc_card_forge(allow_outside_combat=True)
             self.phase = "ACT_MAP" if self.act_map else "PLAYER_TURN"
+            if is_p14:
+                if self.gold >= 25:
+                    self.gold -= 25
+                else:
+                    self.hero_hp = max(1, self.hero_hp - 8)
             return
         elif act == "SOUL_PILL":
-            self.hero_max_hp += 20
-            self.hero_hp = min(self.hero_max_hp, self.hero_hp + 40)
-            self.forge_ore += 2
+            if is_p14:
+                if self.gold >= 40:
+                    self.gold -= 40
+                    self._add_max_hp_capped(6)
+                    self.hero_hp = min(self.hero_max_hp, self.hero_hp + 20)
+                    self.forge_ore += 1
+                else:
+                    self._add_max_hp_capped(4)
+                    self.hero_hp = min(self.hero_max_hp, self.hero_hp + 14)
+            else:
+                self.hero_max_hp += 20
+                self.hero_hp = min(self.hero_max_hp, self.hero_hp + 40)
+                self.forge_ore += 2
 
         self.phase = "ACT_MAP" if self.act_map else "PLAYER_TURN"
 
@@ -3599,16 +3688,18 @@ class RiftTableRuntime:
                 break
             if comp["id"] == "XIAOQIAN":
                 self._play_sfx("SFX_FrostShatter", pitch=1.04, vol=0.85)
+                xq_dmg = 5 if self._is_p14_balanced_release() else 9
                 for enm in living:
                     self._add_lightning_bolt(self.hero_base_loc, enm["base_pos"], (0.38, 0.96, 0.92, 1.0))
-                    self._damage_enemy(enm, 9, "WATER", " 幽兰摄魂!")
+                    self._damage_enemy(enm, xq_dmg, "WATER", " 幽兰摄魂!")
             elif comp["id"] == "YINGNING":
                 self._play_sfx("SFX_CardPlay", pitch=1.08, vol=0.85)
+                yn_dmg = 6 if self._is_p14_balanced_release() else 10
                 for enm in living:
                     self._add_lightning_bolt(self.hero_base_loc, enm["base_pos"], (0.32, 0.98, 0.56, 1.0))
                     if "WOOD" not in enm["statuses"]:
                         enm["statuses"].append("WOOD")
-                    self._damage_enemy(enm, 10, "WOOD", " 曼陀罗花雨[木]!")
+                    self._damage_enemy(enm, yn_dmg, "WOOD", " 曼陀罗花雨[木]!")
 
     def _pick_map_route(self, route_idx: int) -> None:
         if self.phase != "MAP_CHOICE":
