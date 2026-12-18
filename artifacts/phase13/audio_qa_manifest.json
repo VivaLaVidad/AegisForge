@@ -1,0 +1,81 @@
+{
+  "character": "荒祠狐魅 (Ruined-Shrine Fox Spirit)",
+  "total_assets": 8,
+  "all_zero_clipping": true,
+  "raw_dir": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\Phase13_FoxSpirit\\Audio",
+  "review_dir": "D:\\Workspace\\AegisForge\\artifacts\\phase13\\audio",
+  "assets": [
+    {
+      "file": "AMB_P13_RuinedFoxShrine.wav",
+      "duration_s": 10.0,
+      "sample_rate": 44100,
+      "rms_db": -19.64,
+      "peak_db": -5.51,
+      "clipping_samples": 0,
+      "sha256": "955f2283a0e53f9262e31269bf364dc0bff8634cee89e9be4e95a74891e21262"
+    },
+    {
+      "file": "SFX_P13_Fox_IdleRustle.wav",
+      "duration_s": 1.5,
+      "sample_rate": 44100,
+      "rms_db": -17.83,
+      "peak_db": -3.16,
+      "clipping_samples": 0,
+      "sha256": "aedc0064539e6254fdb8eec669e24140280f2a78de54778bc954254e4c4b630e"
+    },
+    {
+      "file": "SFX_P13_Fox_SkillCharge.wav",
+      "duration_s": 1.35,
+      "sample_rate": 44100,
+      "rms_db": -11.24,
+      "peak_db": -1.43,
+      "clipping_samples": 0,
+      "sha256": "261d03e7f524bb4c5460d8df0b7fd35f84e980203264c35aafe9a64b15c6e328"
+    },
+    {
+      "file": "SFX_P13_FoxFire_Spawn.wav",
+      "duration_s": 0.85,
+      "sample_rate": 44100,
+      "rms_db": -17.12,
+      "peak_db": -1.28,
+      "clipping_samples": 0,
+      "sha256": "a858f5fc75010739de7d7370204d01b229094170213a3ab7fdac666e7cda6ba5"
+    },
+    {
+      "file": "SFX_P13_FoxFire_Flight.wav",
+      "duration_s": 0.95,
+      "sample_rate": 44100,
+      "rms_db": -14.87,
+      "peak_db": -1.76,
+      "clipping_samples": 0,
+      "sha256": "0b2acce9d5ed44e9a0a610e542956f86014799564a0d614341a15676f214ec86"
+    },
+    {
+      "file": "SFX_P13_FoxFire_Impact.wav",
+      "duration_s": 1.05,
+      "sample_rate": 44100,
+      "rms_db": -15.56,
+      "peak_db": -0.87,
+      "clipping_samples": 0,
+      "sha256": "872d7c2f93416dd043af9e0553f5e641ef0b07470ea823e61c495479baef96a5"
+    },
+    {
+      "file": "SFX_P13_Fox_HitReact.wav",
+      "duration_s": 0.75,
+      "sample_rate": 44100,
+      "rms_db": -15.85,
+      "peak_db": -1.28,
+      "clipping_samples": 0,
+      "sha256": "5b59f73b293b9ab4eb751de0ba6a660ce1b5cd30d3d4baf3e6d8c7bce124597f"
+    },
+    {
+      "file": "SFX_P13_Fox_Death.wav",
+      "duration_s": 2.2,
+      "sample_rate": 44100,
+      "rms_db": -13.78,
+      "peak_db": -1.14,
+      "clipping_samples": 0,
+      "sha256": "995977da05a90a617af237077115caa9dc523b821720aff6ff30b34b9740398c"
+    }
+  ]
+}

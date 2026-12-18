@@ -167,6 +167,7 @@ INTENT_ZH = {
     "HEAVY": "重击",
     "GUARD": "护体",
     "STUNNED": "破防眩晕",
+    "FOX_FIRE": "狐火妖炎",
 }
 
 # 中国传统五行相生 (mark -> play) 与 相克 (attacker -> defender)
@@ -765,14 +766,16 @@ class RiftTableRuntime:
         self.enemies: list[dict[str, Any]] = []
         self.reward_choices: list[str] = []
         self.status_hint = "点手牌出牌(1-5) | [F] AI锻造新卡 | [C] AI双卡融合 | [E] 铁砧大招 | [空格] 结束回合 | [G] AI面板"
-        # Phase 12.1: Real 3D Skeletal Characters, 3D Deep Mountain Stage & 3D Niagara WuXing VFX Manager
+        # Phase 13: Traditional Liaozhai 2.5D Layered Stage + 16-Frame 「荒祠狐魅」 Rig + 4-Stage Fox-Fire VFX & Audio
+        self.p121_stage: Any = None
+        self.enable_phase13_fox: bool = False
         try:
-            from aegis_tools.phase12_1_stage_and_rig import Phase121StageAndRigManager
-            self.p121_stage: Any = Phase121StageAndRigManager(self)
-            self.p121_stage.setup_camera_and_environment()
-            self.p121_stage.ensure_hero_rig()
+            from aegis_tools.phase13_liaozhai_25d_stage import Phase13Liaozhai25DStageManager
+            self.p13_stage: Any = Phase13Liaozhai25DStageManager(self)
+            self.p13_stage.setup_camera_and_stage()
+            self.enable_phase13_fox = bool(self.p13_stage.has_fox_rig)
         except Exception:
-            self.p121_stage = None
+            self.p13_stage = None
         self.amb_comp: Any = None
         self.active_bgm_instances: int = 1 if getattr(self, "bgm_comp", None) is not None else 0
 
@@ -1404,10 +1407,9 @@ class RiftTableRuntime:
                 else ("BOSS_P1" if is_boss_wave else ("ELITE" if is_mist else "NORMAL"))
             )
             self._switch_bgm_state(bgm_key)
-        if getattr(self, "p121_stage", None) is not None:
-            self.p121_stage.setup_camera_and_environment()
-            self.p121_stage.ensure_hero_rig()
-            self.p121_stage.rebuild_enemy_rigs(self.enemies)
+        if getattr(self, "p13_stage", None) is not None:
+            self.p13_stage.setup_camera_and_stage()
+            self.p13_stage.rebuild_enemies(self.enemies)
         bg_act = self.actors.get("BG_LiaozhaiLanruoTemple") or self.actors.get("BG_LanruoCourtyardWall")
         if bg_act is not None:
             mc_bg = self._mesh_comp(bg_act)
@@ -2169,7 +2171,33 @@ class RiftTableRuntime:
         self.wave_unlock_hint = str(wave_cfg.get("unlock_hint", ""))
         self.wave_unlock_timer = 8.5 if (idx > 0 and self.wave_unlock_hint) else 0.0
         self.enemies = []
-        for spec in wave_cfg["enemies"]:
+        wave_specs = list(wave_cfg["enemies"])
+        # Phase 13: In real UE 5.9 2.5D runtime (or explicit Phase 13 test flag), Wave 1 Slot 0 is our benchmark ordinary demon 「荒祠狐魅」!
+        if idx == 0 and (not self.tutorial.is_active) and (getattr(self, "enable_phase13_fox", False) or (getattr(self, "p13_stage", None) is not None and getattr(self.p13_stage, "has_fox_rig", False))):
+            fox_spec = {
+                "slot": 0,
+                "name": "荒祠狐魅",
+                "story": "《荒祠》",
+                "mat": f"{MAT_PKG}/MI_P13_FoxSpirit_Anim",
+                "sprite_mi": f"{MAT_PKG}/MI_P13_FoxSpirit_Anim",
+                "hp": 38,
+                "shield": 0,
+                "atk": 8,
+                "element": "FIRE",
+                "weakness": "WATER",
+                "initial_statuses": ["FIRE"],
+                "stagger": 2,
+                "xp": 38,
+                "ore": 2,
+                "skin_skill": {"id": "SKIN_FOX_FIRE", "name": "狐魅·青灯妖火", "desc": "召青白狐火焚敌18火伤并叠灼烧+6!"},
+                "base_pos": [126.0, 10.0, 174.0],
+            }
+            if wave_specs:
+                wave_specs[0] = fox_spec
+            else:
+                wave_specs = [fox_spec]
+            self.wave_quote = "荒祠夜冷残灯青，一缕狐火照孤庭。"
+        for spec in wave_specs:
             slot = spec["slot"]
             e_act = self.enemy_actors.get(slot)
             ped = self.enemy_pedestals.get(slot)
@@ -2285,10 +2313,9 @@ class RiftTableRuntime:
                 else ("BOSS_P1" if is_boss_wave else ("ELITE" if is_mist else "NORMAL"))
             )
             self._switch_bgm_state(bgm_key)
-        if getattr(self, "p121_stage", None) is not None:
-            self.p121_stage.setup_camera_and_environment()
-            self.p121_stage.ensure_hero_rig()
-            self.p121_stage.rebuild_enemy_rigs(self.enemies)
+        if getattr(self, "p13_stage", None) is not None:
+            self.p13_stage.setup_camera_and_stage()
+            self.p13_stage.rebuild_enemies(self.enemies)
         bg_act = self.actors.get("BG_LiaozhaiLanruoTemple") or self.actors.get("BG_LanruoCourtyardWall")
         if bg_act is not None:
             mc_bg = self._mesh_comp(bg_act)
@@ -2333,6 +2360,11 @@ class RiftTableRuntime:
             elif is_p4 and "纸人" in enm["name"] and self.turn_num % 3 == 2:
                 enm["intent_type"] = "CURSE_PAPER"
                 enm["intent_val"] = 4
+            elif "狐魅" in enm["name"]:
+                enm["intent_type"] = "FOX_FIRE"
+                enm["intent_val"] = enm["atk"] + (2 if self.turn_num % 2 == 0 else 0)
+                if getattr(self, "p13_stage", None) is not None:
+                    self.p13_stage.set_fox_observe(enm["slot"], trigger_audio=(self.turn_num > 1))
             elif (self.turn_num + enm["slot"]) % 3 == 0:
                 enm["intent_type"] = "GUARD"
                 enm["intent_val"] = 14 if enm.get("elite") else 10
@@ -2414,8 +2446,8 @@ class RiftTableRuntime:
             if self.judge_mark_turns == 0:
                 self.hero_hp = max(1, self.hero_hp - 16)
                 self.hero_recoil = 1.0
-            if getattr(self, "p121_stage", None) is not None:
-                self.p121_stage.play_anim("hero", "hit_react" if hp_loss > 0 else "guard", loop=False, duration=0.58)
+                if getattr(self, "p13_stage", None) is not None:
+                    self.p13_stage.trigger_hero_action("HIT_REACT")
                 self._play_sfx("SFX_EnemyHit", pitch=0.88, vol=0.95)
                 self._add_float_text(self.hero_base_loc, "生死簿勾魂 -16命!!", (0.95, 0.25, 0.35, 1.0), 3.4)
         # Recover any broken enemies into fresh stagger diamonds at start of new turn!
@@ -2836,20 +2868,11 @@ class RiftTableRuntime:
 
         # Hero Dash-Strike across table for Sword/Metal/Fire attacks, Cast pose for Wood/Water/Earth!
         is_dash_strike = (card["target"] == "SINGLE_ENEMY" and target_enemy is not None and card["element"] in {"FIRE", "METAL", "PACT_GOLD"})
-        if getattr(self, "p121_stage", None) is not None:
+        if getattr(self, "p13_stage", None) is not None:
             if int(card.get("shield", 0)) > 0 and int(card.get("damage", 0)) <= 0:
-                self.p121_stage.play_anim("hero", "guard", loop=False, duration=0.80)
-            elif int(card.get("cost", 1)) >= 2 or int(card.get("hits", 1)) >= 2 or int(card.get("damage", 0)) >= 12:
-                self.p121_stage.play_anim("hero", "heavy_attack", loop=False, duration=0.85)
-            elif is_dash_strike:
-                self.p121_stage.play_anim("hero", "attack", loop=False, duration=0.72)
+                self.p13_stage.trigger_hero_action("GUARD")
             else:
-                self.p121_stage.play_anim("hero", "cast", loop=False, duration=0.75)
-            _tgt_loc = (
-                target_enemy["base_pos"] if target_enemy is not None
-                else (living[0]["base_pos"] if living else self.hero_base_loc)
-            )
-            self.p121_stage.spawn_wuxing_3d_vfx(card["element"], self.hero_base_loc, _tgt_loc)
+                self.p13_stage.trigger_hero_action("ATTACK")
         if is_dash_strike and target_enemy is not None:
             self._play_char_anim(self.hero_actor, self.anim_attack, False, 1.45)
             self.hero_anim_timer = 0.65
@@ -3271,11 +3294,8 @@ class RiftTableRuntime:
             self._play_sfx("SFX_ShieldBreak", pitch=1.0, vol=0.90)
         if hasattr(self, "_play_element_sfx"):
             self._play_element_sfx(elem)
-        if getattr(self, "p121_stage", None) is not None:
-            if enm["hp"] <= 0:
-                self.p121_stage.play_anim(enm["slot"], "death", loop=False)
-            else:
-                self.p121_stage.play_anim(enm["slot"], "hit_heavy" if (big or amount >= 14) else "hit_react", loop=False, duration=0.55)
+        if getattr(self, "p13_stage", None) is not None:
+            self.p13_stage.trigger_enemy_hit_or_death(enm["slot"], killed=(enm["hp"] <= 0), elem=elem)
         if self.boss_blood_moon_active and "BOSS" in enm["name"] and elem == "WATER":
             self.boss_blood_moon_suppressed = True
             if hasattr(self, "phase7_build_telemetry"):
@@ -3776,19 +3796,14 @@ class RiftTableRuntime:
         enm["lunge"] = 1.0
         enm["anim_timer"] = 0.65
         self._play_char_anim(self.enemy_actors.get(enm["slot"]), self.anim_attack, False, 1.3)
-        if getattr(self, "p121_stage", None) is not None:
-            e_state = (
-                "heavy_attack" if (enm.get("intent_type") == "HEAVY" or "BOSS" in enm["name"])
-                else ("cast" if ("树妖" in enm["name"] or enm.get("intent_type") in {"GUARD", "MIRROR_WARD", "CURSE_PAPER"}) else "attack")
-            )
-            self.p121_stage.play_anim(enm["slot"], e_state, loop=False, duration=0.82)
-            if enm.get("intent_type") not in {"GUARD", "MIRROR_WARD"}:
-                e_fx_elem = "WOOD" if "树妖" in enm["name"] else ("EARTH" if "BOSS" in enm["name"] else str(enm.get("element", "FIRE")))
-                self.p121_stage.spawn_wuxing_3d_vfx(e_fx_elem, enm["base_pos"], self.hero_base_loc)
-            if "BOSS" in enm["name"] and enm.get("intent_type") == "HEAVY":
-                self._play_sfx("SFX_BossHeavySlam", pitch=0.95, vol=0.95)
+        if getattr(self, "p13_stage", None) is not None:
+            if "狐魅" in enm["name"] or enm.get("intent_type") == "FOX_FIRE":
+                self.p13_stage.trigger_fox_fire_skill(enm["slot"])
+            elif enm.get("intent_type") not in {"GUARD", "MIRROR_WARD"}:
+                self.p13_stage.spawn_hero_wuxing_burst(self.hero_base_loc, str(enm.get("element", "FIRE")))
         # Authentic Liaozhai Zhiyi demon battle cries!
         taunt_map = [
+            ("狐魅", "荒祠狐魅：「荒祠夜冷，且借道长一缕阳火暖灯……」"),
             ("画皮", "画皮妖鬼：「借君好皮囊，换我画中颜！」"),
             ("陆判", "青面陆判：「生死簿上，汝阳寿已尽！」"),
             ("树妖", "千年树妖：「兰若孤魂，尽入老身槐根之下！」"),
@@ -3851,6 +3866,9 @@ class RiftTableRuntime:
             elif "树妖" in enm["name"] and self.entangled_card_idx is None:
                 self.entangled_card_idx = -1  # Will entangle 1 card on next player draw!
                 self._add_float_text(self.hero_base_loc, "老槐缠手! 下回合1张牌+1费!", (0.35, 0.94, 0.52, 1.0), 2.7)
+            elif enm["intent_type"] == "FOX_FIRE":
+                icol = unreal.LinearColor(0.52, 0.94, 0.86, 1.0)
+                itxt = f"意图: 狐火妖炎 {eff_atk}  {tags}"
             elif enm["intent_type"] == "CURSE_PAPER":
                 if "CARD_CursedPaper" not in self.catalog:
                     self.catalog["CARD_CursedPaper"] = {
@@ -3891,8 +3909,8 @@ class RiftTableRuntime:
             hp_loss = max(0, dmg) - absorbed
             self.hero_hp = max(0, self.hero_hp - hp_loss)
             self.hero_recoil = 1.0
-            if getattr(self, "p121_stage", None) is not None:
-                self.p121_stage.play_anim("hero", "hit_react" if hp_loss > 0 else "guard", loop=False, duration=0.58)
+            if getattr(self, "p13_stage", None) is not None:
+                self.p13_stage.trigger_hero_action("HIT_REACT" if hp_loss > 0 else "GUARD")
             self.hitstop_timer = 0.05
             self.shake_timer = 0.20
             self.shake_strength = 18.0
@@ -4552,11 +4570,13 @@ class RiftTableRuntime:
             self.bell_wobble = max(0.0, self.bell_wobble - dt * 3.5)
             self.bell_actor.set_actor_rotation(unreal.Rotator(roll=math.sin(self.bell_wobble * 24.0) * self.bell_wobble * 24.0, pitch=0.0, yaw=0.0), False)
 
-        # 7. Keep legacy blinding 3D shield plane permanently offstage & tick Phase 12.1 3D Skeletal Rigs + 3D Skill FX!
+        # 7. Keep legacy blinding 3D shield plane & cylinder ring offstage & tick Phase 13 Traditional 2.5D Stage!
         if self.shield_dome:
-            self.shield_dome.set_actor_location(unreal.Vector(0.0, 0.0, -900.0), False, False)
-        if getattr(self, "p121_stage", None) is not None:
-            self.p121_stage.tick(dt)
+            self.shield_dome.set_actor_location(unreal.Vector(0.0, 0.0, -1100.0), False, False)
+        if self.shockwave_ring:
+            self.shockwave_ring.set_actor_location(unreal.Vector(0.0, 0.0, -1100.0), False, False)
+        if getattr(self, "p13_stage", None) is not None:
+            self.p13_stage.tick(dt)
 
         if self.vfx_burst_plane:
             self.vfx_burst_timer = 0.0
@@ -4932,17 +4952,20 @@ class RiftTableHUD(unreal.HUD):
             c = sess.screen_flash_color
             self.draw_rect(unreal.LinearColor(c.r, c.g, c.b, a), 0.0, 0.0, w, h)
 
-        # 1. ORNATE GILDED LACQUER TOP BAR (80px tall)
-        self._draw_ui_tex("UI_Frame_TopBar", 0.0, 0.0, w, 80.0)
+        # 1. ORNATE GILDED LACQUER TOP BAR (76px tall — clean spacing, ZERO title/HP overlap!)
+        self._draw_ui_tex("UI_Frame_TopBar", 0.0, 0.0, w, 76.0)
         top_title = (
             sess._tutorial_encounter_title
             if sess.tutorial.is_active
             else sess.active_waves[min(sess.wave_idx, len(sess.active_waves) - 1)]["title"]
         )
-        self._draw_shadow_text(top_title, unreal.LinearColor(1.0, 0.88, 0.52, 1.0), 24.0, 24.0, 1.38)
+        if (not sess.tutorial.is_active) and any("狐魅" in str(e.get("name", "")) for e in sess.enemies):
+            top_title = "第 1 / 5 波 · 荒祠狐魅"
+        short_title = top_title if len(top_title) <= 22 else (top_title[:21] + "…")
+        self._draw_shadow_text(short_title, unreal.LinearColor(0.96, 0.86, 0.56, 1.0), 20.0, 22.0, 1.18)
 
-        # Hero HP Bar WITH SMOOTH DELAYED GOLD DAMAGE TRAIL (Black Myth / Hades style!)
-        hp_x, hp_w = w * 0.36, 224.0
+        # Hero HP Bar WITH SMOOTH DELAYED GOLD DAMAGE TRAIL
+        hp_x, hp_w = max(365.0, w * 0.34), 214.0
         hp_ratio = max(0.0, min(1.0, sess.hero_hp / max(1, sess.hero_max_hp)))
         disp_ratio = max(hp_ratio, min(1.0, sess.hero_display_hp / max(1, sess.hero_max_hp)))
         self.draw_rect(unreal.LinearColor(0.86, 0.66, 0.28, 0.95), hp_x - 2.0, 19.0, hp_w + 4.0, 38.0)
@@ -5190,7 +5213,8 @@ class RiftTableHUD(unreal.HUD):
         if sess.boss_blood_moon_active and sess.phase in {"PLAYER_TURN", "ENEMY_TURN"}:
             bm_a = 0.08 + 0.04 * math.sin(sess.elapsed_time * 3.0)
             self.draw_rect(unreal.LinearColor(0.55, 0.04, 0.06, bm_a), 0.0, 80.0, w, h - 80.0)
-        if sess.hero_shield > 0 and sess.phase in {"PLAYER_TURN", "ENEMY_TURN"}:
+        use_p13_clean = getattr(sess, "p13_stage", None) is not None and getattr(sess.p13_stage, "has_fox_rig", False)
+        if (not use_p13_clean) and sess.hero_shield > 0 and sess.phase in {"PLAYER_TURN", "ENEMY_TURN"}:
             # Phase 12.1: Subtle golden ground Bagua aura ring at Hero's feet (NEVER blocks Hero body or face!)
             fsc = self.project(unreal.Vector(sess.hero_base_loc.x, sess.hero_base_loc.y, sess.hero_base_loc.z + 6.0))
             srad = 72.0 + 4.0 * math.sin(sess.elapsed_time * 3.8)
@@ -5216,8 +5240,8 @@ class RiftTableHUD(unreal.HUD):
                         mcol, 3.2,
                     )
 
-        # Multi-layered expanding elemental shockwave rings + spark particle bursts!
-        for rg in sess.vfx_rings:
+        # Multi-layered expanding elemental shockwave rings (suppressed in Phase 13 where painterly 2.5D ink-brush VFX handles impact!)
+        for rg in ([] if use_p13_clean else sess.vfx_rings):
             sc_r = self.project(rg["loc"])
             prog = 1.0 - max(0.0, rg["life"] / max(0.01, rg["max_life"]))
             rad = 24.0 + rg["max_radius"] * (1.0 - (1.0 - prog) ** 2)
@@ -5297,37 +5321,32 @@ class RiftTableHUD(unreal.HUD):
             if p_idx is not None and 0 <= p_idx < len(sess.hand):
                 preview_card = sess.catalog.get(sess.hand[p_idx])
 
-        # 6. PHASE 12.1 CLEAN TOP-RIGHT DOCKED ENEMY TACTICAL PLAQUES (Never obscure 3D Enemy heads or weapons!)
+        # 6. PHASE 13 CLEAN TOP-RIGHT DOCKED ENEMY TACTICAL PLAQUES (Clear of characters' heads & ZERO ugly floor ovals!)
         living_enms = sess._living_enemies()
         primary_slot = sess.hovered_enemy_slot if sess.hovered_enemy_slot is not None else (living_enms[0]["slot"] if living_enms else None)
         alive_order = [e for e in sess.enemies if e["hp"] > 0]
         for e_ord, enm in enumerate(alive_order):
-            bw, bh = 278.0, 108.0
-            sx = w - 22.0 - bw * 0.5 - (len(alive_order) - 1 - e_ord) * (bw + 12.0)
+            bw, bh = 264.0, 96.0
+            sx = w - 20.0 - bw * 0.5 - (len(alive_order) - 1 - e_ord) * (bw + 10.0)
             sy = 192.0
-            # Ground targeting diamond under enemy feet so plaque <-> 3D character mapping is unmistakable!
-            foot_scr = self.project(unreal.Vector(enm["base_pos"].x, enm["base_pos"].y, enm["base_pos"].z + 8.0))
-            if enm["slot"] == primary_slot:
-                f_col = unreal.LinearColor(1.0, 0.84, 0.28, 0.85)
-                for si in range(12):
-                    a0, a1 = math.tau * si / 12.0, math.tau * (si + 1) / 12.0
-                    self.draw_line(
-                        foot_scr.x + math.cos(a0) * 64.0, foot_scr.y + math.sin(a0) * 22.0,
-                        foot_scr.x + math.cos(a1) * 64.0, foot_scr.y + math.sin(a1) * 22.0,
-                        f_col, 2.8,
-                    )
             is_hov = (sess.hovered_enemy_slot == enm["slot"])
-            tint = unreal.LinearColor(1.12, 1.06, 0.95, 1.0) if (is_hov or sess.selected_hand_idx is not None) else unreal.LinearColor(1.0, 1.0, 1.0, 1.0)
-            # Phase 10: Heavy-Attack Threat Telegraph Halo (explicit danger cue before enemy strikes!)
-            if enm.get("intent_type") == "HEAVY" or int(enm.get("intent_val", 0)) >= 16:
-                th_a = 0.55 + 0.35 * math.sin(sess.elapsed_time * 7.0)
-                self.draw_rect(unreal.LinearColor(0.95, 0.16, 0.14, th_a * 0.35), sx - bw * 0.5 - 6.0, sy - 66.0, bw + 12.0, bh + 12.0)
+            tint = unreal.LinearColor(1.10, 1.04, 0.94, 1.0) if (is_hov or sess.selected_hand_idx is not None) else unreal.LinearColor(1.0, 1.0, 1.0, 1.0)
+            # Subtle targeted antique-gold top accent for active target
+            if enm["slot"] == primary_slot:
+                self.draw_rect(unreal.LinearColor(0.82, 0.68, 0.36, 0.72), sx - bw * 0.5 + 8.0, sy - 62.0, bw - 16.0, 3.0)
+            # Threat Telegraph Halo (muted crimson for HEAVY, ghostly pale-cyan for FOX_FIRE!)
+            if enm.get("intent_type") == "FOX_FIRE":
+                th_a = 0.45 + 0.30 * math.sin(sess.elapsed_time * 5.2)
+                self.draw_rect(unreal.LinearColor(0.45, 0.86, 0.78, th_a * 0.28), sx - bw * 0.5 - 4.0, sy - 64.0, bw + 8.0, bh + 8.0)
+            elif enm.get("intent_type") == "HEAVY" or int(enm.get("intent_val", 0)) >= 16:
+                th_a = 0.50 + 0.30 * math.sin(sess.elapsed_time * 6.5)
+                self.draw_rect(unreal.LinearColor(0.88, 0.20, 0.16, th_a * 0.30), sx - bw * 0.5 - 4.0, sy - 64.0, bw + 8.0, bh + 8.0)
             self._draw_ui_tex("UI_Frame_EnemyPlaque", sx - bw * 0.5, sy - 60.0, bw, bh, tint)
 
-            # Name + Chapter + HP/Shield
-            sh_txt = f"  盾:{enm['shield']}" if enm["shield"] > 0 else ""
+            # Name + Chapter + HP/Shield (compact layout guaranteed inside plaque bounds!)
+            sh_txt = f" 盾:{enm['shield']}" if enm["shield"] > 0 else ""
             st_tag = f"{enm.get('story','')}"
-            self._draw_shadow_text(f"{enm['name']}{st_tag}  {enm['hp']}/{enm['max_hp']}{sh_txt}", unreal.LinearColor(1.0, 0.95, 0.86, 1.0), sx - bw * 0.5 + 24.0, sy - 49.0, 1.18)
+            self._draw_shadow_text(f"{enm['name']}{st_tag} {enm['hp']}/{enm['max_hp']}{sh_txt}", unreal.LinearColor(1.0, 0.95, 0.86, 1.0), sx - bw * 0.5 + 16.0, sy - 49.0, 1.06)
 
             # Smooth Delayed Gold Damage Trail HP Bar!
             ratio = max(0.0, min(1.0, enm["hp"] / max(1, enm["max_hp"])))
@@ -5356,6 +5375,9 @@ class RiftTableHUD(unreal.HUD):
             elif enm["intent_type"] == "GUARD":
                 icol = unreal.LinearColor(0.48, 0.88, 1.0, 1.0)
                 itxt = f"意图: 举盾 +{enm['intent_val']}  {tags}"
+            elif enm["intent_type"] == "FOX_FIRE":
+                icol = unreal.LinearColor(0.52, 0.94, 0.86, 1.0)
+                itxt = f"意图: 狐火妖炎 {eff_atk}  {tags}"
             elif enm["intent_type"] == "CURSE_PAPER":
                 icol = unreal.LinearColor(0.88, 0.58, 1.0, 1.0)
                 itxt = f"意图: 冥纸缠手 {eff_atk} (+1冥纸)  {tags}"
@@ -5418,13 +5440,13 @@ class RiftTableHUD(unreal.HUD):
             else sess.get_tutorial_target_card_idx()
         )
         if n_hand > 0 and sess.phase in {"PLAYER_TURN", "ENEMY_TURN"}:
-            avail_w = max(540.0, w - 450.0)
-            base_scale = min(0.34, max(0.28, avail_w / max(1, n_hand) / 512.0))
+            avail_w = max(520.0, w - 470.0)
+            base_scale = min(0.275, max(0.215, (avail_w - max(0, n_hand - 1) * 10.0) / max(1, n_hand) / 512.0))
             cw, ch = 512.0 * base_scale, 768.0 * base_scale
             gap = 10.0
             total_w = n_hand * cw + (n_hand - 1) * gap
             start_x = (w - total_w) * 0.5
-            base_y = h - ch - 10.0
+            base_y = h - ch - 8.0
 
             order = [i for i in range(n_hand) if i != sess.hovered_card_idx and i != sess.selected_hand_idx]
             for sp in [sess.selected_hand_idx, sess.hovered_card_idx]:
@@ -6175,8 +6197,8 @@ def wire_world_gamemode() -> bool:
         return False
     ws_list[0].set_editor_property("default_game_mode", RiftTableGameMode)
     try:
-        from aegis_tools import phase12_1_stage_and_rig
-        phase12_1_stage_and_rig.ensure_editor_world_upgraded()
+        from aegis_tools import phase13_liaozhai_25d_stage
+        phase13_liaozhai_25d_stage.ensure_editor_world_phase13_upgraded()
     except Exception:
         pass
     return True

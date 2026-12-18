@@ -1,0 +1,140 @@
+{
+  "phase": "Phase 13 — Liaozhai Traditional Art Revival & 2.5D Vertical Slice",
+  "target_asset": "荒祠狐魅 (Ruined-Shrine Fox Spirit — original Liaozhai-inspired ordinary demon)",
+  "generated_at": "2026-12-18T18:12:00+08:00",
+  "honesty_declaration": {
+    "fabricated_costs": false,
+    "fabricated_automation_rate": false,
+    "human_playtest_performed": false,
+    "human_playtest_status": "NOT_VERIFIED",
+    "external_api_quota_event": "generate_image hit HTTP 429 RESOURCE_EXHAUSTED on HitReact/Death v2 retry after delivering Concept Sheet + Idle v1/v2/v3 + Observe v1 + Attack v1/v3 + HitReact/Death v1; zero further retries were issued."
+  },
+  "workflow_stages": [
+    {
+      "stage": "Stage A — Legacy Art Archaeology & True PIE Before Baseline",
+      "owner": "Main Orchestrator (Art Director + UE5 Engineer)",
+      "actions": [
+        "Verified Git branch feat/phase3-playable-vertical-slice @ 4f6f48e and protected 4 user dirty files + historical releases",
+        "Audited legacy high-craft Gongbi assets (T_CHAR_Hero, T_CHAR_PaintedSkin, T_CHAR_Jiangshi, T_CHAR_MirrorDemon, T_BG_DeepMountainMist_P11)",
+        "Archived real Phase 12.1 UE 5.9 PIE Before screenshot (artifacts/phase13/before/01_before_wave1_ordinary_combat_p121.png)"
+      ],
+      "qa_findings": [
+        "Phase 12.1 hid legacy Gongbi 2.5D standees and spawned blocky Mannequin/GeometryScript 3D pawns",
+        "Phase 12.1 artifacts/phase12_1/screenshots/01_normal_attack.png was an Editor viewport shot rather than PIE gameplay"
+      ],
+      "outcome": "PASSED"
+    },
+    {
+      "stage": "Stage B — 2.5D Character & Animation Technical Route Selection",
+      "owner": "Technical Artist + UE5 Gameplay Engineer",
+      "decision": "A+B Hybrid: Physically layered 2.5D UE5 rig (16-frame 4x4 2048x2048 Gongbi Action Atlas + independent 60Hz swaying back Spirit Tail + 4-stage 8-frame Fox-Fire VFX + grounded sumi-e ink shadow) driven by custom translucent shader M_Liaozhai_25D_GridAnim",
+      "rejected_alternatives": [
+        "Low-poly 3D GeometryScript/Mannequin pawns (rejected by user in Phase 12.1)",
+        "Simple 4-frame single-row UV swap (explicitly forbidden as mature animation)"
+      ],
+      "outcome": "LOCKED"
+    },
+    {
+      "stage": "Stage C.1 — Character Concept Design Bible",
+      "subagent_role": "Lead Concept Artist - Fox Spirit Bible",
+      "subagent_conversation_id": "17325630-e5e5-4ce8-acb3-02f5f9759a79",
+      "output": "artifacts/phase13/concept/fox_spirit_concept_sheet.png",
+      "rework_rounds": 0,
+      "visual_qa_verdict": "APPROVED_ROUND_1 (orthographic front/side/back, sly+feral expressions, cracked bronze shrine bell prop, 6-swatch Song-dynasty Gongbi palette)"
+    },
+    {
+      "stage": "Stage C.2 — 16-Frame Hand-Painted Action Strips",
+      "subagents": [
+        {
+          "role": "2D Sprite Animator - Fox Idle 4f Strip",
+          "conversation_id": "decbbbc7-d8a6-4716-b214-216de7cba421",
+          "attempts": 3,
+          "selected_output": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/RawStrips/fox_idle_raw.jpg (v2)",
+          "qa_catch": "v1 lost bronze bell on frames 2 & 4; v2 preserved all 4 bells; tail-to-bell 5px contact between F2 & F3 resolved deterministically via geodesic watershed + bridge sever"
+        },
+        {
+          "role": "2D Sprite Animator - Fox Observe Cast 4f Strip",
+          "conversation_id": "219b3efd-0ad3-4aa7-afa5-516a0d56b1c2",
+          "attempts": 1,
+          "selected_output": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/RawStrips/fox_observe_raw.jpg",
+          "qa_catch": "F1 slight upright height drift normalized automatically via foot-baseline scaling; v2 retry hit transient HTTP 503 and stopped per retry budget"
+        },
+        {
+          "role": "2D Sprite Animator - Fox Attack 4f Strip",
+          "conversation_id": "2b14fee3-d504-4177-b2c6-64fe5046d00e",
+          "attempts": 3,
+          "selected_output": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/RawStrips/fox_attack_raw.jpg (v3)",
+          "qa_catch": "v3 delivered wide white margins, full crescent fox-fire lunge arc, and two-handed bell spirit-flame thrust"
+        },
+        {
+          "role": "2D Sprite Animator - Fox Hit Death 4f Strip",
+          "conversation_id": "2c79990a-dab0-428c-97cc-8d4d410eac55",
+          "attempts": 1,
+          "selected_output": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/RawStrips/fox_hit_death_raw.jpg",
+          "qa_catch": "v1 cleanly separated all 4 frames (HitRecoil, HitStagger, DeathKneel, DeathDissolve); v2 retry hit HTTP 429 quota limit and stopped cleanly"
+        }
+      ],
+      "outcome": "APPROVED"
+    },
+    {
+      "stage": "Stage C.3 & Stage D — Deterministic Sprite Alignment, Alpha Decontamination, Spirit Tail & Fox-Fire VFX Pipeline",
+      "script": "ue5_rift_echoes/Tools/phase13_build_fox_spirit_assets.py",
+      "rework_rounds": 2,
+      "visual_qa_defects_caught_and_fixed": [
+        "Round 1 visual inspection of fox_spirit_atlas_qa_preview.png caught vertical slicing clipping outstretched bronze bells -> replaced with 2D connected-component + geodesic watershed ownership + surgical Idle F2/F3 bell-clapper bridge sever",
+        "Round 1 visual inspection of foxfire_vfx_qa_preview.png caught symmetric 5-lobe star impact shape -> rebuilt as asymmetric calligraphic sumi-e ink-brush enso shockwave + diagonal slash streak",
+        "Round 1 visual inspection of T_FOX_SpiritTail.png caught crop edge & yellow talisman bleed -> re-isolated directly from transparent F00 Idle sprite with radial feathering"
+      ],
+      "final_qa_manifest": "artifacts/phase13/assets_qa_manifest.json",
+      "outcome": "APPROVED_16_OF_16_FRAMES"
+    },
+    {
+      "stage": "Stage E — Bespoke Eastern Folklore Layered Audio Synthesis",
+      "script": "ue5_rift_echoes/Tools/phase13_synthesize_fox_audio.py",
+      "assets_produced": 8,
+      "zero_clipping_verified": true,
+      "manifest": "artifacts/phase13/audio_qa_manifest.json",
+      "outcome": "PASSED"
+    },
+    {
+      "stage": "Stage F — UE 5.9 Asset Import, Translucent Shaders & Runtime Integration",
+      "import_script": "ue5_rift_echoes/Tools/phase13_import_ue5_assets.py",
+      "runtime_module": "ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/aegis_tools/phase13_liaozhai_25d_stage.py",
+      "import_failures_caught_and_fixed": [
+        "Headless -nullrhi cannot compile UE 5.9 materials -> switched to UnrealEditor-Cmd.exe -AllowCommandletRendering (EXIT:0, 14 textures + 8 WAVs + 3 master shaders + 13 MIs compiled)",
+        "RiftTableRuntime Judge Lu curse line had NameError hp_loss after edit -> caught by pytest and fixed immediately",
+        "PIE Audio Audit caught Unreal Python API spelling play_sound_2d/spawn_sound_2d -> fixed to play_sound2d/spawn_sound2d and re-verified live in UE 5.9 PIE"
+      ],
+      "outcome": "PASSED"
+    },
+    {
+      "stage": "Stage H — Unaltered UE 5.9 D3D12 GUI PIE Verification & Visual Polish Loop",
+      "capture_script": "ue5_rift_echoes/Tools/phase13_fox_spirit_pie_capture.py",
+      "polish_rounds": 2,
+      "pie_visual_defects_caught_and_fixed": [
+        "Round 1 PIE stills showed characters slightly high above courtyard flagstones -> lowered Hero/Fox/Jiangshi + grounded ink shadows onto bluestone courtyard",
+        "Round 1 PIE stills showed overly strong cyan AuraIntensity washing out Fox Spirit robe lines -> lowered Observe/Attack AuraIntensity to 0.04-0.09",
+        "Round 1 PIE stills showed legacy HUD wireframe shield oval on Hero & slight plaque right-edge HP text clip -> suppressed wireframe oval in Phase 13 and tightened plaque typography",
+        "Round 1 capture script fired STILL+VIDEO Shot commands in same tick causing 1-frame index offset + play_card typo -> serialized 1-to-1 Shot-Wait-Harvest cycle and fixed _play_card()"
+      ],
+      "evidence_json": "artifacts/phase13/phase13_pie_acceptance_evidence.json",
+      "comparison_board": "artifacts/phase13/comparison_before_vs_after.png",
+      "gameplay_gif": "artifacts/phase13/video/phase13_fox_spirit_combat.gif",
+      "outcome": "PASSED_PENDING_HUMAN_PLAYTEST"
+    }
+  ],
+  "reusability_boundary": {
+    "reusable_for_next_demon": [
+      "M_Liaozhai_25D_GridAnim & M_Liaozhai_FoxFire_VFX translucent shaders",
+      "phase13_build_fox_spirit_assets.py exterior flood-fill, white-fringe decontamination, and connected-component alignment pipeline",
+      "phase13_import_ue5_assets.py commandlet texture/audio/MI batch compiler",
+      "Phase13Liaozhai25DStageManager structured combat event protocol & event-bound audio logger",
+      "phase13_fox_spirit_pie_capture.py serialized unaltered UE 5.9 PIE screenshot & GIF verification driver"
+    ],
+    "character_specific_manual_tuning_still_needed": [
+      "Concept art prompt curation & Art Director visual sign-off",
+      "Any narrow contact bridge between adjacent frames in an AI-generated strip",
+      "Skill-specific VFX trajectory timing & bespoke acoustic timbre design"
+    ]
+  }
+}

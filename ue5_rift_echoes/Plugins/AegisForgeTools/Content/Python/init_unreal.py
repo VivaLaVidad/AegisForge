@@ -45,8 +45,8 @@ def ensure_rift_table_gamemode_bound() -> bool:
         if "RiftTable" not in world_name and "Lanruo" not in world_name:
             return False
         try:
-            from aegis_tools import phase12_1_stage_and_rig
-            phase12_1_stage_and_rig.ensure_editor_world_upgraded()
+            from aegis_tools import phase13_liaozhai_25d_stage
+            phase13_liaozhai_25d_stage.ensure_editor_world_phase13_upgraded()
         except Exception:
             pass
         cur_gm = ws.get_editor_property("default_game_mode")

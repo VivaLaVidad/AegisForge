@@ -1,0 +1,43 @@
+{
+  "phase": "Phase 13 — Liaozhai Traditional Art Revival & 2.5D Vertical Slice",
+  "captured_at": "2026-12-18T17:20:00+08:00",
+  "git_baseline": {
+    "branch": "feat/phase3-playable-vertical-slice",
+    "head": "4f6f48e",
+    "preexisting_dirty_files_preserved": [
+      "artifacts/phase4/phase4b/pie_isolated_skip_check.json",
+      "ue5_rift_echoes/Config/DefaultEngine.ini",
+      "ue5_rift_echoes/Content/RiftTable/Maps/L_LanruoCourtyard_VS.umap",
+      "ue5_rift_echoes/Content/RiftTable/Maps/L_RiftTable_Main.umap"
+    ]
+  },
+  "before_real_pie_evidence": {
+    "wave1_ordinary_combat": "D:/Workspace/AegisForge/artifacts/phase13/before/01_before_wave1_ordinary_combat_p121.png",
+    "source_screenshot": "ue5_rift_echoes/Saved/Screenshots/WindowsEditor/ScreenShot00154.png",
+    "source_timestamp": "2026-12-18 13:07:09",
+    "observed_visual_defects": [
+      "Phase 12.1 hid high-craft Gongbi 2.5D standees and spawned blocky white/green GeometryScript+Mannequin pawns",
+      "Camera pitched onto plain grey stone floor hiding T_BG_DeepMountainMist_P11 moonlit temple backdrop",
+      "Hand cards overlapped at bottom-left on narrow viewport and wave title overlapped hero HP bar",
+      "Enemy plaques overlapped character heads and ground fire VFX spammed low-res orange slabs"
+    ]
+  },
+  "preserved_legacy_high_craft_art": [
+    "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_Hero.png",
+    "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_PaintedSkin.png",
+    "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_Jiangshi.png",
+    "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_MirrorDemon.png",
+    "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_TreeDemon.png",
+    "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_JudgeLu.png",
+    "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_BlackMountainBoss.png",
+    "ue5_rift_echoes/RawAssets/TabletopArt/T_BG_DeepMountainMist_P11.png",
+    "ue5_rift_echoes/RawAssets/TabletopArt/T_ENV_DeepMountain_MidFrame.png"
+  ],
+  "stage_b_locked_technical_route": {
+    "route_id": "A+B_HYBRID_LAYERED_25D_MULTIFRAME_RIG",
+    "summary": "Multi-part physically layered 2.5D UE5 rig (Independent swaying Tail plane + 16-frame 4x4 2048x2048 Gongbi Action Atlas Body + Orbiting Animated Fox-Fire Orbs + Grounded Ink Contact Shadow) driven by custom translucent GPU shader M_Liaozhai_25D_GridAnim (Cols/Rows slicing + HitFlash + Rim/Aura + Ink Dissolve) on UE5 3D/Layered 2.5D Moonlit Deep Mountain Temple Stage.",
+    "rejects_4frame_uv_shortcut": true,
+    "rejects_lowpoly_mannequin_3d": true,
+    "target_benchmark_monster": "荒祠狐魅 (Ruined-Shrine Fox Spirit, original Liaozhai-inspired ordinary demon)"
+  }
+}

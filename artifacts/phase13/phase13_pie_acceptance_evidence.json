@@ -1,0 +1,588 @@
+{
+  "status": "PASSED",
+  "note": "All Phase 13 unaltered PIE showcase stills & continuous combat frames captured cleanly.",
+  "game_id": "wuxing_card_game",
+  "phase": "Phase 13 — Liaozhai Traditional Art Revival & 2.5D Vertical Slice",
+  "execution_mode": "UE5_D3D12_GUI_PIE_UNALTERED_PHASE13_25D",
+  "human_playtest_performed": false,
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "map_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "duration_sec": 37.4,
+  "performance": {
+    "samples": 58,
+    "avg_fps": 9.5,
+    "min_fps": 8.0,
+    "avg_frame_ms": 104.91
+  },
+  "captured_shots": {
+    "01_after_wave1_idle": "D:\\Workspace\\AegisForge\\artifacts\\phase13\\after\\01_after_wave1_idle.png",
+    "02_fox_observe_telegraph": "D:\\Workspace\\AegisForge\\artifacts\\phase13\\after\\02_fox_observe_telegraph.png",
+    "03_fox_fire_prep_orbs": "D:\\Workspace\\AegisForge\\artifacts\\phase13\\after\\03_fox_fire_prep_orbs.png",
+    "04_fox_fire_trajectory_lunge": "D:\\Workspace\\AegisForge\\artifacts\\phase13\\after\\04_fox_fire_trajectory_lunge.png",
+    "05_fox_fire_impact_hitreact": "D:\\Workspace\\AegisForge\\artifacts\\phase13\\after\\05_fox_fire_impact_hitreact.png",
+    "06_fox_hit_react": "D:\\Workspace\\AegisForge\\artifacts\\phase13\\after\\06_fox_hit_react.png",
+    "07a_fox_death_kneel": "D:\\Workspace\\AegisForge\\artifacts\\phase13\\after\\07a_fox_death_kneel.png",
+    "07_fox_death_dissolve": "D:\\Workspace\\AegisForge\\artifacts\\phase13\\after\\07_fox_death_dissolve.png"
+  },
+  "video_frames_count": 14,
+  "video_frames": [
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_00.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_01.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_02.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_03.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_04.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_05.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_06.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_07.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_08.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_09.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_10.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_11.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_12.png",
+    "D:\\Workspace\\AegisForge\\artifacts\\phase13\\video\\frames\\frame_13.png"
+  ],
+  "fox_rig_active": true,
+  "wave1_enemies": [
+    {
+      "slot": 0,
+      "name": "荒祠狐魅",
+      "hp": 0,
+      "max_hp": 38,
+      "intent": "FOX_FIRE"
+    },
+    {
+      "slot": 1,
+      "name": "阴司纸人童",
+      "hp": 24,
+      "max_hp": 30,
+      "intent": "CURSE_PAPER"
+    }
+  ],
+  "fox_state_history": [
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 0,
+      "frame_index": 0,
+      "event_id": "p13_ev_0001",
+      "t": 6.9333
+    },
+    {
+      "state": "OBSERVE",
+      "row": 1,
+      "col": 0,
+      "frame_index": 4,
+      "event_id": "p13_ev_0002",
+      "t": 6.9333
+    },
+    {
+      "state": "OBSERVE",
+      "row": 1,
+      "col": 0,
+      "frame_index": 4,
+      "event_id": "",
+      "t": 7.2667
+    },
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 1,
+      "frame_index": 1,
+      "event_id": "",
+      "t": 7.6667
+    },
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 2,
+      "frame_index": 2,
+      "event_id": "",
+      "t": 8.0
+    },
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 3,
+      "frame_index": 3,
+      "event_id": "",
+      "t": 8.3333
+    },
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 0,
+      "frame_index": 0,
+      "event_id": "",
+      "t": 8.6667
+    },
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 2,
+      "frame_index": 2,
+      "event_id": "",
+      "t": 9.0
+    },
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 3,
+      "frame_index": 3,
+      "event_id": "",
+      "t": 9.4
+    },
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 0,
+      "frame_index": 0,
+      "event_id": "",
+      "t": 9.7333
+    },
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 2,
+      "frame_index": 2,
+      "event_id": "",
+      "t": 10.0667
+    },
+    {
+      "state": "OBSERVE",
+      "row": 1,
+      "col": 0,
+      "frame_index": 4,
+      "event_id": "p13_ev_0003",
+      "t": 10.0667
+    },
+    {
+      "state": "OBSERVE",
+      "row": 1,
+      "col": 0,
+      "frame_index": 4,
+      "event_id": "",
+      "t": 10.4
+    },
+    {
+      "state": "OBSERVE",
+      "row": 1,
+      "col": 2,
+      "frame_index": 6,
+      "event_id": "",
+      "t": 10.8
+    },
+    {
+      "state": "OBSERVE",
+      "row": 1,
+      "col": 3,
+      "frame_index": 7,
+      "event_id": "",
+      "t": 11.1333
+    },
+    {
+      "state": "ATTACK",
+      "row": 2,
+      "col": 0,
+      "frame_index": 8,
+      "event_id": "p13_ev_0004",
+      "t": 14.6
+    },
+    {
+      "state": "ATTACK",
+      "row": 2,
+      "col": 1,
+      "frame_index": 9,
+      "event_id": "",
+      "t": 14.9333
+    },
+    {
+      "state": "ATTACK",
+      "row": 2,
+      "col": 2,
+      "frame_index": 10,
+      "event_id": "",
+      "t": 15.6667
+    },
+    {
+      "state": "OBSERVE",
+      "row": 1,
+      "col": 0,
+      "frame_index": 4,
+      "event_id": "p13_ev_0006",
+      "t": 16.0
+    },
+    {
+      "state": "OBSERVE",
+      "row": 1,
+      "col": 0,
+      "frame_index": 4,
+      "event_id": "",
+      "t": 16.0
+    },
+    {
+      "state": "OBSERVE",
+      "row": 1,
+      "col": 2,
+      "frame_index": 6,
+      "event_id": "",
+      "t": 16.4
+    },
+    {
+      "state": "OBSERVE",
+      "row": 1,
+      "col": 3,
+      "frame_index": 7,
+      "event_id": "",
+      "t": 16.8
+    },
+    {
+      "state": "HIT_REACT",
+      "row": 3,
+      "col": 0,
+      "frame_index": 12,
+      "event_id": "p13_ev_0008",
+      "t": 18.6
+    },
+    {
+      "state": "HIT_REACT",
+      "row": 3,
+      "col": 1,
+      "frame_index": 13,
+      "event_id": "",
+      "t": 18.6
+    },
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 2,
+      "frame_index": 2,
+      "event_id": "",
+      "t": 19.6667
+    },
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 0,
+      "frame_index": 0,
+      "event_id": "",
+      "t": 20.0
+    },
+    {
+      "state": "IDLE",
+      "row": 0,
+      "col": 1,
+      "frame_index": 1,
+      "event_id": "",
+      "t": 20.3333
+    },
+    {
+      "state": "DEATH",
+      "row": 3,
+      "col": 2,
+      "frame_index": 14,
+      "event_id": "p13_ev_0010",
+      "t": 20.3333
+    },
+    {
+      "state": "DEATH",
+      "row": 3,
+      "col": 2,
+      "frame_index": 14,
+      "event_id": "",
+      "t": 21.0667
+    },
+    {
+      "state": "DEATH",
+      "row": 3,
+      "col": 3,
+      "frame_index": 15,
+      "event_id": "",
+      "t": 21.4
+    }
+  ],
+  "structured_event_log": [
+    {
+      "event_id": "p13_ev_0001",
+      "event_type": "ENTITY_SPAWNED",
+      "source_id": "ENEMY_FOX_SPIRIT",
+      "target_id": "STAGE_COURTYARD",
+      "position": {
+        "x": 126.0,
+        "y": 10.0,
+        "z": 126.0
+      },
+      "direction": {
+        "x": -1.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "skill_id": "NONE",
+      "animation_state": "IDLE",
+      "timestamp": 6.9333,
+      "sequence_number": 1
+    },
+    {
+      "event_id": "p13_ev_0002",
+      "event_type": "FOX_OBSERVE_TELEGRAPH",
+      "source_id": "ENEMY_FOX_SPIRIT",
+      "target_id": "HERO_DAOJIAN",
+      "position": {
+        "x": 126.0,
+        "y": 10.0,
+        "z": 126.0
+      },
+      "direction": {
+        "x": -1.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "skill_id": "SKILL_FOX_FIRE",
+      "animation_state": "OBSERVE",
+      "timestamp": 6.9333,
+      "sequence_number": 2
+    },
+    {
+      "event_id": "p13_ev_0003",
+      "event_type": "FOX_OBSERVE_TELEGRAPH",
+      "source_id": "ENEMY_FOX_SPIRIT",
+      "target_id": "HERO_DAOJIAN",
+      "position": {
+        "x": 126.0,
+        "y": 10.0,
+        "z": 126.0
+      },
+      "direction": {
+        "x": -1.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "skill_id": "SKILL_FOX_FIRE",
+      "animation_state": "OBSERVE",
+      "timestamp": 10.0667,
+      "sequence_number": 3
+    },
+    {
+      "event_id": "p13_ev_0004",
+      "event_type": "FOX_FIRE_CAST_START",
+      "source_id": "ENEMY_FOX_SPIRIT",
+      "target_id": "HERO_DAOJIAN",
+      "position": {
+        "x": 126.0,
+        "y": 10.0,
+        "z": 126.0
+      },
+      "direction": {
+        "x": -1.0,
+        "y": -0.03,
+        "z": 0.006
+      },
+      "skill_id": "SKILL_FOX_FIRE",
+      "animation_state": "ATTACK",
+      "timestamp": 14.6,
+      "sequence_number": 4
+    },
+    {
+      "event_id": "p13_ev_0005",
+      "event_type": "FOX_FIRE_PROJECTILE_LAUNCH",
+      "source_id": "ENEMY_FOX_SPIRIT",
+      "target_id": "HERO_DAOJIAN",
+      "position": {
+        "x": 84.0,
+        "y": 26.0,
+        "z": 134.0
+      },
+      "direction": {
+        "x": -1.0,
+        "y": -0.03,
+        "z": 0.006
+      },
+      "skill_id": "SKILL_FOX_FIRE",
+      "animation_state": "ATTACK",
+      "timestamp": 15.6667,
+      "sequence_number": 5
+    },
+    {
+      "event_id": "p13_ev_0006",
+      "event_type": "FOX_OBSERVE_TELEGRAPH",
+      "source_id": "ENEMY_FOX_SPIRIT",
+      "target_id": "HERO_DAOJIAN",
+      "position": {
+        "x": 126.0,
+        "y": 10.0,
+        "z": 126.0
+      },
+      "direction": {
+        "x": -1.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "skill_id": "SKILL_FOX_FIRE",
+      "animation_state": "OBSERVE",
+      "timestamp": 16.0,
+      "sequence_number": 6
+    },
+    {
+      "event_id": "p13_ev_0007",
+      "event_type": "FOX_FIRE_IMPACT",
+      "source_id": "ENEMY_FOX_SPIRIT",
+      "target_id": "HERO_DAOJIAN",
+      "position": {
+        "x": -194.0,
+        "y": 26.0,
+        "z": 134.0
+      },
+      "direction": {
+        "x": -1.0,
+        "y": -0.03,
+        "z": 0.006
+      },
+      "skill_id": "SKILL_FOX_FIRE",
+      "animation_state": "IMPACT",
+      "timestamp": 16.0,
+      "sequence_number": 7
+    },
+    {
+      "event_id": "p13_ev_0008",
+      "event_type": "ENTITY_HIT_REACT",
+      "source_id": "HERO_DAOJIAN",
+      "target_id": "ENEMY_FOX_SPIRIT",
+      "position": {
+        "x": 126.0,
+        "y": 10.0,
+        "z": 126.0
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "skill_id": "WUXING_METAL",
+      "animation_state": "HIT_REACT",
+      "timestamp": 18.6,
+      "sequence_number": 8
+    },
+    {
+      "event_id": "p13_ev_0009",
+      "event_type": "ENTITY_HIT_REACT",
+      "source_id": "HERO_DAOJIAN",
+      "target_id": "ENEMY_SLOT_1",
+      "position": {
+        "x": 292.0,
+        "y": -14.0,
+        "z": 136.0
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "skill_id": "WUXING_ELECTRO",
+      "animation_state": "HIT_REACT",
+      "timestamp": 18.6,
+      "sequence_number": 9
+    },
+    {
+      "event_id": "p13_ev_0010",
+      "event_type": "ENTITY_DEATH",
+      "source_id": "HERO_DAOJIAN",
+      "target_id": "ENEMY_FOX_SPIRIT",
+      "position": {
+        "x": 126.0,
+        "y": 10.0,
+        "z": 126.0
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "skill_id": "WUXING_WATER",
+      "animation_state": "DEATH",
+      "timestamp": 20.3333,
+      "sequence_number": 10
+    }
+  ],
+  "audio_trigger_log": [
+    {
+      "audio_key": "AMB_SHRINE",
+      "asset_path": "/Game/RiftTable/Audio/Phase13/AMB_P13_RuinedFoxShrine",
+      "bound_event_id": "STAGE_INIT",
+      "played_in_ue5": true,
+      "vol": 0.24,
+      "pitch": 1.0,
+      "timestamp": 0.0
+    },
+    {
+      "audio_key": "FOX_CHARGE",
+      "asset_path": "/Game/RiftTable/Audio/Phase13/SFX_P13_Fox_SkillCharge",
+      "bound_event_id": "p13_ev_0003",
+      "played_in_ue5": true,
+      "vol": 0.72,
+      "pitch": 1.0,
+      "timestamp": 10.0667
+    },
+    {
+      "audio_key": "FOX_CHARGE",
+      "asset_path": "/Game/RiftTable/Audio/Phase13/SFX_P13_Fox_SkillCharge",
+      "bound_event_id": "p13_ev_0004",
+      "played_in_ue5": true,
+      "vol": 0.78,
+      "pitch": 1.0,
+      "timestamp": 14.6
+    },
+    {
+      "audio_key": "FOXFIRE_SPAWN",
+      "asset_path": "/Game/RiftTable/Audio/Phase13/SFX_P13_FoxFire_Spawn",
+      "bound_event_id": "p13_ev_0005",
+      "played_in_ue5": true,
+      "vol": 0.86,
+      "pitch": 1.0,
+      "timestamp": 15.6667
+    },
+    {
+      "audio_key": "FOXFIRE_FLIGHT",
+      "asset_path": "/Game/RiftTable/Audio/Phase13/SFX_P13_FoxFire_Flight",
+      "bound_event_id": "FOX_FLIGHT",
+      "played_in_ue5": true,
+      "vol": 0.76,
+      "pitch": 1.0,
+      "timestamp": 15.6667
+    },
+    {
+      "audio_key": "FOX_CHARGE",
+      "asset_path": "/Game/RiftTable/Audio/Phase13/SFX_P13_Fox_SkillCharge",
+      "bound_event_id": "p13_ev_0006",
+      "played_in_ue5": true,
+      "vol": 0.72,
+      "pitch": 1.0,
+      "timestamp": 16.0
+    },
+    {
+      "audio_key": "FOXFIRE_IMPACT",
+      "asset_path": "/Game/RiftTable/Audio/Phase13/SFX_P13_FoxFire_Impact",
+      "bound_event_id": "p13_ev_0007",
+      "played_in_ue5": true,
+      "vol": 0.92,
+      "pitch": 1.0,
+      "timestamp": 16.0
+    },
+    {
+      "audio_key": "FOX_HIT",
+      "asset_path": "/Game/RiftTable/Audio/Phase13/SFX_P13_Fox_HitReact",
+      "bound_event_id": "p13_ev_0008",
+      "played_in_ue5": true,
+      "vol": 0.84,
+      "pitch": 1.0,
+      "timestamp": 18.6
+    },
+    {
+      "audio_key": "FOX_DEATH",
+      "asset_path": "/Game/RiftTable/Audio/Phase13/SFX_P13_Fox_Death",
+      "bound_event_id": "p13_ev_0010",
+      "played_in_ue5": true,
+      "vol": 0.88,
+      "pitch": 1.0,
+      "timestamp": 20.3333
+    }
+  ]
+}
