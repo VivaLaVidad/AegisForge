@@ -1,0 +1,11 @@
+{
+  "agent": "phase15-game-content-agent-v1",
+  "timestamp_utc": "2026-12-18T13:26:29.907696+00:00",
+  "style_spec_source": "artifacts/phase14/visual_baseline/visual_baseline_sha256_manifest.json",
+  "art_direction": "Song-dynasty Gongbi + Liaozhai 2.5D Ink-Wash (A+C Approved)",
+  "provenance_policy": "Honest attribution: reuses approved Phase 11-13 UE5 assets without re-generating or overwriting.",
+  "total_tracked_assets": 143,
+  "verified_intact_assets": 143,
+  "anomalies": [],
+  "status": "VERIFIED_INTACT"
+}

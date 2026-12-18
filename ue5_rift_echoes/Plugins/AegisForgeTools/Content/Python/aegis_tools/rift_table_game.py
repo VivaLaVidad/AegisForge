@@ -1696,10 +1696,13 @@ class RiftTableRuntime:
         return any(r["id"] == relic_id for r in self.relics)
 
     def _is_modern_balanced_release(self) -> bool:
-        return self.active_release_id.startswith(("rel_p4", "rel_p14"))
+        return self.active_release_id.startswith(("rel_p4", "rel_p14", "rel_p15"))
 
     def _is_p14_balanced_release(self) -> bool:
-        return self.active_release_id.startswith("rel_p14")
+        return self.active_release_id.startswith(("rel_p14", "rel_p15"))
+
+    def _is_p15_product_release(self) -> bool:
+        return self.active_release_id.startswith("rel_p15")
 
     def _add_max_hp_capped(self, delta: int) -> int:
         """Increase hero_max_hp while enforcing a +25 MaxHP cap in rel_p14* releases."""
@@ -2373,10 +2376,26 @@ class RiftTableRuntime:
 
     def _roll_enemy_intents(self) -> None:
         is_p4 = self._is_modern_balanced_release() and (not self.tutorial.is_active)
+        is_p15 = self._is_p15_product_release() and (not self.tutorial.is_active)
         for enm in self.enemies:
             if enm["hp"] <= 0:
                 continue
-            if ("BOSS" in enm["name"] or enm.get("elite")) and self.turn_num % 2 == 0:
+            if is_p15 and "BOSS" in enm["name"]:
+                cycle = self.turn_num % 3
+                p2 = bool(enm.get("phase2_triggered", enm["hp"] < enm["max_hp"] * 0.5))
+                if cycle == 2:
+                    enm["intent_type"] = "HEAVY"
+                    enm["intent_val"] = enm["atk"] + (16 if p2 else 12)
+                    enm["boss_charge_window"] = True
+                elif cycle == 0 and p2:
+                    enm["intent_type"] = "MULTI_HIT"
+                    enm["intent_val"] = max(12, int(round(enm["atk"] * 0.55)))
+                    enm["boss_charge_window"] = False
+                else:
+                    enm["intent_type"] = "ATTACK"
+                    enm["intent_val"] = enm["atk"]
+                    enm["boss_charge_window"] = False
+            elif ("BOSS" in enm["name"] or enm.get("elite")) and self.turn_num % 2 == 0:
                 enm["intent_type"] = "HEAVY"
                 enm["intent_val"] = enm["atk"] + (12 if "BOSS" in enm["name"] else 7)
             elif is_p4 and "镜妖" in enm["name"] and self.turn_num % 2 == 0:

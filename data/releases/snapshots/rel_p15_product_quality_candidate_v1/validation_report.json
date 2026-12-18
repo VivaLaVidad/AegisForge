@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "blocker_count": 0,
+  "warning_count": 1,
+  "copy_drift_count": 0,
+  "findings": [
+    {
+      "rule_id": "RULE_006_NONSTANDARD_WUXING_WEAKNESS",
+      "severity": "WARNING",
+      "entity_ref": "ENM_W2_S1",
+      "message": "Enemy '镜妖·青铜照妖镜' has element=WATER with weakness=METAL (standard WX_KE counter is EARTH)."
+    }
+  ]
+}
