@@ -1,0 +1,48 @@
+{
+  "case_id": "P12_1_DEEP_MOUNTAIN_COMBAT_PRESENTATION_REBUILD",
+  "recorded_at_utc": "2026-12-18T04:53:52.724619+00:00",
+  "stages": [
+    {
+      "stage": "1_VISUAL_DEFECT_DIAGNOSIS",
+      "input": "artifacts/phase12/after/02_after_boss_phase2.png",
+      "findings": [
+        "CAM_Tabletop_Main high pitch (-38 deg) made bright tabletop occupy 75% of screen",
+        "FX_HeroShieldDome + 2D VFX_BaguaShield + 2D ENV_DeepMountain_MidFrame obscured Hero",
+        "HERO_PAWN & ENEMY_SLOT_* were flat StaticMeshActor planes instead of SkeletalMeshActors",
+        "_switch_bgm_state spawned overlapping play_sound2d without stopping self.bgm_comp"
+      ]
+    },
+    {
+      "stage": "2_DSP_AUDIO_PRODUCTION",
+      "tool": "ue5_rift_echoes/Tools/phase12_1_synthesize_audio.py",
+      "outputs_count": 12,
+      "output_manifest": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\audio_manifest.json"
+    },
+    {
+      "stage": "3_3D_DCC_AND_UE5_IMPORT",
+      "tool": "UnrealEditor-Cmd.exe -ExecutePythonScript=phase12_1_build_3d_assets.py",
+      "meshes_built": 19,
+      "materials_built": 18,
+      "audio_imported": 12,
+      "output_manifest": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\ue5_3d_assets_manifest.json"
+    },
+    {
+      "stage": "4_RUNTIME_GAME_INTEGRATION",
+      "files_modified": [
+        {
+          "path": "ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/aegis_tools/phase12_1_stage_and_rig.py",
+          "sha256": "f443a52c7ad236d2"
+        },
+        {
+          "path": "ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/aegis_tools/rift_table_game.py",
+          "sha256": "1b58badcece4657a"
+        }
+      ]
+    },
+    {
+      "stage": "5_HUMAN_APPROVAL_GATE",
+      "approval_status": "PENDING_HUMAN_PLAYTEST_REVIEW",
+      "human_playtest_performed": false
+    }
+  ]
+}

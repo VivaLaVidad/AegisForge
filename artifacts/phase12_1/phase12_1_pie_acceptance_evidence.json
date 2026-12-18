@@ -1,0 +1,324 @@
+{
+  "status": "PASSED",
+  "note": "All 7 Phase 12.1 unaltered real-game 3D Skeletal & Deep Mountain combat shots verified.",
+  "game_id": "wuxing_card_game",
+  "execution_mode": "UE5_D3D12_GUI_PIE_UNALTERED_3D_SKELETAL_NORMAL_FLOW",
+  "human_playtest_performed": false,
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "map_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "duration_sec": 16.2,
+  "performance": {
+    "samples": 479,
+    "avg_fps": 46.9,
+    "min_fps": 8.0,
+    "avg_frame_ms": 21.32
+  },
+  "captured_shots": {
+    "01_normal_attack": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\screenshots\\01_normal_attack.png",
+    "02_wuxing_skill_fire_wood": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\screenshots\\02_wuxing_skill_fire_wood.png",
+    "02b_wuxing_skill_metal_earth_water": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\screenshots\\02b_wuxing_skill_metal_earth_water.png",
+    "03_enemy_attack_guard": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\screenshots\\03_enemy_attack_guard.png",
+    "04_roguelike_reward_growth": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\screenshots\\04_roguelike_reward_growth.png",
+    "05_boss_phase1": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\screenshots\\05_boss_phase1.png",
+    "06_boss_phase2_transformation": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\screenshots\\06_boss_phase2_transformation.png"
+  },
+  "bgm_track_final": "BGM_BossPhase2",
+  "active_bgm_instances": 0,
+  "audio_events_count": 7,
+  "audio_event_log": [
+    {
+      "sfx": "BGM_BossPhase1",
+      "event": "BGM_SWITCH:BOSS_P1",
+      "stopped_previous": false,
+      "active_bgm_instances": 0,
+      "vol": 0.3,
+      "t": 10.889
+    },
+    {
+      "sfx": "SFX_ShieldBreak",
+      "t": 12.394
+    },
+    {
+      "sfx": "SFX_Elem_Fire",
+      "t": 12.394
+    },
+    {
+      "sfx": "BGM_BossPhase2",
+      "event": "BGM_SWITCH:BOSS_P2",
+      "stopped_previous": false,
+      "active_bgm_instances": 0,
+      "vol": 0.36,
+      "t": 12.394
+    },
+    {
+      "sfx": "SFX_BossHeavySlam",
+      "t": 12.394
+    },
+    {
+      "sfx": "SFX_FireExplosion",
+      "t": 12.394
+    },
+    {
+      "sfx": "SFX_AnvilForge",
+      "t": 12.394
+    }
+  ],
+  "skeletal_anim_log": [
+    {
+      "role": "hero",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 0.0
+    },
+    {
+      "role": "hero",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 0.0
+    },
+    {
+      "role": "hero",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 3.175
+    },
+    {
+      "role": "hero",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 3.175
+    },
+    {
+      "role": "0",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 3.175
+    },
+    {
+      "role": "1",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 3.175
+    },
+    {
+      "role": "hero",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 4.673
+    },
+    {
+      "role": "0",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 4.673
+    },
+    {
+      "role": "1",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 4.673
+    },
+    {
+      "role": "hero",
+      "state": "attack",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_01",
+      "t": 4.673
+    },
+    {
+      "role": "0",
+      "state": "hit_react",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Lgt_01",
+      "t": 4.838
+    },
+    {
+      "role": "0",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 5.391
+    },
+    {
+      "role": "hero",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 5.428
+    },
+    {
+      "role": "hero",
+      "state": "cast",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_03",
+      "t": 5.678
+    },
+    {
+      "role": "hero",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 6.533
+    },
+    {
+      "role": "hero",
+      "state": "heavy_attack",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_ChargedAttack",
+      "t": 6.844
+    },
+    {
+      "role": "hero",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 7.709
+    },
+    {
+      "role": "hero",
+      "state": "guard",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Rifle/MF_Rifle_Idle_ADS",
+      "t": 7.934
+    },
+    {
+      "role": "0",
+      "state": "cast",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_03",
+      "t": 8.298
+    },
+    {
+      "role": "hero",
+      "state": "hit_react",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Lgt_01",
+      "t": 8.298
+    },
+    {
+      "role": "1",
+      "state": "attack",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_01",
+      "t": 8.819
+    },
+    {
+      "role": "hero",
+      "state": "hit_react",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Lgt_01",
+      "t": 8.819
+    },
+    {
+      "role": "0",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 9.228
+    },
+    {
+      "role": "hero",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 9.438
+    },
+    {
+      "role": "0",
+      "state": "death",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_01",
+      "t": 9.438
+    },
+    {
+      "role": "1",
+      "state": "death",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_01",
+      "t": 9.438
+    },
+    {
+      "role": "hero",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 10.889
+    },
+    {
+      "role": "2",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 10.889
+    },
+    {
+      "role": "1",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 10.889
+    },
+    {
+      "role": "2",
+      "state": "hit_heavy",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Hvy_01",
+      "t": 12.394
+    },
+    {
+      "role": "2",
+      "state": "heavy_attack",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_ChargedAttack",
+      "t": 12.394
+    },
+    {
+      "role": "hero",
+      "state": "guard",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Rifle/MF_Rifle_Idle_ADS",
+      "t": 12.501
+    },
+    {
+      "role": "2",
+      "state": "idle",
+      "anim_asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle",
+      "t": 13.64
+    }
+  ],
+  "skill_vfx_log": [
+    {
+      "element": "FIRE",
+      "t": 4.673
+    },
+    {
+      "element": "FIRE",
+      "t": 5.678
+    },
+    {
+      "element": "WOOD",
+      "t": 5.678
+    },
+    {
+      "element": "METAL",
+      "t": 6.844
+    },
+    {
+      "element": "EARTH",
+      "t": 6.844
+    },
+    {
+      "element": "WATER",
+      "t": 6.844
+    },
+    {
+      "element": "WOOD",
+      "t": 8.298
+    },
+    {
+      "element": "FIRE",
+      "t": 8.819
+    }
+  ],
+  "milestones": {
+    "01_normal_attack": {
+      "bgm": "BGM_EliteCombat",
+      "wave": 2
+    },
+    "03_enemy_attack_guard": {
+      "hero_hp": 70,
+      "hero_shield": 0
+    },
+    "04_roguelike_reward": {
+      "phase": "HEX_CHOICE",
+      "hero_level": 2
+    },
+    "05_boss_phase1": {
+      "bgm": "BGM_BossPhase1",
+      "boss_enraged": false
+    },
+    "06_boss_phase2": {
+      "bgm": "BGM_BossPhase2",
+      "boss_enraged": true,
+      "blood_moon_active": true,
+      "active_bgm_instances": 0
+    }
+  }
+}

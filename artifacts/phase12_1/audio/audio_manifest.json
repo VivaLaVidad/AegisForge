@@ -1,0 +1,89 @@
+{
+  "sample_rate": 44100,
+  "tracks": [
+    {
+      "file": "AMB_DeepMountainWind.wav",
+      "duration_sec": 18.0,
+      "bytes": 1587644,
+      "sha256": "4926fab195c4fa56",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\AMB_DeepMountainWind.wav"
+    },
+    {
+      "file": "BGM_NormalCombat.wav",
+      "duration_sec": 20.0,
+      "bytes": 1764044,
+      "sha256": "5e4ef370487855b3",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\BGM_NormalCombat.wav"
+    },
+    {
+      "file": "BGM_EliteCombat.wav",
+      "duration_sec": 20.0,
+      "bytes": 1764044,
+      "sha256": "db3788f200220240",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\BGM_EliteCombat.wav"
+    },
+    {
+      "file": "BGM_BossPhase1.wav",
+      "duration_sec": 20.0,
+      "bytes": 1764044,
+      "sha256": "08e75d6b6032d5b2",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\BGM_BossPhase1.wav"
+    },
+    {
+      "file": "BGM_BossPhase2.wav",
+      "duration_sec": 20.0,
+      "bytes": 1764044,
+      "sha256": "677e7f2a38d58a30",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\BGM_BossPhase2.wav"
+    },
+    {
+      "file": "SFX_Elem_Metal.wav",
+      "duration_sec": 0.78,
+      "bytes": 68840,
+      "sha256": "207bfee09c7f36fb",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\SFX_Elem_Metal.wav"
+    },
+    {
+      "file": "SFX_Elem_Wood.wav",
+      "duration_sec": 0.85,
+      "bytes": 75014,
+      "sha256": "45a746931a00959f",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\SFX_Elem_Wood.wav"
+    },
+    {
+      "file": "SFX_Elem_Water.wav",
+      "duration_sec": 0.9,
+      "bytes": 79424,
+      "sha256": "1f2443b42a63bee3",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\SFX_Elem_Water.wav"
+    },
+    {
+      "file": "SFX_Elem_Fire.wav",
+      "duration_sec": 1.05,
+      "bytes": 92654,
+      "sha256": "628931cb376775a3",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\SFX_Elem_Fire.wav"
+    },
+    {
+      "file": "SFX_Elem_Earth.wav",
+      "duration_sec": 1.0,
+      "bytes": 88244,
+      "sha256": "5c80ac059be5708e",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\SFX_Elem_Earth.wav"
+    },
+    {
+      "file": "SFX_ShieldClang.wav",
+      "duration_sec": 0.7,
+      "bytes": 61782,
+      "sha256": "c5c907e10d867555",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\SFX_ShieldClang.wav"
+    },
+    {
+      "file": "SFX_BossHeavySlam.wav",
+      "duration_sec": 1.25,
+      "bytes": 110294,
+      "sha256": "843aa0ab5b8d2b4f",
+      "playable_path": "D:\\Workspace\\AegisForge\\artifacts\\phase12_1\\audio\\SFX_BossHeavySlam.wav"
+    }
+  ]
+}

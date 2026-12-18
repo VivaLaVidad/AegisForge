@@ -1,0 +1,90 @@
+{
+  "verified_at_utc": "2026-12-18T04:53:52.714402+00:00",
+  "archetypes": {
+    "metal_combo_shatter": {
+      "tactical_decision": "面对带护盾与镜反的木系妖物，优先打金系多段连击碎甲破镜并白嫖护盾",
+      "enemy_hp_after": 38,
+      "enemy_shield_after": 0,
+      "hero_shield_gained": 4,
+      "metal_shatter_procs": 1,
+      "sfx_logged": [
+        "SFX_ShieldBreak",
+        "SFX_Elem_Metal",
+        "SFX_Elem_Metal"
+      ],
+      "verified": true
+    },
+    "wood_fire_sheng_detonation": {
+      "tactical_decision": "先手木印与灼烧铺垫后，打出离火斩触发木生火×1.65相生暴击并激活离火丹炉+1能量返还",
+      "preview_tag": "★木生火 ×1.65",
+      "estimated_burst_dmg": 31,
+      "enemy_hp_after": 59,
+      "energy_before": 3,
+      "energy_after": 4,
+      "fire_refund_procs": 1,
+      "verified": true
+    },
+    "earth_guard_thorns_counter": {
+      "tactical_decision": "侦测到黑山老妖蓄力32点重击，放弃贪刀转而堆叠16点八卦护盾并触发玄土厚载反伤荆棘",
+      "hero_shield": 16,
+      "hero_thorns_gained": 4,
+      "earth_thorns_procs": 1,
+      "verified": true
+    },
+    "water_frost_control_and_suppress": {
+      "tactical_decision": "黑山老妖进入血月二阶段即将重击并吸血，打出水系技能压制血月回血且冰霜减攻30%(36->25)",
+      "raw_boss_intent": 36,
+      "frosted_effective_intent": 25,
+      "blood_moon_suppressed": true,
+      "blood_moon_suppress_procs": 1,
+      "verified": true
+    }
+  },
+  "all_4_verified": true,
+  "bgm_state_sequence": [
+    "BGM_NormalCombat",
+    "BGM_EliteCombat",
+    "BGM_BossPhase1",
+    "BGM_BossPhase2"
+  ],
+  "bgm_audio_log": [
+    {
+      "sfx": "BGM_NormalCombat",
+      "event": "BGM_SWITCH:NORMAL",
+      "stopped_previous": false,
+      "active_bgm_instances": 0,
+      "vol": 0.26,
+      "t": 0.0
+    },
+    {
+      "sfx": "BGM_EliteCombat",
+      "event": "BGM_SWITCH:ELITE",
+      "stopped_previous": false,
+      "active_bgm_instances": 0,
+      "vol": 0.3,
+      "t": 0.0
+    },
+    {
+      "sfx": "AMB_DeepMountainWind",
+      "event": "AMBIENCE_DEEP_MOUNTAIN",
+      "vol": 0.24,
+      "t": 0.0
+    },
+    {
+      "sfx": "BGM_BossPhase1",
+      "event": "BGM_SWITCH:BOSS_P1",
+      "stopped_previous": false,
+      "active_bgm_instances": 0,
+      "vol": 0.3,
+      "t": 0.0
+    },
+    {
+      "sfx": "BGM_BossPhase2",
+      "event": "BGM_SWITCH:BOSS_P2",
+      "stopped_previous": false,
+      "active_bgm_instances": 0,
+      "vol": 0.36,
+      "t": 0.0
+    }
+  ]
+}
