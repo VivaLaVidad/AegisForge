@@ -1,0 +1,156 @@
+{
+  "default": {
+    "random_bot": {
+      "release_id": "rel_m1_copy_aligned_v1",
+      "runs": 24,
+      "win_rate": 0.9583,
+      "avg_turns": 13.08,
+      "avg_hp_rem": 118.2,
+      "avg_max_hp": 127.5,
+      "avg_wuxing": 7.12,
+      "death_layers": {
+        "10": 1
+      }
+    },
+    "greedy_attack_bot": {
+      "release_id": "rel_m1_copy_aligned_v1",
+      "runs": 24,
+      "win_rate": 1.0,
+      "avg_turns": 11.62,
+      "avg_hp_rem": 126.6,
+      "avg_max_hp": 128.8,
+      "avg_wuxing": 9.46,
+      "death_layers": {}
+    },
+    "greedy_defense_bot": {
+      "release_id": "rel_m1_copy_aligned_v1",
+      "runs": 24,
+      "win_rate": 1.0,
+      "avg_turns": 13.25,
+      "avg_hp_rem": 127.3,
+      "avg_max_hp": 128.7,
+      "avg_wuxing": 6.08,
+      "death_layers": {}
+    },
+    "resource_aware_bot": {
+      "release_id": "rel_m1_copy_aligned_v1",
+      "runs": 24,
+      "win_rate": 1.0,
+      "avg_turns": 11.88,
+      "avg_hp_rem": 128.0,
+      "avg_max_hp": 129.1,
+      "avg_wuxing": 9.29,
+      "death_layers": {}
+    },
+    "enemy_intent_aware_bot": {
+      "release_id": "rel_m1_copy_aligned_v1",
+      "runs": 24,
+      "win_rate": 1.0,
+      "avg_turns": 9.17,
+      "avg_hp_rem": 120.8,
+      "avg_max_hp": 123.6,
+      "avg_wuxing": 7.88,
+      "death_layers": {}
+    },
+    "element_strategy_bot": {
+      "release_id": "rel_m1_copy_aligned_v1",
+      "runs": 24,
+      "win_rate": 1.0,
+      "avg_turns": 8.67,
+      "avg_hp_rem": 123.2,
+      "avg_max_hp": 123.3,
+      "avg_wuxing": 9.38,
+      "death_layers": {}
+    }
+  },
+  "phase4b": {
+    "random_bot": {
+      "release_id": "rel_p4c_mirror_demon_v1",
+      "runs": 24,
+      "win_rate": 0.125,
+      "avg_turns": 14.29,
+      "avg_hp_rem": 11.0,
+      "avg_max_hp": 91.7,
+      "avg_wuxing": 6.83,
+      "death_layers": {
+        "2": 1,
+        "3": 2,
+        "4": 1,
+        "5": 2,
+        "6": 5,
+        "8": 7,
+        "10": 3
+      }
+    },
+    "greedy_attack_bot": {
+      "release_id": "rel_p4c_mirror_demon_v1",
+      "runs": 24,
+      "win_rate": 0.4167,
+      "avg_turns": 15.21,
+      "avg_hp_rem": 34.9,
+      "avg_max_hp": 94.6,
+      "avg_wuxing": 15.08,
+      "death_layers": {
+        "4": 5,
+        "5": 1,
+        "8": 6,
+        "10": 2
+      }
+    },
+    "greedy_defense_bot": {
+      "release_id": "rel_p4c_mirror_demon_v1",
+      "runs": 24,
+      "win_rate": 0.6667,
+      "avg_turns": 28.88,
+      "avg_hp_rem": 56.5,
+      "avg_max_hp": 95.2,
+      "avg_wuxing": 12.88,
+      "death_layers": {
+        "4": 3,
+        "5": 1,
+        "6": 1,
+        "8": 2,
+        "10": 1
+      }
+    },
+    "resource_aware_bot": {
+      "release_id": "rel_p4c_mirror_demon_v1",
+      "runs": 24,
+      "win_rate": 0.625,
+      "avg_turns": 21.75,
+      "avg_hp_rem": 39.5,
+      "avg_max_hp": 97.2,
+      "avg_wuxing": 13.25,
+      "death_layers": {
+        "4": 1,
+        "6": 1,
+        "8": 2,
+        "10": 5
+      }
+    },
+    "enemy_intent_aware_bot": {
+      "release_id": "rel_p4c_mirror_demon_v1",
+      "runs": 24,
+      "win_rate": 0.9583,
+      "avg_turns": 14.92,
+      "avg_hp_rem": 69.6,
+      "avg_max_hp": 95.7,
+      "avg_wuxing": 16.12,
+      "death_layers": {
+        "8": 1
+      }
+    },
+    "element_strategy_bot": {
+      "release_id": "rel_p4c_mirror_demon_v1",
+      "runs": 24,
+      "win_rate": 0.9583,
+      "avg_turns": 13.46,
+      "avg_hp_rem": 74.1,
+      "avg_max_hp": 95.6,
+      "avg_wuxing": 19.92,
+      "death_layers": {
+        "10": 1
+      }
+    }
+  }
+}
