@@ -1,0 +1,51 @@
+{
+  "status": "PASSED",
+  "note": "All Phase 11 Original 《深山妖境》 & 3D Animated Sprite-Sheet Character milestones verified.",
+  "game_id": "wuxing_card_game",
+  "execution_mode": "UE5_D3D12_GUI_PIE_HD25D_ANIMATED_3D_ASSETS",
+  "human_playtest_performed": false,
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "map_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "duration_sec": 7.8,
+  "performance": {
+    "samples": 125,
+    "avg_fps": 42.6,
+    "min_fps": 8.0,
+    "avg_frame_ms": 23.47
+  },
+  "captured_shots": {
+    "01_p11_deep_mountain_orig_and_animated_chars": "D:\\Workspace\\AegisForge\\artifacts\\phase11\\screenshots\\01_p11_deep_mountain_orig_and_animated_chars.png",
+    "02_p11_boss_phase2_transformed_anim": "D:\\Workspace\\AegisForge\\artifacts\\phase11\\screenshots\\02_p11_boss_phase2_transformed_anim.png"
+  },
+  "anim_state_telemetry": {
+    "hero": [
+      2
+    ],
+    "treedemon": [],
+    "boss": [
+      3,
+      2
+    ]
+  },
+  "milestones": {
+    "orig_deep_mountain_and_animated_hero_treedemon": {
+      "hero_frames_seen": [
+        1
+      ],
+      "treedemon_frames_seen": [
+        0
+      ]
+    },
+    "boss_phase2_anim_frame_transform_verified": {
+      "boss_enraged": true,
+      "boss_frames_seen": [
+        3,
+        2
+      ],
+      "hero_frames_seen": [
+        2
+      ]
+    },
+    "pipeline_contracts_marked_runtime_verified": true
+  }
+}

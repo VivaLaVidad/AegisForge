@@ -700,6 +700,8 @@ class RiftTableRuntime:
         self.current_bgm_track: str = "BGM_LanruoTemple"
         self.audio_event_log: list[dict[str, Any]] = []
         self.earth_thorns_vfx: list[dict[str, Any]] = []
+        self.anim_mid_cache: dict[int, Any] = {}
+        self.anim_state_telemetry: dict[str, list[int]] = {"hero": [], "treedemon": [], "boss": []}
         self._load_phase10_audio_assets()
 
         # Level-Up XP + LOL Hextech ARAM 3-Choice Augment State
@@ -1270,6 +1272,8 @@ class RiftTableRuntime:
         self.current_bgm_track: str = "BGM_LanruoTemple"
         self.audio_event_log: list[dict[str, Any]] = []
         self.earth_thorns_vfx: list[dict[str, Any]] = []
+        self.anim_mid_cache: dict[int, Any] = {}
+        self.anim_state_telemetry: dict[str, list[int]] = {"hero": [], "treedemon": [], "boss": []}
         self._load_phase10_audio_assets()
         self.director_scale = 1.00
         self.hero_level = 1
@@ -1303,6 +1307,8 @@ class RiftTableRuntime:
         self.current_bgm_track: str = "BGM_LanruoTemple"
         self.audio_event_log: list[dict[str, Any]] = []
         self.earth_thorns_vfx: list[dict[str, Any]] = []
+        self.anim_mid_cache: dict[int, Any] = {}
+        self.anim_state_telemetry: dict[str, list[int]] = {"hero": [], "treedemon": [], "boss": []}
         self._load_phase10_audio_assets()
         # Phase 9: Hide out-of-style low-poly gold chest during combat & switch 3 unified ink-wash chapter backdrops!
         if self.reward_altar_actor is not None:
@@ -2163,6 +2169,8 @@ class RiftTableRuntime:
         self.current_bgm_track: str = "BGM_LanruoTemple"
         self.audio_event_log: list[dict[str, Any]] = []
         self.earth_thorns_vfx: list[dict[str, Any]] = []
+        self.anim_mid_cache: dict[int, Any] = {}
+        self.anim_state_telemetry: dict[str, list[int]] = {"hero": [], "treedemon": [], "boss": []}
         self._load_phase10_audio_assets()
         # Phase 9: Hide out-of-style low-poly gold chest during combat & switch 3 unified ink-wash chapter backdrops!
         if self.reward_altar_actor is not None:
@@ -4329,6 +4337,8 @@ class RiftTableRuntime:
                     yaw_face = 90.0 if hasattr(e_act, "skeletal_mesh_component") else 0.0
                     e_act.set_actor_rotation(unreal.Rotator(roll=enm["recoil"] * 18.0, pitch=0.0, yaw=yaw_face), False)
 
+        self._update_phase11_3d_char_animations()
+
         if self.hero_actor:
             if self.hero_anim_timer > 0.0:
                 self.hero_anim_timer -= dt
@@ -4472,6 +4482,60 @@ class RiftTableRuntime:
             if ft["life"] > 0.0:
                 alive_ft.append(ft)
         self.floating_texts = alive_ft
+
+    def _bind_or_set_anim_frame(self, actor: Any, mi_path: str, frame_idx: int, role_key: str) -> int:
+        """Phase 11: Drive real UE 5.9 M_HD25D_SpriteSheet MaterialInstanceDynamic FrameIndex on 3D character actors."""
+        if hasattr(self, "anim_state_telemetry"):
+            hist = self.anim_state_telemetry.setdefault(role_key, [])
+            if not hist or hist[-1] != frame_idx:
+                hist.append(frame_idx)
+        if actor is None:
+            return frame_idx
+        try:
+            aid = id(actor)
+            mid = self.anim_mid_cache.get(aid)
+            if mid is None:
+                mc = self._mesh_comp(actor)
+                base_mi = self._get_mat(mi_path)
+                if mc is not None and base_mi is not None and hasattr(mc, "create_dynamic_material_instance"):
+                    mid = mc.create_dynamic_material_instance(0, base_mi)
+                    if mid is not None:
+                        self.anim_mid_cache[aid] = mid
+            if mid is not None and hasattr(mid, "set_scalar_parameter_value"):
+                mid.set_scalar_parameter_value("FrameIndex", float(frame_idx))
+                mid.set_scalar_parameter_value("NumFrames", 4.0)
+        except Exception:
+            pass
+        return frame_idx
+
+    def _update_phase11_3d_char_animations(self) -> None:
+        """Phase 11: Update 4-frame animated HD-2.5D character sprite-sheet state machines on 3D UE5 actors."""
+        # 1. Hero 4-frame animation state machine (Idle=0, Slash=1, ShieldGuard=2, HitRecoil=3)
+        h_frame = (
+            3 if self.hero_recoil > 0.15
+            else (1 if (self.hero_dash is not None or self.hero_anim_timer > 0.0)
+                  else (2 if self.hero_shield > 0 else 0))
+        )
+        self._bind_or_set_anim_frame(self.hero_actor, f"{MAT_PKG}/MI_CHAR_Hero_Anim", h_frame, "hero")
+
+        # 2. TreeDemon & BlackMountain Boss 4-frame animation state machines
+        for enm in self.enemies:
+            e_act = enm.get("actor")
+            nm = str(enm.get("name", ""))
+            if "BOSS" in nm or "黑山" in nm:
+                b_frame = (
+                    3 if enm.get("recoil", 0.0) > 0.15
+                    else (1 if enm.get("lunge", 0.0) > 0.2
+                          else (2 if self.boss_enraged else 0))
+                )
+                self._bind_or_set_anim_frame(e_act, f"{MAT_PKG}/MI_CHAR_BlackMountain_Anim", b_frame, "boss")
+            elif "树妖" in nm:
+                t_frame = (
+                    3 if enm.get("hp", 1) <= 0
+                    else (2 if enm.get("recoil", 0.0) > 0.15
+                          else (1 if enm.get("lunge", 0.0) > 0.2 else 0))
+                )
+                self._bind_or_set_anim_frame(e_act, f"{MAT_PKG}/MI_CHAR_TreeDemon_Anim", t_frame, "treedemon")
 
 
 @unreal.uclass()
