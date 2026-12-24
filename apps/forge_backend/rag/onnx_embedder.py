@@ -11,8 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
-DEFAULT_BGE_CACHE_GLOB = (
-    r"C:\Users\29771\.cache\huggingface\hub\models--BAAI--bge-small-zh-v1.5\snapshots\*"
+DEFAULT_BGE_CACHE_GLOB = str(
+    Path.home() / ".cache" / "huggingface" / "hub" / "models--BAAI--bge-small-zh-v1.5" / "snapshots" / "*"
 )
 DEFAULT_ONNX_EXPORT_PATH = Path(r"D:\DevCaches\ONNX_Models\bge_small_zh_v15.onnx")
 

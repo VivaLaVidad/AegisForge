@@ -1,0 +1,108 @@
+{
+  "timestamp_utc": "2026-12-19T14:56:41.112002+00:00",
+  "provider": "openai_compatible",
+  "model": "qwen3.7-plus",
+  "is_mock": false,
+  "generations": 2,
+  "candidates_per_gen": 2,
+  "baseline_metrics": {
+    "safe": true,
+    "error": "",
+    "fitness": 95.684,
+    "total_damage_score": 73.0,
+    "fire_synergy_value": 31.0,
+    "order_gap": 0.0,
+    "ssr": 1.4792,
+    "eval_ms": 0.23
+  },
+  "best_metrics": {
+    "safe": true,
+    "error": "",
+    "fitness": 141.39,
+    "total_damage_score": 94.0,
+    "fire_synergy_value": 54.0,
+    "order_gap": 0.1485,
+    "ssr": 2.7259,
+    "eval_ms": 0.23
+  },
+  "fitness_gain": 45.706,
+  "best_code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    element = str(card.get(\"element\", \"\")).lower()\n    status = str(card.get(\"apply_status\", \"\")).lower()\n\n    burn_stacks = float(state.get(\"burn_stacks\", 0))\n    temper = bool(state.get(\"temper_active\", False))\n    mark = str(state.get(\"enemy_mark\", \"\")).lower()\n    weakness = str(state.get(\"enemy_weakness\", \"\")).lower()\n\n    idx = len(history)\n    tm = 1.5 if temper else 1.0\n\n    # 基础价值：伤害(含TEMPER加成) + 灼烧(含叠层放大) + 护盾\n    v = dmg * tm * 1.2\n    v += burn * (1.0 + burn_stacks * 0.8) * (1.5 if temper else 1.0)\n    v += shd * 0.8\n\n    # TEMPER 激活：核心爆发前置，极度偏好先手\n    if \"temper\" in status and not temper:\n        v *= max(1.0, 4.0 - idx * 0.9)\n\n    # ---- 五行出牌顺序敏感度 (OrderGap 深度优化) ----\n    if element == \"wood\":\n        # 木系 = 铺印阶段，极度偏好先手，拉开与后手的权重差距\n        v *= max(0.1, 3.5 - idx * 0.8)\n        if mark != \"wood\":\n            v *= 1.6  # 强化铺印动机\n    elif element == \"fire\":\n        # 火系 = 引爆阶段，极度依赖木印+灼烧+TEMPER\n        if mark == \"wood\":\n            # 有木印：极度偏好后手，idx=0 惩罚，idx 越大越强\n            v *= (0.3 + idx * 0.6)\n            # 灼烧爆发乘区：层数越高，火系伤害收益呈指数级放大\n            v *= (1.0 + burn_stacks * 0.25)\n        else:\n            # 无木印：严重惩罚，几乎不优先出\n            v *= max(0.1, 0.2 + idx * 0.05)\n        # 灼烧叠层直接加算爆发收益，提升火系 synergy\n        v += burn_stacks * 5.0\n        v += burn * burn_stacks * 2.0\n    elif element == \"metal\":\n        # 金系 = 次级引爆，偏好后手，受益于 TEMPER\n        v *= (0.5 + idx * 0.35)\n        if temper:\n            v *= 1.5\n        if mark == \"wood\":\n            v *= 1.2\n    elif element == \"earth\":\n        # 土系 = 过渡，轻微后手偏好\n        v *= (0.8 + idx * 0.15)\n    elif element == \"water\":\n        # 水系 = 生木前置，极度偏好先手\n        v *= max(0.2, 2.5 - idx * 0.6)\n\n    # 弱点针对加成\n    if weakness == element:\n        v *= 1.5\n\n    return v / cost\n",
+  "unified_diff": "--- baseline_gen0.py\n+++ best_evolved.py\n@@ -3,4 +3,61 @@\n     shd = float(card.get(\"shield\", 0))\n     burn = float(card.get(\"apply_burn\", 0))\n     cost = max(0.5, float(card.get(\"cost\", 1)))\n-    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n+    element = str(card.get(\"element\", \"\")).lower()\n+    status = str(card.get(\"apply_status\", \"\")).lower()\n+\n+    burn_stacks = float(state.get(\"burn_stacks\", 0))\n+    temper = bool(state.get(\"temper_active\", False))\n+    mark = str(state.get(\"enemy_mark\", \"\")).lower()\n+    weakness = str(state.get(\"enemy_weakness\", \"\")).lower()\n+\n+    idx = len(history)\n+    tm = 1.5 if temper else 1.0\n+\n+    # 基础价值：伤害(含TEMPER加成) + 灼烧(含叠层放大) + 护盾\n+    v = dmg * tm * 1.2\n+    v += burn * (1.0 + burn_stacks * 0.8) * (1.5 if temper else 1.0)\n+    v += shd * 0.8\n+\n+    # TEMPER 激活：核心爆发前置，极度偏好先手\n+    if \"temper\" in status and not temper:\n+        v *= max(1.0, 4.0 - idx * 0.9)\n+\n+    # ---- 五行出牌顺序敏感度 (OrderGap 深度优化) ----\n+    if element == \"wood\":\n+        # 木系 = 铺印阶段，极度偏好先手，拉开与后手的权重差距\n+        v *= max(0.1, 3.5 - idx * 0.8)\n+        if mark != \"wood\":\n+            v *= 1.6  # 强化铺印动机\n+    elif element == \"fire\":\n+        # 火系 = 引爆阶段，极度依赖木印+灼烧+TEMPER\n+        if mark == \"wood\":\n+            # 有木印：极度偏好后手，idx=0 惩罚，idx 越大越强\n+            v *= (0.3 + idx * 0.6)\n+            # 灼烧爆发乘区：层数越高，火系伤害收益呈指数级放大\n+            v *= (1.0 + burn_stacks * 0.25)\n+        else:\n+            # 无木印：严重惩罚，几乎不优先出\n+            v *= max(0.1, 0.2 + idx * 0.05)\n+        # 灼烧叠层直接加算爆发收益，提升火系 synergy\n+        v += burn_stacks * 5.0\n+        v += burn * burn_stacks * 2.0\n+    elif element == \"metal\":\n+        # 金系 = 次级引爆，偏好后手，受益于 TEMPER\n+        v *= (0.5 + idx * 0.35)\n+        if temper:\n+            v *= 1.5\n+        if mark == \"wood\":\n+            v *= 1.2\n+    elif element == \"earth\":\n+        # 土系 = 过渡，轻微后手偏好\n+        v *= (0.8 + idx * 0.15)\n+    elif element == \"water\":\n+        # 水系 = 生木前置，极度偏好先手\n+        v *= max(0.2, 2.5 - idx * 0.6)\n+\n+    # 弱点针对加成\n+    if weakness == element:\n+        v *= 1.5\n+\n+    return v / cost",
+  "history": [
+    {
+      "generation": 0,
+      "candidate_id": "baseline_gen0",
+      "accepted": true,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "fitness": 95.684,
+        "total_damage_score": 73.0,
+        "fire_synergy_value": 31.0,
+        "order_gap": 0.0,
+        "ssr": 1.4792,
+        "eval_ms": 0.23
+      }
+    },
+    {
+      "generation": 1,
+      "candidate_id": "gen1_cand1",
+      "accepted": true,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    element = str(card.get(\"element\", \"\")).lower()\n    status = str(card.get(\"apply_status\", \"\")).lower()\n\n    burn_stacks = float(state.get(\"burn_stacks\", 0))\n    temper = bool(state.get(\"temper_active\", False))\n    mark = str(state.get(\"enemy_mark\", \"\")).lower()\n    weakness = str(state.get(\"enemy_weakness\", \"\")).lower()\n\n    idx = len(history)\n    tm = 1.5 if temper else 1.0\n\n    # 基础价值：伤害(含TEMPER加成) + 灼烧(含叠层放大) + 护盾\n    v = dmg * tm * 1.2\n    v += burn * (1.0 + burn_stacks * 0.6) * (1.3 if temper else 1.0)\n    v += shd * 0.8\n\n    # TEMPER 激活：越早越紧急，建立爆发窗口\n    if \"temper\" in status and not temper:\n        v *= max(1.0, 2.8 - idx * 0.6)\n\n    # ---- 五行出牌顺序敏感度 ----\n    if element == \"wood\":\n        # 木系 = 铺印阶段，强烈偏好先手\n        v *= max(0.4, 2.0 - idx * 0.45)\n        if mark != \"wood\":\n            v *= 1.45  # 尚无木印时额外加权\n    elif element == \"fire\":\n        # 火系 = 引爆阶段，依赖木印+灼烧+TEMPER\n        if mark == \"wood\":\n            v *= (1.5 + idx * 0.3)   # 有木印：越晚越强\n        else:\n            v *= max(0.25, 0.4 + idx * 0.12)  # 无木印：惩罚但随回合缓和\n        v += burn_stacks * 3.5       # 灼烧叠层直接加算爆发收益\n    elif element == \"metal\":\n        # 金系 = 次级引爆，受益于TEMPER\n        v *= (1.0 + idx * 0.18)\n        if temper:\n            v *= 1.35\n    elif element == \"earth\":\n        # 土系 = 过渡，轻微后手偏好\n        v *= (1.0 + idx * 0.06)\n    elif element == \"water\":\n        # 水系 = 生木前置，轻微先手偏好\n        v *= max(0.6, 1.25 - idx * 0.18)\n\n    # 弱点针对加成\n    if weakness == element:\n        v *= 1.4\n\n    return v / cost\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "fitness": 133.74,
+        "total_damage_score": 94.0,
+        "fire_synergy_value": 47.0,
+        "order_gap": 0.1292,
+        "ssr": 2.1842,
+        "eval_ms": 0.22
+      }
+    },
+    {
+      "generation": 1,
+      "candidate_id": "gen1_cand2",
+      "accepted": true,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    element = str(card.get(\"element\", \"\")).lower()\n    status = str(card.get(\"apply_status\", \"\")).lower()\n\n    burn_stacks = float(state.get(\"burn_stacks\", 0))\n    temper = bool(state.get(\"temper_active\", False))\n    mark = str(state.get(\"enemy_mark\", \"\")).lower()\n    weakness = str(state.get(\"enemy_weakness\", \"\")).lower()\n\n    idx = len(history)\n    tm = 1.5 if temper else 1.0\n\n    # 基础价值：伤害(含TEMPER加成) + 灼烧(含叠层放大) + 护盾\n    v = dmg * tm * 1.2\n    v += burn * (1.0 + burn_stacks * 0.8) * (1.5 if temper else 1.0)\n    v += shd * 0.8\n\n    # TEMPER 激活：核心爆发前置，极度偏好先手\n    if \"temper\" in status and not temper:\n        v *= max(1.0, 4.0 - idx * 0.9)\n\n    # ---- 五行出牌顺序敏感度 (OrderGap 深度优化) ----\n    if element == \"wood\":\n        # 木系 = 铺印阶段，极度偏好先手，拉开与后手的权重差距\n        v *= max(0.1, 3.5 - idx * 0.8)\n        if mark != \"wood\":\n            v *= 1.6  # 强化铺印动机\n    elif element == \"fire\":\n        # 火系 = 引爆阶段，极度依赖木印+灼烧+TEMPER\n        if mark == \"wood\":\n            # 有木印：极度偏好后手，idx=0 惩罚，idx 越大越强\n            v *= (0.3 + idx * 0.6)\n            # 灼烧爆发乘区：层数越高，火系伤害收益呈指数级放大\n            v *= (1.0 + burn_stacks * 0.25)\n        else:\n            # 无木印：严重惩罚，几乎不优先出\n            v *= max(0.1, 0.2 + idx * 0.05)\n        # 灼烧叠层直接加算爆发收益，提升火系 synergy\n        v += burn_stacks * 5.0\n        v += burn * burn_stacks * 2.0\n    elif element == \"metal\":\n        # 金系 = 次级引爆，偏好后手，受益于 TEMPER\n        v *= (0.5 + idx * 0.35)\n        if temper:\n            v *= 1.5\n        if mark == \"wood\":\n            v *= 1.2\n    elif element == \"earth\":\n        # 土系 = 过渡，轻微后手偏好\n        v *= (0.8 + idx * 0.15)\n    elif element == \"water\":\n        # 水系 = 生木前置，极度偏好先手\n        v *= max(0.2, 2.5 - idx * 0.6)\n\n    # 弱点针对加成\n    if weakness == element:\n        v *= 1.5\n\n    return v / cost\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "fitness": 141.39,
+        "total_damage_score": 94.0,
+        "fire_synergy_value": 54.0,
+        "order_gap": 0.1485,
+        "ssr": 2.7259,
+        "eval_ms": 0.23
+      }
+    },
+    {
+      "generation": 2,
+      "candidate_id": "gen2_cand1",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    element = str(card.get(\"element\", \"\")).lower()\n    status = str(card.get(\"apply_status\", \"\")).lower()\n\n    burn_stacks = float(state.get(\"burn_stacks\", 0))\n    temper = bool(state.get(\"temper_active\", False))\n    mark = str(state.get(\"enemy_mark\", \"\")).lower()\n    weakness = str(state.get(\"enemy_weakness\", \"\")).lower()\n\n    idx = len(history)\n    tm = 1.5 if temper else 1.0\n\n    # 基础价值：伤害(含TEMPER加成) + 灼烧(含叠层指数放大) + 护盾\n    v = dmg * tm * 1.25\n    v += burn * (1.0 + burn_stacks * 0.9) * (1.6 if temper else 1.0)\n    v += shd * 0.8\n\n    # TEMPER 激活：核心爆发前置，极度偏好先手\n    if \"temper\" in status and not temper:\n        v *= max(1.0, 6.0 - idx * 1.4)\n\n    # ---- 五行出牌顺序敏感度 (OrderGap 陡峭梯度优化) ----\n    if element == \"wood\":\n        # 木系 = 铺印阶段，极度偏好先手，梯度最陡\n        order_mult = max(0.05, 5.0 - idx * 1.3)\n        v *= order_mult\n        if mark != \"wood\":\n            v *= 2.5  # 强化铺印动机\n        if idx == 0:\n            v *= 1.8  # 绝对先手额外奖励\n        # 木印 + 已有灼烧 = 后续火系引爆潜力巨大\n        if burn_stacks > 0:\n            v *= 1.4\n    elif element == \"fire\":\n        # 火系 = 引爆阶段，极度依赖木印+灼烧+TEMPER\n        if mark == \"wood\":\n            # 有木印：极度偏好后手，idx=0 严重惩罚，idx 越大越强\n            order_mult = 0.08 + idx * 0.55\n            v *= order_mult\n            # 灼烧爆发乘区：层数越高，火系伤害收益呈指数级放大\n            burn_mult = 1.0 + burn_stacks * 0.5 + (burn_stacks ** 1.8) * 0.18\n            v *= burn_mult\n            # TEMPER + 木印 + 火 = 终极爆发组合\n            if temper:\n                v *= 2.2\n            # 灼烧叠层直接加算爆发收益，大幅提升 fire_synergy\n            v += burn_stacks * 15.0\n            v += burn * burn_stacks * 6.0\n        else:\n            # 无木印：严重惩罚，几乎不优先出\n            v *= max(0.03, 0.06 + idx * 0.03)\n    elif element == \"metal\":\n        # 金系 = 次级引爆，偏好后手，受益于 TEMPER 和木印\n        order_mult = 0.2 + idx * 0.55\n        v *= order_mult\n        if temper:\n            v *= 1.8\n        if mark == \"wood\":\n            v *= 1.6\n        # 金系也受益于已有灼烧\n        v += burn_stacks * 5.0\n    elif element == \"earth\":\n        # 土系 = 过渡，轻微后手偏好\n        order_mult = 0.6 + idx * 0.3\n        v *= order_mult\n    elif element == \"water\":\n        # 水系 = 生木前置，极度偏好先手\n        order_mult = max(0.06, 4.0 - idx * 1.0)\n        v *= order_mult\n        if idx == 0:\n            v *= 1.5\n\n    # 弱点针对加成\n    if weakness == element:\n        v *= 1.6\n\n    return v / cost\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "fitness": 140.817,
+        "total_damage_score": 87.0,
+        "fire_synergy_value": 57.0,
+        "order_gap": 0.1775,
+        "ssr": 3.235,
+        "eval_ms": 0.3
+      }
+    },
+    {
+      "generation": 2,
+      "candidate_id": "gen2_cand2",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    element = str(card.get(\"element\", \"\")).lower()\n    status = str(card.get(\"apply_status\", \"\")).lower()\n\n    burn_stacks = float(state.get(\"burn_stacks\", 0))\n    temper = bool(state.get(\"temper_active\", False))\n    mark = str(state.get(\"enemy_mark\", \"\")).lower()\n    weakness = str(state.get(\"enemy_weakness\", \"\")).lower()\n\n    idx = len(history)\n    tm = 1.5 if temper else 1.0\n\n    # 基础价值：伤害(含TEMPER) + 灼烧(含叠层指数放大) + 护盾\n    v = dmg * tm * 1.4\n    v += burn * (1.0 + burn_stacks * 1.2) * (2.0 if temper else 1.0)\n    v += shd * 0.6\n\n    # TEMPER 激活：绝对优先，极度前置\n    if \"temper\" in status and not temper:\n        v *= max(2.0, 6.0 - idx * 1.5)\n\n    # 历史出牌序列分析\n    recent_elements = [str(c.get(\"element\", \"\")).lower() for c in history[-3:]]\n\n    # ---- 五行出牌顺序敏感度 (OrderGap 指数级拉开) ----\n    if element == \"wood\":\n        # 木系铺印：指数衰减前置，idx=0极大，idx=3极小\n        order_mult = max(0.04, 3.8 * (0.38 ** idx))\n        v *= order_mult\n        if mark != \"wood\":\n            v *= 2.0\n        # 水生木连携\n        if recent_elements and recent_elements[-1] == \"water\":\n            v *= 1.6\n\n    elif element == \"fire\":\n        if mark == \"wood\":\n            # 有木印引爆：二次曲线后置，idx越大收益指数级放大\n            order_mult = 0.08 + idx * idx * 0.32 + idx * 0.28\n            v *= max(0.05, order_mult)\n            # 灼烧爆炸乘区：指数级放大\n            burn_mult = (1.0 + burn_stacks * 0.5) ** 1.35\n            v *= burn_mult\n            # TEMPER 火系引爆协同\n            if temper:\n                v *= 2.5\n            # 灼烧层数直接加算爆发\n            v += burn_stacks * 10.0\n            v += burn * burn_stacks * 4.5\n            # 木→火连携爆发\n            if \"wood\" in recent_elements:\n                v *= 1.8\n        else:\n            # 无木印：严重惩罚，仅保留叠灼烧价值\n            v *= max(0.03, 0.08 + idx * 0.03)\n            v += burn * (1.0 + burn_stacks * 0.5)\n\n    elif element == \"metal\":\n        # 金系次级引爆：二次曲线后置\n        order_mult = 0.2 + idx * idx * 0.28 + idx * 0.35\n        v *= max(0.1, order_mult)\n        if temper:\n            v *= 2.0\n        if mark == \"wood\":\n            v *= 1.6\n            if \"wood\" in recent_elements:\n                v *= 1.5\n        if burn_stacks > 2:\n            v *= (1.0 + burn_stacks * 0.2)\n\n    elif element == \"earth\":\n        # 土系过渡：轻微后置\n        order_mult = 0.6 + idx * 0.25\n        v *= order_mult\n        # 土生金前置意图\n        if \"metal\" not in recent_elements:\n            v *= 1.15\n\n    elif element == \"water\":\n        # 水系生木前置：指数衰减前置\n        order_mult = max(0.06, 3.0 * (0.35 ** idx))\n        v *= order_mult\n        # 水→木前置意图\n        if \"wood\" not in recent_elements:\n            v *= 1.5\n\n    # 弱点针对加成\n    if weakness == element:\n        v *= 1.7\n\n    # 五行相生连携链检测\n    generators = {\"fire\": \"wood\", \"earth\": \"fire\", \"metal\": \"earth\", \"water\": \"metal\", \"wood\": \"water\"}\n    if element in generators and recent_elements and recent_elements[-1] == generators[element]:\n        v *= 1.4\n\n    return v / cost\n",
+      "metrics": {
+        "safe": false,
+        "error": "RUNTIME_ERROR: 'str' object has no attribute 'get'",
+        "fitness": -1.0
+      }
+    }
+  ]
+}

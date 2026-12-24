@@ -1,0 +1,7 @@
+{
+  "source": "nvidia-smi 1s sampling",
+  "sample_count": 547,
+  "baseline_vram_mb": 0,
+  "peak_vram_mb": 827,
+  "avg_vram_mb": 742.82
+}

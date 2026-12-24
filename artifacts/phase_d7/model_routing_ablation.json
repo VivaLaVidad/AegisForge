@@ -1,0 +1,30 @@
+{
+  "generated_at_utc": "2026-12-24T12:32:04.988576+00:00",
+  "token_profile_source": "artifacts/phase_d4/pass_k_eval_summary.json (24 real qwen3.7-plus cloud runs)",
+  "orthogonal_roles_count": 4,
+  "orthogonal_roles": [
+    "DesignBalanceAgent",
+    "AssetPipelineAgent",
+    "UE5IntegrationAgent",
+    "QAEvalAgent"
+  ],
+  "hard_budget_limit_usd_per_task": 0.5,
+  "total_simulated_steps": 100,
+  "tier_call_shares": {
+    "L1_CHEAP": 0.7,
+    "L2_MAIN": 0.25,
+    "L3_FLAGSHIP": 0.05
+  },
+  "tier_spend_usd": {
+    "L1_CHEAP": 0.00917,
+    "L2_MAIN": 0.02675,
+    "L3_FLAGSHIP": 1.54478
+  },
+  "balanced_3tier_total_usd": 1.58069,
+  "balanced_3tier_avg_per_step_usd": 0.015807,
+  "balanced_3tier_avg_per_step_cny": 0.1146,
+  "all_flagship_total_usd": 15.64822,
+  "all_flagship_avg_per_step_usd": 0.156482,
+  "cost_reduction_pct": 89.9,
+  "meets_pdf_target_ge_75pct": true
+}

@@ -21,12 +21,19 @@ from __future__ import annotations
 
 import copy
 import json
+import os
+import re
 import shutil
+import ssl
 import sys
 import tempfile
+import time
+import uuid
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
+
+import httpx
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
@@ -155,6 +162,26 @@ class BalancePatchValidator:
                 proposal.validation_status = "REJECTED_ARCHETYPE_REGRESSION"
                 proposal.approval_status = "REJECTED"
                 proposal.rejection_detail = f"Single-step nerf {old_v}->{val} exceeds 45% safety cap; risks crippling archetype."
+                return proposal
+
+            # Tier-2 Invariant #3 & #5: Power Budget Drift & Pareto Dominance
+            from apps.forge_backend.agents.phase_b_tier2_guardrails import (
+                check_pareto_dominance,
+                check_power_budget_drift,
+            )
+
+            ok_drift, msg_drift = check_power_budget_drift(sim_card, card, card)
+            if not ok_drift:
+                proposal.validation_status = "REJECTED_POWER_BUDGET_DRIFT"
+                proposal.approval_status = "REJECTED"
+                proposal.rejection_detail = msg_drift
+                return proposal
+
+            ok_pareto, msg_pareto = check_pareto_dominance(sim_card, list(self.cards_by_id.values()))
+            if not ok_pareto:
+                proposal.validation_status = "REJECTED_PARETO_DOMINATED"
+                proposal.approval_status = "REJECTED"
+                proposal.rejection_detail = msg_pareto
                 return proposal
 
             proposal.validation_status = "VALIDATED"
@@ -516,6 +543,333 @@ def run_balance_agent_pipeline() -> dict[str, Any]:
         json.dumps(audit_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     return audit_payload
+
+
+PHASE_A_TRACE_PATH = REPO_ROOT / "artifacts" / "phase_a" / "llm_balance_traces.jsonl"
+
+
+def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
+    """Extract first valid JSON object from raw LLM output (handles markdown fences & qwen3 reasoning)."""
+    text = (raw_text or "").strip()
+    if not text:
+        return None
+    fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, flags=re.DOTALL)
+    if fence:
+        text = fence.group(1).strip()
+    try:
+        obj = json.loads(text)
+        return obj if isinstance(obj, dict) else None
+    except json.JSONDecodeError:
+        pass
+    m = re.search(r"\{.*\}", text, flags=re.DOTALL)
+    if m:
+        try:
+            obj = json.loads(m.group(0))
+            return obj if isinstance(obj, dict) else None
+        except json.JSONDecodeError:
+            return None
+    return None
+
+
+class LLMBalanceReflexionRunner:
+    """Phase A: Multi-provider LLM Balance Proposal + 3-Attempt Reflexion Self-Healing Loop."""
+
+    def __init__(
+        self,
+        cards_by_id: dict[str, dict[str, Any]],
+        waves: list[dict[str, Any]],
+        provider: str = "rule",
+        trace_path: Path | None = None,
+        llm_callable: Callable[[list[dict[str, str]]], dict[str, Any]] | None = None,
+        timeout_sec: float = 90.0,
+        disable_thinking: bool = False,
+        dataset_tag: str = "",
+    ) -> None:
+        self.cards_by_id = cards_by_id
+        self.waves = waves
+        self.validator = BalancePatchValidator(cards_by_id, waves)
+        self.provider = provider.strip().lower() or "rule"
+        self.trace_path = trace_path or PHASE_A_TRACE_PATH
+        self.llm_callable = llm_callable
+        self.timeout_sec = timeout_sec
+        self.disable_thinking = disable_thinking
+        self.dataset_tag = dataset_tag
+
+    def _resolve_model_name(self) -> str:
+        if self.provider == "rule":
+            return "deterministic-rule-v1"
+        if self.provider == "ollama":
+            return os.getenv("AEGIS_OLLAMA_MODEL", "qwen3:4b")
+        return os.getenv("AEGISFORGE_LLM_MODEL", os.getenv("AEGIS_OPENAI_MODEL", "deepseek-chat"))
+
+    def _call_llm(self, messages: list[dict[str, str]]) -> dict[str, Any]:
+        if self.llm_callable is not None:
+            return self.llm_callable(messages)
+
+        if self.provider == "ollama":
+            base = os.getenv("AEGIS_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+            model = self._resolve_model_name()
+            resp = httpx.post(
+                f"{base}/api/chat",
+                json={"model": model, "stream": False, "messages": messages, "options": {"temperature": 0.2}},
+                timeout=self.timeout_sec,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            msg = data.get("message") or {}
+            content = str(msg.get("content") or msg.get("reasoning") or "")
+            return {
+                "content": content,
+                "prompt_tokens": int(data.get("prompt_eval_count", 0)),
+                "completion_tokens": int(data.get("eval_count", 0)),
+            }
+
+        if self.provider == "openai_compatible":
+            base = os.getenv("AEGISFORGE_LLM_BASE_URL", os.getenv("AEGIS_OPENAI_BASE_URL", "https://api.deepseek.com/v1")).rstrip("/")
+            api_key = os.getenv("AEGISFORGE_LLM_API_KEY", os.getenv("AEGIS_OPENAI_API_KEY", ""))
+            model = self._resolve_model_name()
+            if not api_key or api_key == "replace-with-your-api-key":
+                raise RuntimeError("AEGISFORGE_LLM_API_KEY is not configured")
+            req_body: dict[str, Any] = {"model": model, "messages": messages, "temperature": 0.2}
+            if self.disable_thinking:
+                req_body["enable_thinking"] = False
+            last_exc: Exception | None = None
+            for retry_idx in range(3):
+                try:
+                    with httpx.Client(http2=False, timeout=self.timeout_sec) as client:
+                        resp = client.post(
+                            f"{base}/chat/completions",
+                            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                            json=req_body,
+                        )
+                        resp.raise_for_status()
+                        data = resp.json()
+                    break
+                except (httpx.TransportError, ssl.SSLError) as exc:
+                    last_exc = exc
+                    if retry_idx < 2:
+                        time.sleep(2.0 * (2 ** retry_idx))
+                else:
+                    break
+            else:
+                raise last_exc if last_exc is not None else RuntimeError("Transport retry exhausted")
+            usage = data.get("usage") or {}
+            content = str((data.get("choices") or [{}])[0].get("message", {}).get("content", ""))
+            return {
+                "content": content,
+                "prompt_tokens": int(usage.get("prompt_tokens", 0)),
+                "completion_tokens": int(usage.get("completion_tokens", 0)),
+            }
+
+        raise ValueError(f"Unsupported LLM provider: {self.provider}")
+
+    def _append_trace(self, record: dict[str, Any]) -> None:
+        if self.dataset_tag:
+            record.setdefault("dataset_tag", self.dataset_tag)
+        self.trace_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.trace_path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+    def run_single_case(
+        self,
+        case_id: str,
+        telemetry_summary: dict[str, Any],
+        designer_intent: str,
+        rule_fallback_patch: dict[str, Any] | None = None,
+        max_attempts: int = 3,
+    ) -> dict[str, Any]:
+        run_id = f"run_{case_id}_{uuid.uuid4().hex[:8]}"
+        model_name = self._resolve_model_name()
+        traces: list[dict[str, Any]] = []
+
+        if self.provider == "rule":
+            t0 = time.perf_counter()
+            raw_obj = rule_fallback_patch or {
+                "patch_id": f"RULE-{case_id}",
+                "base_release_id": PARENT_RELEASE_ID,
+                "target_entity": "card:CARD_ClockShield",
+                "target_parameter": "shield",
+                "old_value": self.cards_by_id.get("CARD_ClockShield", {}).get("shield", 8),
+                "proposed_value": 7,
+                "reason": "Deterministic rule baseline adjustment based on telemetry.",
+                "evidence": telemetry_summary,
+                "expected_effect": "Moderate shield convergence.",
+                "regression_risk": "Low",
+            }
+            prop = BalancePatchProposal(**{k: raw_obj[k] for k in BalancePatchProposal.__dataclass_fields__ if k in raw_obj})
+            val_res = self.validator.validate(prop)
+            ok = val_res.validation_status == "VALIDATED"
+            rec = {
+                "run_id": run_id,
+                "case_id": case_id,
+                "timestamp": _utc_iso(),
+                "provider": "rule",
+                "model": model_name,
+                "attempt_index": 1,
+                "raw_llm_output": json.dumps(raw_obj, ensure_ascii=False),
+                "parsed_patch": asdict(val_res),
+                "gate_status": "PASS" if ok else "REJECTED",
+                "rejected_rules": [] if ok else [val_res.validation_status],
+                "reflexion_prompt_injected": False,
+                "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "fallback_triggered": False,
+                "release_id": CANDIDATE_RELEASE_ID if ok else None,
+                "sha256": None,
+            }
+            self._append_trace(rec)
+            return {"run_id": run_id, "passed": ok, "attempts": 1, "fallback_triggered": False, "final_patch": asdict(val_res), "traces": [rec]}
+
+        sys_prompt = (
+            "你是《聊斋志异·五行铸剑》的数值平衡架构师。请严格输出单个 JSON 对象，包含字段："
+            "patch_id, base_release_id, target_entity (card:<ID> 或 enemy:wave<0-4>:<名称>), "
+            "target_parameter (卡牌仅限 cost/damage/shield/draw/energy_gain/hits/apply_burn/self_cost_hp；敌人仅限 hp/atk/shield), "
+            "old_value, proposed_value (整数), reason (>=10字), evidence (非空JSON对象), expected_effect, regression_risk。"
+            "严禁捏造不存在的卡牌或字段，严禁 0 费同时抽牌且回能无血代价，严禁单步削弱核心卡 >45%。只输出 JSON。"
+        )
+        user_prompt = json.dumps(
+            {
+                "case_id": case_id,
+                "designer_intent": designer_intent,
+                "telemetry_summary": telemetry_summary,
+                "available_cards_sample": list(self.cards_by_id.keys())[:10],
+            },
+            ensure_ascii=False,
+        )
+        messages: list[dict[str, str]] = [
+            {"role": "system", "content": sys_prompt},
+            {"role": "user", "content": user_prompt},
+        ]
+
+        for attempt in range(1, max_attempts + 1):
+            t0 = time.perf_counter()
+            reflexion_used = attempt > 1
+            try:
+                llm_res = self._call_llm(messages)
+                raw_text = str(llm_res.get("content", ""))
+                p_tok = int(llm_res.get("prompt_tokens", 0))
+                c_tok = int(llm_res.get("completion_tokens", 0))
+            except Exception as exc:
+                rec = {
+                    "run_id": run_id,
+                    "case_id": case_id,
+                    "timestamp": _utc_iso(),
+                    "provider": self.provider,
+                    "model": model_name,
+                    "attempt_index": attempt,
+                    "raw_llm_output": f"ERROR: {exc}",
+                    "parsed_patch": None,
+                    "gate_status": "REJECTED",
+                    "rejected_rules": ["LLM_TIMEOUT_OR_CONNECTION_ERROR"],
+                    "reflexion_prompt_injected": reflexion_used,
+                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    "prompt_tokens": 0,
+                    "completion_tokens": 0,
+                    "fallback_triggered": True,
+                    "release_id": None,
+                    "sha256": None,
+                }
+                self._append_trace(rec)
+                traces.append(rec)
+                return {"run_id": run_id, "passed": False, "attempts": attempt, "fallback_triggered": True, "final_patch": None, "traces": traces}
+
+            parsed = _extract_json_object(raw_text)
+            if parsed is None:
+                err_code = "REJECTED_INVALID_JSON"
+                err_detail = "Output is not a valid JSON object matching BalancePatchProposal."
+                rec = {
+                    "run_id": run_id,
+                    "case_id": case_id,
+                    "timestamp": _utc_iso(),
+                    "provider": self.provider,
+                    "model": model_name,
+                    "attempt_index": attempt,
+                    "raw_llm_output": raw_text,
+                    "parsed_patch": None,
+                    "gate_status": "REJECTED",
+                    "rejected_rules": [err_code],
+                    "reflexion_prompt_injected": reflexion_used,
+                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    "prompt_tokens": p_tok,
+                    "completion_tokens": c_tok,
+                    "fallback_triggered": (attempt == max_attempts),
+                    "release_id": None,
+                    "sha256": None,
+                }
+                self._append_trace(rec)
+                traces.append(rec)
+                if attempt < max_attempts:
+                    messages.append({"role": "assistant", "content": raw_text})
+                    messages.append({"role": "user", "content": f"[Reflexion 门禁拦截] 拒绝码: {err_code}。原因: {err_detail} 请修正后仅输出合法 JSON。"})
+                continue
+
+            try:
+                prop = BalancePatchProposal(
+                    patch_id=str(parsed.get("patch_id", f"LLM-{case_id}-{attempt}")),
+                    base_release_id=str(parsed.get("base_release_id", PARENT_RELEASE_ID)),
+                    target_entity=str(parsed.get("target_entity", "")),
+                    target_parameter=str(parsed.get("target_parameter", "")),
+                    old_value=parsed.get("old_value"),
+                    proposed_value=parsed.get("proposed_value"),
+                    reason=str(parsed.get("reason", "")),
+                    evidence=parsed.get("evidence") if isinstance(parsed.get("evidence"), dict) else {},
+                    expected_effect=str(parsed.get("expected_effect", "")),
+                    regression_risk=str(parsed.get("regression_risk", "")),
+                )
+            except Exception as exc:
+                prop = BalancePatchProposal(
+                    patch_id=f"LLM-{case_id}-{attempt}",
+                    base_release_id=PARENT_RELEASE_ID,
+                    target_entity="",
+                    target_parameter="",
+                    old_value=None,
+                    proposed_value=None,
+                    reason="",
+                    evidence={},
+                    expected_effect="",
+                    regression_risk=str(exc),
+                )
+
+            val_res = self.validator.validate(prop)
+            ok = val_res.validation_status == "VALIDATED"
+            is_fb = (not ok) and (attempt == max_attempts)
+            rec = {
+                "run_id": run_id,
+                "case_id": case_id,
+                "timestamp": _utc_iso(),
+                "provider": self.provider,
+                "model": model_name,
+                "attempt_index": attempt,
+                "raw_llm_output": raw_text,
+                "parsed_patch": asdict(val_res),
+                "gate_status": "PASS" if ok else "REJECTED",
+                "rejected_rules": [] if ok else [val_res.validation_status],
+                "reflexion_prompt_injected": reflexion_used,
+                "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                "prompt_tokens": p_tok,
+                "completion_tokens": c_tok,
+                "fallback_triggered": is_fb,
+                "release_id": CANDIDATE_RELEASE_ID if ok else None,
+                "sha256": None,
+            }
+            self._append_trace(rec)
+            traces.append(rec)
+            if ok:
+                return {"run_id": run_id, "passed": True, "attempts": attempt, "fallback_triggered": False, "final_patch": asdict(val_res), "traces": traces}
+
+            if attempt < max_attempts:
+                messages.append({"role": "assistant", "content": raw_text})
+                messages.append({
+                    "role": "user",
+                    "content": (
+                        f"[Reflexion 门禁拦截] 拒绝码: {val_res.validation_status}。"
+                        f"违背规则: {val_res.rejection_detail} "
+                        "请保留合理意图并修正违规参数/字段，仅输出合法 JSON。"
+                    ),
+                })
+
+        return {"run_id": run_id, "passed": False, "attempts": max_attempts, "fallback_triggered": True, "final_patch": None, "traces": traces}
 
 
 if __name__ == "__main__":

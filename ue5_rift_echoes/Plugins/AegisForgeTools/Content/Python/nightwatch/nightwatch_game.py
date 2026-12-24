@@ -21,6 +21,7 @@ Native UE 5.9 Gameplay Framework Architecture:
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 from pathlib import Path
 from typing import Any
@@ -53,10 +54,12 @@ def _nw_key(name: str) -> Any:
     return k
 
 
-def load_nightwatch_active_release(releases_root: Path = _NW_RELEASES_ROOT) -> dict[str, Any]:
+def load_nightwatch_active_release(releases_root: Path = _NW_RELEASES_ROOT, release_id: str | None = None) -> dict[str, Any]:
     ptr_path = releases_root / "active_release.json"
     ptr = json.loads(ptr_path.read_text(encoding="utf-8"))
-    rid = ptr["active_release_id"]
+    rid = release_id or ptr["active_release_id"]
+    if Path(rid).name != rid or rid in {".", ".."}:
+        raise ValueError("Invalid NightWatch release ID")
     snap_dir = releases_root / "snapshots" / rid
     manifest = json.loads((snap_dir / "manifest.json").read_text(encoding="utf-8"))
     enemies_doc = json.loads((snap_dir / "action_enemies.json").read_text(encoding="utf-8"))
@@ -65,7 +68,7 @@ def load_nightwatch_active_release(releases_root: Path = _NW_RELEASES_ROOT) -> d
     relics_doc = json.loads(relics_path.read_text(encoding="utf-8")) if relics_path.is_file() else {"relics": [], "upgrades": []}
     return {
         "release_id": rid,
-        "manifest_sha256": ptr["manifest_sha256"],
+        "manifest_sha256": (ptr["manifest_sha256"] if release_id is None else hashlib.sha256((snap_dir / "manifest.json").read_bytes()).hexdigest()),
         "manifest": manifest,
         "enemies": {e["enemy_id"]: e for e in enemies_doc["enemies"]},
         "quest": quest_doc,
@@ -128,7 +131,7 @@ class NightWatchRuntime:
     ARENA_HALF_H = 300.0
     PLAYER_RADIUS = 20.0
 
-    def __init__(self, pc: Any, *, releases_root: Path = _NW_RELEASES_ROOT) -> None:
+    def __init__(self, pc: Any, *, releases_root: Path = _NW_RELEASES_ROOT, release_id: str | None = None) -> None:
         self.pc = pc
         self.world = pc.get_world() if (pc is not None and hasattr(pc, "get_world")) else None
         self.native_ue5_mode = self.world is not None and hasattr(unreal, "SystemLibrary")
@@ -139,7 +142,7 @@ class NightWatchRuntime:
             except Exception:
                 self.hero_char = None
 
-        self.release_data = load_nightwatch_active_release(releases_root)
+        self.release_data = load_nightwatch_active_release(releases_root, release_id)
         self.release_id: str = self.release_data["release_id"]
         self.manifest_sha256: str = self.release_data["manifest_sha256"]
         self.enemy_specs: dict[str, dict[str, Any]] = self.release_data["enemies"]
@@ -609,6 +612,8 @@ class NightWatchRuntime:
         self.skill_cd = 3.3 if "REL_IRON_MIRROR" in self.equipped_relics else 4.5
         self.skill_fx_timer = 0.55
         self._play_sfx("lantern", 0.85)
+        self.projectiles[:] = [p for p in self.projectiles
+                               if math.hypot(p["x"] - self.px, p["y"] - self.py) > 200.0]
         traced = self._native_sphere_trace_enemies(self.px, self.py, 200.0)
         candidates = traced if traced else self.living_enemies()
         hits = 0
@@ -683,8 +688,14 @@ class NightWatchRuntime:
                     self.quest_completed = True
                     self.seal_gate_open = True
                     self._sync_seal_gate_actor()
-                    self.apply_upgrade("UPG_EDGE")
-                    self.apply_upgrade("UPG_VITAL")
+                    # Older immutable releases predate the upgrades document.
+                    # Their quest rewards remain part of the published contract.
+                    if not self.apply_upgrade("UPG_EDGE"):
+                        self.atk += int(self.quest_spec.get("reward_atk", 0))
+                    if not self.apply_upgrade("UPG_VITAL"):
+                        bonus = int(self.quest_spec.get("reward_max_hp", 0))
+                        self.max_hp += bonus
+                        self.hp = min(self.max_hp, self.hp + bonus)
                     self._spawn_boss()
                 return str(cl["id"])
         return None

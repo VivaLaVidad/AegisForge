@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,7 +34,9 @@ from apps.forge_backend.services.aigc_sprite_pipeline import (
 from apps.forge_backend.services.nightwatch_audio_pack import generate_nightwatch_sfx_pack
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-BRAIN_DIR = Path(r"C:\Users\29771\.gemini\antigravity\brain\462a5335-25ff-4371-9f6a-bbb0a6c38998")
+BRAIN_DIR = Path(
+    os.environ.get("AEGISFORGE_EXTERNAL_ASSET_DIR", str(Path.home() / ".gemini" / "antigravity" / "brain"))
+)
 NW_RELEASES_ROOT = REPO_ROOT / "data" / "nightwatch_releases"
 NW_RAW_ART = REPO_ROOT / "ue5_rift_echoes" / "RawAssets" / "NightWatchArt"
 NW_RAW_AUDIO = REPO_ROOT / "ue5_rift_echoes" / "RawAssets" / "NightWatchAudio"

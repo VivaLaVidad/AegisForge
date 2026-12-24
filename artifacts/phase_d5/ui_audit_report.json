@@ -1,0 +1,257 @@
+{
+  "screenshots": [
+    {
+      "file": "d5_01_sword_4slots_hud.png",
+      "width": 1600,
+      "height": 903,
+      "aspect": 1.7719,
+      "is_16x9_1600x900": true,
+      "bytes": 2532067,
+      "purple_void_ratios": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0
+      },
+      "max_purple_void_ratio": 0.0,
+      "zero_purple_border_pass": true
+    },
+    {
+      "file": "d5_02_fire_or_metal_vfx_lunge.png",
+      "width": 1600,
+      "height": 903,
+      "aspect": 1.7719,
+      "is_16x9_1600x900": true,
+      "bytes": 2525966,
+      "purple_void_ratios": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0
+      },
+      "max_purple_void_ratio": 0.0,
+      "zero_purple_border_pass": true
+    },
+    {
+      "file": "d5_03_sword_ultimate_and_boss_seal.png",
+      "width": 1600,
+      "height": 903,
+      "aspect": 1.7719,
+      "is_16x9_1600x900": true,
+      "bytes": 2546627,
+      "purple_void_ratios": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0
+      },
+      "max_purple_void_ratio": 0.0,
+      "zero_purple_border_pass": true
+    },
+    {
+      "file": "d5_04_water_16x9_tidal_vfx.png",
+      "width": 1600,
+      "height": 903,
+      "aspect": 1.7719,
+      "is_16x9_1600x900": true,
+      "bytes": 2462993,
+      "purple_void_ratios": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0
+      },
+      "max_purple_void_ratio": 0.0,
+      "zero_purple_border_pass": true
+    },
+    {
+      "file": "d5_05_hover_sword_and_card_polish.png",
+      "width": 1600,
+      "height": 903,
+      "aspect": 1.7719,
+      "is_16x9_1600x900": true,
+      "bytes": 2545847,
+      "purple_void_ratios": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0
+      },
+      "max_purple_void_ratio": 0.0,
+      "zero_purple_border_pass": true
+    },
+    {
+      "file": "d5_06_map_scroll_16x9.png",
+      "width": 1600,
+      "height": 903,
+      "aspect": 1.7719,
+      "is_16x9_1600x900": true,
+      "bytes": 1802437,
+      "purple_void_ratios": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0
+      },
+      "max_purple_void_ratio": 0.0,
+      "zero_purple_border_pass": true
+    },
+    {
+      "file": "d5_07_card_reward_picker_16x9.png",
+      "width": 1600,
+      "height": 903,
+      "aspect": 1.7719,
+      "is_16x9_1600x900": true,
+      "bytes": 1756218,
+      "purple_void_ratios": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0
+      },
+      "max_purple_void_ratio": 0.0,
+      "zero_purple_border_pass": true
+    }
+  ],
+  "all_screenshots_present": true,
+  "all_16x9_1600x900": true,
+  "all_zero_purple_border_pass": true,
+  "wave5_6card_hand_audit": {
+    "count": 6,
+    "gaps_px": [
+      6.02,
+      6.02,
+      6.02,
+      6.02,
+      6.02
+    ],
+    "min_gap_px": 6.02,
+    "zero_overlap": true
+  },
+  "reward_3card_audit": {
+    "cards_count": 3,
+    "all_art_loaded": true,
+    "all_frame_loaded": true,
+    "zero_overlap": true,
+    "min_gap_px": 28.58,
+    "cards": [
+      {
+        "cid": "CARD_Superconduct",
+        "has_art_tex": true,
+        "has_frame_tex": true,
+        "rect": [
+          391.31,
+          245.07,
+          246.82,
+          370.23
+        ]
+      },
+      {
+        "cid": "CARD_EarthQuake",
+        "has_art_tex": true,
+        "has_frame_tex": true,
+        "rect": [
+          666.71,
+          215.21,
+          266.57,
+          399.85
+        ]
+      },
+      {
+        "cid": "CARD_FlowingWater",
+        "has_art_tex": true,
+        "has_frame_tex": true,
+        "rect": [
+          961.87,
+          245.07,
+          246.82,
+          370.23
+        ]
+      }
+    ]
+  },
+  "map_nodes_audit": {
+    "count": 21,
+    "overlap_pairs": 0,
+    "zero_overlap": true
+  },
+  "log_audit": {
+    "log_found": true,
+    "real_runtime_error_count": 0,
+    "log_script_error_count": 0,
+    "bgm_tracks_played": [
+      "bgm_boss_heishan",
+      "bgm_combat_wuxing",
+      "bgm_map_explore"
+    ],
+    "max_active_bgm_count": 1,
+    "bgm_log_tail": [
+      "[2026.12.24-04.13.50:233][ 79]LogPython: [AUDIO_PLAYING] track=bgm_map_explore pitch=1.000 active_bgm_count=1",
+      "[2026.12.24-04.13.52:813][231]LogPython: [AUDIO_PLAYING] track=bgm_combat_wuxing pitch=1.000 active_bgm_count=1",
+      "[2026.12.24-04.14.01:374][679]LogPython: [AUDIO_PLAYING] track=bgm_boss_heishan pitch=1.000 active_bgm_count=1"
+    ],
+    "sfx_log_tail": [
+      "[2026.12.24-04.13.57:001][445]LogPython: [AUDIO_PLAYING] track=SFX_Elem_Fire pitch=1.000",
+      "[2026.12.24-04.13.57:001][445]LogPython: [AUDIO_PLAYING] track=SFX_AnvilForge pitch=1.140",
+      "[2026.12.24-04.13.58:330][512]LogPython: [AUDIO_PLAYING] track=SFX_CardPlay pitch=1.100",
+      "[2026.12.24-04.13.58:538][525]LogPython: [AUDIO_PLAYING] track=SFX_ShieldClang pitch=1.050",
+      "[2026.12.24-04.13.58:538][525]LogPython: [AUDIO_PLAYING] track=SFX_FrostShatter pitch=1.023",
+      "[2026.12.24-04.13.58:538][525]LogPython: [AUDIO_PLAYING] track=SFX_Elem_Water pitch=1.000",
+      "[2026.12.24-04.13.58:538][525]LogPython: [AUDIO_PLAYING] track=SFX_ComboCrit pitch=1.122",
+      "[2026.12.24-04.13.58:538][525]LogPython: [PENTATONIC_SFX] track=SFX_ComboCrit PitchMultiplier=1.122",
+      "[2026.12.24-04.13.58:538][525]LogPython: [AUDIO_PLAYING] track=SFX_AnvilForge pitch=1.140",
+      "[2026.12.24-04.14.02:435][742]LogPython: [AUDIO_PLAYING] track=SFX_ComboCrit pitch=1.260",
+      "[2026.12.24-04.14.02:435][742]LogPython: [PENTATONIC_SFX] track=SFX_ComboCrit PitchMultiplier=1.260",
+      "[2026.12.24-04.14.02:435][742]LogPython: [AUDIO_PLAYING] track=SFX_AnvilForge pitch=1.080"
+    ],
+    "sfx_count": 16,
+    "backdrop_full_bleed_logs": [
+      "[2026.12.24-04.13.49:269][ 36]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1600x900 aspect=1.778 fov=56.0 targets=3",
+      "[2026.12.24-04.13.49:272][ 36]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1600x900 aspect=1.778 fov=56.0 targets=3",
+      "[2026.12.24-04.13.49:390][ 36]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1600x903 aspect=1.772 fov=56.0 targets=3",
+      "[2026.12.24-04.13.51:664][163]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1600x903 aspect=1.772 fov=56.0 targets=3",
+      "[2026.12.24-04.13.53:873][294]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1600x903 aspect=1.772 fov=56.0 targets=3",
+      "[2026.12.24-04.14.00:240][613]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1600x903 aspect=1.772 fov=56.0 targets=3"
+    ],
+    "ui_bounds_latest": {
+      "class_select": {
+        "signature": "(('class0', (24.0, 126.4, 498.1, 550.8)), ('class1', (550.9, 126.4, 498.1, 550.8)), ('class2', (1077.9, 126.4, 498.1, 550.8)), ('tier0', (24.0, 695.2, 252.0, 46)), ('tier1', (284.0, 695.2, 252.0, 46)), ('tier2', (544.0, 695.2, 252.0, 46)), ('tier3', (804.0, 695.2, 252.0, 46)), ('tier4', (1064.0, 695.2, 252.0, 46)), ('tier5', (1324.0, 695.2, 252.0, 46)))",
+        "violations": "[]",
+        "clean": true
+      },
+      "enemy_plaques": {
+        "signature": "(('enemy_2', (627.0, 116, 278, 80)), ('enemy_1', (1120.3, 116, 278, 80)))",
+        "violations": "[]",
+        "clean": true
+      },
+      "compass_buttons": {
+        "signature": "(('pile_draw', (13, 850.0, 110, 40)), ('pile_discard', (128, 850.0, 87, 40)), ('shift_elem', (13, 804.0, 202, 40)), ('mulligan', (13, 758.0, 202, 40)), ('skin', (13, 712.0, 202, 40)), ('energy_orb', (79, 631.0, 70, 70)), ('compass', (20, 494.0, 129, 129)))",
+        "violations": "[]",
+        "clean": true
+      },
+      "d3_hud_regions": {
+        "signature": "(('map_view', (1201.3, 3.5, 124, 45)), ('bag_view', (1331.3, 3.5, 132, 45)), ('bgm', (1469.3, 3.5, 119, 45)), ('sword_ult', (25.4, 361, 179.2, 28)), ('end', (1380.0, 831.0, 207, 59)), ('tribulation', (1380.0, 783.0, 207, 42)), ('fusion', (1380.0, 735.0, 207, 42)), ('ultimate', (1380.0, 687.0, 207, 42)), ('pile_draw', (13, 850.0, 110, 40)), ('pile_discard', (128, 850.0, 87, 40)), ('shift_elem', (13",
+        "violations": "[]",
+        "clean": true
+      }
+    },
+    "all_bounds_clean": true
+  },
+  "frame_metrics": {
+    "samples": 710,
+    "avg_fps": 55.68,
+    "steady_fps_excl_shot_io": 59.57,
+    "avg_frame_ms": 17.961,
+    "p50_frame_ms": 16.69,
+    "p95_frame_ms": 17.417,
+    "sampling_sec": 12.75
+  },
+  "vram_metrics": {
+    "peak_vram_mb": 1008,
+    "avg_vram_mb": 727.18,
+    "sample_count": 50,
+    "source": "nvidia-smi 1s sampling (exclusive GPU D5-Overnight final)",
+    "baseline_vram_mb": 182
+  },
+  "umap_sha256": "576e57e18cce6ba05672dbb6a31baa669bc9883092abfadb48b057bc8905760e"
+}

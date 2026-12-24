@@ -1,0 +1,93 @@
+{
+  "timestamp_utc": "2026-12-19T15:18:48.474922+00:00",
+  "provider": "openai_compatible",
+  "model": "qwen3.7-plus",
+  "is_mock": false,
+  "generations": 2,
+  "candidates_per_gen": 2,
+  "baseline_metrics": {
+    "safe": true,
+    "error": "",
+    "fitness": 92.757,
+    "total_damage_score": 69.0,
+    "fire_synergy_value": 31.0,
+    "order_gap": 0.0,
+    "ssr": 1.6133,
+    "eval_ms": 0.4
+  },
+  "best_metrics": {
+    "safe": true,
+    "error": "",
+    "fitness": 92.757,
+    "total_damage_score": 69.0,
+    "fire_synergy_value": 31.0,
+    "order_gap": 0.0,
+    "ssr": 1.6133,
+    "eval_ms": 0.4
+  },
+  "fitness_gain": 0.0,
+  "best_code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n",
+  "unified_diff": "",
+  "history": [
+    {
+      "generation": 0,
+      "candidate_id": "baseline_gen0",
+      "accepted": true,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "fitness": 92.757,
+        "total_damage_score": 69.0,
+        "fire_synergy_value": 31.0,
+        "order_gap": 0.0,
+        "ssr": 1.6133,
+        "eval_ms": 0.4
+      }
+    },
+    {
+      "generation": 1,
+      "candidate_id": "gen1_cand1",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    element = str(card.get(\"element\", \"\")).lower()\n    status = str(card.get(\"apply_status\", \"\")).lower()\n\n    burn_stacks = float(state.get(\"burn_stacks\", 0))\n    temper_active = bool(state.get(\"temper_active\", False))\n    enemy_mark = str(state.get(\"enemy_mark\", \"\"))\n\n    # TEMPER 1.5x damage amplification\n    temper_mult = 1.5 if temper_active else 1.0\n    eff_dmg = dmg * temper_mult\n\n    # Base value\n    base = eff_dmg * 1.2 + shd * 0.8 + burn * 0.5\n\n    # History analysis for order tracking\n    hist_elements = [str(c.get(\"element\", \"\")).lower() for c in history]\n    hist_statuses = [str(c.get(\"apply_status\", \"\")).lower() for c in history]\n    wood_count = hist_elements.count(\"wood\")\n    fire_count = hist_elements.count(\"fire\")\n    metal_count = hist_elements.count(\"metal\")\n    has_temper = \"temper\" in \" \".join(hist_statuses) or temper_active\n    has_mark = bool(enemy_mark) or wood_count > 0\n\n    # --- Fire + Burn synergy ---\n    fire_bonus = 0.0\n    if element == \"fire\":\n        fire_bonus += burn_stacks * 2.5\n        fire_bonus += burn * 3.0\n        if wood_count > 0:\n            fire_bonus += 4.0\n        if temper_active:\n            fire_bonus += eff_dmg * 0.5\n\n    # --- Order gap optimization ---\n    order_bonus = 0.0\n    if element == \"wood\" and fire_count == 0 and metal_count == 0:\n        order_bonus += 5.0 + wood_count * 1.0\n    if \"temper\" in status and fire_count == 0 and metal_count == 0:\n        order_bonus += 7.0\n    if element == \"fire\" and (wood_count > 0 or has_temper):\n        order_bonus += 6.0\n        if burn_stacks >= 2:\n            order_bonus += burn_stacks * 3.0\n    if element == \"metal\" and (has_mark or has_temper):\n        order_bonus += 5.0\n    if temper_active and eff_dmg > 0:\n        order_bonus += eff_dmg * 1.0\n    if element in (\"fire\", \"metal\") and wood_count == 0 and not has_temper:\n        order_bonus -= 3.0\n\n    # --- Metal detonation with marks ---\n    metal_bonus = 0.0\n    if element == \"metal\" and has_mark:\n        metal_bonus = 5.0 + dmg * 0.3\n\n    # --- Burn stacking on non-fire cards ---\n    burn_value = 0.0\n    if burn > 0 and element != \"fire\":\n        burn_value = burn * 2.0\n\n    total = base + fire_bonus + order_bonus + metal_bonus + burn_value\n    return total / cost\n",
+      "metrics": {
+        "safe": false,
+        "error": "FORBIDDEN_NODE: ListComp",
+        "fitness": -1.0
+      }
+    },
+    {
+      "generation": 1,
+      "candidate_id": "gen1_cand2",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    element = card.get(\"element\", \"\")\n    apply_status = card.get(\"apply_status\", \"\")\n\n    temper_active = state.get(\"temper_active\", False)\n    burn_stacks = float(state.get(\"burn_stacks\", 0))\n    enemy_mark = state.get(\"enemy_mark\", \"\")\n    enemy_hp = float(state.get(\"enemy_hp\", 100))\n\n    elements_played = [c.get(\"element\", \"\") for c in history]\n    statuses_played = [c.get(\"apply_status\", \"\") for c in history]\n    has_wood = \"wood\" in elements_played\n    has_temper = \"temper\" in statuses_played or temper_active\n    turn_count = len(history)\n\n    base_dmg = dmg * 1.2\n    base_shd = shd * 0.6\n    base_burn = burn * 1.5\n    score = base_dmg + base_shd + base_burn\n\n    if element == \"wood\":\n        phase_bonus = max(0.0, (3 - turn_count)) * 6.0\n        mark_value = 10.0 if not enemy_mark else 3.0\n        score += phase_bonus + mark_value + burn * 2.5\n        if not has_wood:\n            score += 14.0\n        score += burn_stacks * 0.8\n\n    elif element == \"fire\":\n        temper_mult = 1.5 if temper_active else 1.0\n        burn_det = burn_stacks * 4.5 * temper_mult\n        setup_mult = 1.0 if has_temper else 0.45\n        score = (base_dmg * 1.4 + burn * 3.5 + burn_det) * setup_mult\n        if temper_active:\n            score += 18.0\n        if enemy_mark and has_wood:\n            score += 8.0\n        if not has_wood and not has_temper:\n            score *= 0.35\n\n    elif element == \"gold\":\n        mark_bonus = 14.0 if enemy_mark else 0.0\n        temper_mult = 1.5 if temper_active else 1.0\n        score = (base_dmg * 1.3 + mark_bonus) * temper_mult\n        if not has_wood:\n            score *= 0.4\n        if enemy_mark and has_temper:\n            score += 10.0\n\n    elif element == \"water\":\n        score += 5.0 + burn * 2.0\n        if burn_stacks > 0:\n            score += burn_stacks * 1.2\n        if temper_active:\n            score += 6.0\n\n    elif element == \"earth\":\n        score += shd * 0.8 + 3.0\n        if burn_stacks > 2:\n            score += 4.0\n\n    if apply_status == \"temper\":\n        if not has_temper:\n            score += 22.0\n        else:\n            score += 6.0\n    elif \"mark\" in str(apply_status).lower():\n        if not enemy_mark:\n            score += 12.0\n        score += 4.0\n\n    if burn > 0 and burn_stacks > 0:\n        score += burn * burn_stacks * 0.6\n\n    if turn_count == 0:\n        if element == \"wood\" or \"temper\" in str(apply_status).lower() or \"mark\" in str(apply_status).lower():\n            score += 16.0\n        elif element in (\"fire\", \"gold\"):\n            score *= 0.4\n    elif turn_count == 1:\n        if element == \"wood\" or \"temper\" in str(apply_status).lower():\n            score += 8.0\n    elif turn_count >= 2:\n        if element in (\"fire\", \"gold\") and (has_wood or has_temper):\n            score += 12.0\n        elif element == \"wood\" and has_wood:\n            score *= 0.65\n\n    if enemy_hp < 30 and element == \"fire\" and temper_active:\n        score += 15.0\n\n    score /= cost\n    return score\n",
+      "metrics": {
+        "safe": false,
+        "error": "FORBIDDEN_NODE: ListComp",
+        "fitness": -1.0
+      }
+    },
+    {
+      "generation": 2,
+      "candidate_id": "gen2_cand1",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    element = card.get(\"element\", \"\")\n    status = card.get(\"apply_status\", \"\")\n\n    burn_stacks = float(state.get(\"burn_stacks\", 0))\n    temper_active = bool(state.get(\"temper_active\", False))\n    enemy_mark = state.get(\"enemy_mark\", \"\")\n    enemy_weakness = state.get(\"enemy_weakness\", \"\")\n\n    generates = {\"wood\": \"fire\", \"fire\": \"earth\", \"earth\": \"metal\", \"metal\": \"water\", \"water\": \"wood\"}\n\n    score = 0.0\n\n    # 1. Effective damage with TEMPER 1.5x multiplier\n    eff_dmg = dmg * (1.5 if temper_active else 1.0)\n    score += eff_dmg * 1.2\n\n    # 2. Shield value\n    score += shd * 0.8\n\n    # 3. Burn dynamics: stack when low, detonate when high\n    if burn > 0:\n        stack_bonus = 0.5 + max(0.0, 5.0 - burn_stacks) * 0.25\n        score += burn * stack_bonus\n    if element == \"fire\" and burn_stacks > 0:\n        score += burn_stacks * 3.0\n\n    # 4. Order sensitivity (OrderGap): setup before detonation\n    needs_temper = not temper_active\n    needs_mark = not enemy_mark\n\n    # Strongly reward setup cards when setup is incomplete\n    if needs_temper and (status == \"temper\" or element == \"earth\"):\n        score += 22.0\n    if needs_mark and (status == \"mark\" or element == \"wood\"):\n        score += 18.0\n\n    # Reward detonation when fully set up\n    if temper_active and burn_stacks >= 2 and element in (\"fire\", \"metal\"):\n        score += 16.0\n\n    # Penalize premature high-damage detonation without setup\n    if needs_temper and element in (\"fire\", \"metal\") and dmg > 5:\n        score -= 10.0\n\n    # 5. Element chain bonus (wood→fire→earth→metal→water→wood)\n    if history:\n        last_el = history[-1].get(\"element\", \"\")\n        if generates.get(last_el) == element:\n            score += 10.0\n\n    # 6. Exploit enemy weakness and marks\n    if element == enemy_weakness:\n        score += 14.0\n    if enemy_mark and generates.get(enemy_mark) == element:\n        score += 9.0\n\n    # 7. TEMPER active: amplify all damage cards further\n    if temper_active and dmg > 0:\n        score += dmg * 0.4\n\n    # 8. Cost efficiency\n    score /= cost\n\n    return score\n",
+      "metrics": {
+        "safe": false,
+        "error": "FORBIDDEN_NODE: Dict",
+        "fitness": -1.0
+      }
+    },
+    {
+      "generation": 2,
+      "candidate_id": "gen2_cand2",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    element = str(card.get(\"element\", \"\")).lower()\n    status = str(card.get(\"apply_status\", \"\")).lower()\n\n    energy = float(state.get(\"energy\", 10))\n    burn_stacks = float(state.get(\"burn_stacks\", 0))\n    temper_active = bool(state.get(\"temper_active\", False))\n    enemy_mark = str(state.get(\"enemy_mark\", \"\")).lower()\n    turn = len(history) if history else 0\n\n    applies_temper = \"temper\" in status\n\n    # --- Base values ---\n    dmg_val = dmg * 1.2\n    shd_val = shd * 0.8\n    burn_val = burn * 2.5\n\n    # --- TEMPER active multiplier on damage ---\n    if temper_active and dmg > 0:\n        dmg_val *= 1.5\n\n    # --- Setup scoring (drives OrderGap: play setup before burst) ---\n    setup_val = 0.0\n    if element == \"wood\":\n        setup_val += 5.0\n        if not enemy_mark or enemy_mark == \"\":\n            setup_val += 7.0\n        setup_val += min(energy * 0.4, 3.0)\n\n    if applies_temper and not temper_active:\n        setup_val += 12.0\n    elif applies_temper:\n        setup_val += 3.0\n\n    if burn > 0:\n        setup_val += burn * 2.0\n\n    # --- Payoff scoring (fire/metal synergy exploitation) ---\n    payoff_val = 0.0\n    if element == \"fire\":\n        if \"wood\" in enemy_mark:\n            payoff_val += dmg * 0.8\n        if burn_stacks > 0:\n            payoff_val += burn_stacks * 5.0\n        if temper_active:\n            payoff_val += dmg * 0.6\n\n    if element == \"metal\":\n        if temper_active:\n            payoff_val += dmg * 0.7\n        if \"earth\" in enemy_mark:\n            payoff_val += dmg * 0.4\n\n    # --- Order sensitivity multiplier ---\n    has_setup = temper_active or (\"wood\" in enemy_mark) or burn_stacks >= 2\n    is_burst = (element in (\"fire\", \"metal\") and dmg > 2)\n    is_setup = (element == \"wood\" or applies_temper or burn > 0)\n\n    order_mult = 1.0\n    if is_burst and not has_setup:\n        order_mult = 0.35\n    if is_setup and not has_setup and turn <= 2:\n        order_mult = 1.5\n\n    total = (dmg_val + shd_val + burn_val + setup_val + payoff_val) * order_mult / cost\n    return total\n",
+      "metrics": {
+        "safe": false,
+        "error": "FORBIDDEN_NODE: Tuple",
+        "fitness": -1.0
+      }
+    }
+  ]
+}

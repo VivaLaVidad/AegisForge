@@ -66,4 +66,4 @@
 | **FastAPI `:8080`** | 监听中（PID `14984`），但查询 `/openapi.json` 得 `LIVE_8080_TOTAL_ROUTES: 38`, **`COPILOT_ROUTES_IN_LIVE_8080: 0`** | **重大差异**：当前常驻运行的 8080 进程仍是 Phase 0 之前启动的旧实例，并未加载 Phase 1 的 10 条 `/api/v1/copilot/*` 路由。 |
 | **UE 5.9 `:8000` / `:30010`** | 均未监听 | UE 5.9 离线；UE 兼容验证保持 `NOT_RUN`。 |
 | **磁盘 `data/` 数据库** | 仅存在 `data/aegisforge_dev.db`（`172,032 B`，修改时间 `2026/12/13 15:27:56`）；**不存在 `data/copilot_checkpoints.db`** | **关键事实**：前序报告中的 `copilot_task_runs=1, steps=6, tool_calls=5, approvals=1` 与 `checkpoints=9, writes=25` 均来自独立临时目录（`tempfile.mkdtemp(prefix="p1_evi_")`），并保存在外部 Artifact 路径 `scratch/phase1_real_evidence.json`，并非写入 `data/aegisforge_dev.db`。 |
-| **10 份 Phase 1 交付文档** | 全部存在于外部 Artifact 目录 `C:\Users\29771\.gemini\antigravity\brain\462a5335-25ff-4371-9f6a-bbb0a6c38998\PHASE1_*.md`（大小 3.8KB–10.1KB） | 未纳入 `D:\Workspace\AegisForge` Git 仓库（克隆仓库无法直接看到这些文档）。 |
+| **10 份 Phase 1 交付文档** | 全部存在于外部 Artifact 目录 `<EXTERNAL_ARTIFACT_DIR>\PHASE1_*.md`（大小 3.8KB–10.1KB） | 未纳入 `D:\Workspace\AegisForge` Git 仓库（克隆仓库无法直接看到这些文档）。 |

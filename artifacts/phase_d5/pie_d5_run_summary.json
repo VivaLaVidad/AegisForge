@@ -1,0 +1,438 @@
+{
+  "status": "PASS",
+  "reason": "Completed all 7 Phase D5.2 16:9 captures & telemetry",
+  "duration_sec": 28.24,
+  "captured": {
+    "d5_01_sword_4slots_hud": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d5\\screenshots\\d5_01_sword_4slots_hud.png",
+      "width": 1600,
+      "height": 903,
+      "bytes": 2532067
+    },
+    "d5_02_fire_or_metal_vfx_lunge": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d5\\screenshots\\d5_02_fire_or_metal_vfx_lunge.png",
+      "width": 1600,
+      "height": 903,
+      "bytes": 2525966
+    },
+    "d5_04_water_16x9_tidal_vfx": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d5\\screenshots\\d5_04_water_16x9_tidal_vfx.png",
+      "width": 1600,
+      "height": 903,
+      "bytes": 2462993
+    },
+    "d5_03_sword_ultimate_and_boss_seal": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d5\\screenshots\\d5_03_sword_ultimate_and_boss_seal.png",
+      "width": 1600,
+      "height": 903,
+      "bytes": 2546627
+    },
+    "d5_05_hover_sword_and_card_polish": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d5\\screenshots\\d5_05_hover_sword_and_card_polish.png",
+      "width": 1600,
+      "height": 903,
+      "bytes": 2545847
+    },
+    "d5_06_map_scroll_16x9": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d5\\screenshots\\d5_06_map_scroll_16x9.png",
+      "width": 1600,
+      "height": 903,
+      "bytes": 1802437
+    },
+    "d5_07_card_reward_picker_16x9": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d5\\screenshots\\d5_07_card_reward_picker_16x9.png",
+      "width": 1600,
+      "height": 903,
+      "bytes": 1756218
+    }
+  },
+  "hand_rects_wave5": [
+    [
+      270.24,
+      640.63,
+      171.57,
+      257.35
+    ],
+    [
+      447.83,
+      637.87,
+      171.57,
+      257.35
+    ],
+    [
+      625.42,
+      635.86,
+      171.57,
+      257.35
+    ],
+    [
+      803.01,
+      635.86,
+      171.57,
+      257.35
+    ],
+    [
+      980.6,
+      637.87,
+      171.57,
+      257.35
+    ],
+    [
+      1158.19,
+      640.63,
+      171.57,
+      257.35
+    ]
+  ],
+  "map_nodes_audit": [
+    {
+      "id": "L0_N0",
+      "type": "COMBAT",
+      "layer": 0,
+      "rect": [
+        236.34,
+        447.96,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L1_N0",
+      "type": "COMBAT",
+      "layer": 1,
+      "rect": [
+        352.84,
+        352.81,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L1_N1",
+      "type": "EVENT",
+      "layer": 1,
+      "rect": [
+        352.84,
+        543.11,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L2_N0",
+      "type": "SHOP",
+      "layer": 2,
+      "rect": [
+        464.38,
+        316.14,
+        75.9,
+        75.9
+      ]
+    },
+    {
+      "id": "L2_N1",
+      "type": "EVENT",
+      "layer": 2,
+      "rect": [
+        469.33,
+        447.96,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L2_N2",
+      "type": "COMBAT",
+      "layer": 2,
+      "rect": [
+        469.33,
+        574.83,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L3_N0",
+      "type": "ELITE",
+      "layer": 3,
+      "rect": [
+        585.82,
+        352.81,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L3_N1",
+      "type": "REST",
+      "layer": 3,
+      "rect": [
+        585.82,
+        543.11,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L4_N0",
+      "type": "SHOP",
+      "layer": 4,
+      "rect": [
+        702.31,
+        321.09,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L4_N1",
+      "type": "EVENT",
+      "layer": 4,
+      "rect": [
+        702.31,
+        447.96,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L4_N2",
+      "type": "COMBAT",
+      "layer": 4,
+      "rect": [
+        702.31,
+        574.83,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L5_N0",
+      "type": "ELITE",
+      "layer": 5,
+      "rect": [
+        818.81,
+        352.81,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L5_N1",
+      "type": "COMBAT",
+      "layer": 5,
+      "rect": [
+        818.81,
+        543.11,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L6_N0",
+      "type": "SHOP",
+      "layer": 6,
+      "rect": [
+        935.3,
+        321.09,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L6_N1",
+      "type": "REST",
+      "layer": 6,
+      "rect": [
+        935.3,
+        447.96,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L6_N2",
+      "type": "EVENT",
+      "layer": 6,
+      "rect": [
+        935.3,
+        574.83,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L7_N0",
+      "type": "ELITE",
+      "layer": 7,
+      "rect": [
+        1051.79,
+        352.81,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L7_N1",
+      "type": "COMBAT",
+      "layer": 7,
+      "rect": [
+        1051.79,
+        543.11,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L8_N0",
+      "type": "SHOP",
+      "layer": 8,
+      "rect": [
+        1168.28,
+        352.81,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L8_N1",
+      "type": "REST",
+      "layer": 8,
+      "rect": [
+        1168.28,
+        543.11,
+        66.0,
+        66.0
+      ]
+    },
+    {
+      "id": "L9_N0",
+      "type": "BOSS",
+      "layer": 9,
+      "rect": [
+        1273.23,
+        436.41,
+        89.1,
+        89.1
+      ]
+    }
+  ],
+  "reward_cards_audit": [
+    {
+      "cid": "CARD_Superconduct",
+      "has_art_tex": true,
+      "has_frame_tex": true,
+      "rect": [
+        391.31,
+        245.07,
+        246.82,
+        370.23
+      ]
+    },
+    {
+      "cid": "CARD_EarthQuake",
+      "has_art_tex": true,
+      "has_frame_tex": true,
+      "rect": [
+        666.71,
+        215.21,
+        266.57,
+        399.85
+      ]
+    },
+    {
+      "cid": "CARD_FlowingWater",
+      "has_art_tex": true,
+      "has_frame_tex": true,
+      "rect": [
+        961.87,
+        245.07,
+        246.82,
+        370.23
+      ]
+    }
+  ],
+  "frame_metrics": {
+    "samples": 710,
+    "avg_fps": 55.68,
+    "steady_fps_excl_shot_io": 59.57,
+    "avg_frame_ms": 17.961,
+    "p50_frame_ms": 16.69,
+    "p95_frame_ms": 17.417,
+    "sampling_sec": 12.75
+  },
+  "events": [
+    {
+      "t": 0.0,
+      "msg": "Registered Phase D5 16:9 UI Audit Slate callback"
+    },
+    {
+      "t": 5.08,
+      "msg": "PlaySettings warn: LevelEditorPlaySettings: Failed to find property 'last_executed_play_mode_type' for attribute 'last_executed_play_mode_type' on 'LevelEditorPlaySettings'"
+    },
+    {
+      "t": 11.65,
+      "msg": "Requested 16:9 shot 'd5_01_sword_4slots_hud' vp=[1600, 903]"
+    },
+    {
+      "t": 12.29,
+      "msg": "Captured 'd5_01_sword_4slots_hud' -> 1600x903"
+    },
+    {
+      "t": 13.05,
+      "msg": "Played FIRE card idx=0 on 阴司纸人童"
+    },
+    {
+      "t": 13.41,
+      "msg": "Requested 16:9 shot 'd5_02_fire_or_metal_vfx_lunge' vp=[1600, 903]"
+    },
+    {
+      "t": 13.62,
+      "msg": "Captured 'd5_02_fire_or_metal_vfx_lunge' -> 1600x903"
+    },
+    {
+      "t": 14.59,
+      "msg": "Played WATER card idx=0 on 荒祠狐魅"
+    },
+    {
+      "t": 14.91,
+      "msg": "Requested 16:9 shot 'd5_04_water_16x9_tidal_vfx' vp=[1600, 903]"
+    },
+    {
+      "t": 15.12,
+      "msg": "Captured 'd5_04_water_16x9_tidal_vfx' -> 1600x903"
+    },
+    {
+      "t": 18.76,
+      "msg": "Requested 16:9 shot 'd5_03_sword_ultimate_and_boss_seal' vp=[1600, 903]"
+    },
+    {
+      "t": 18.99,
+      "msg": "Captured 'd5_03_sword_ultimate_and_boss_seal' -> 1600x903"
+    },
+    {
+      "t": 20.46,
+      "msg": "Requested 16:9 shot 'd5_05_hover_sword_and_card_polish' vp=[1600, 903]"
+    },
+    {
+      "t": 20.68,
+      "msg": "Captured 'd5_05_hover_sword_and_card_polish' -> 1600x903"
+    },
+    {
+      "t": 22.45,
+      "msg": "Requested 16:9 shot 'd5_06_map_scroll_16x9' vp=[1600, 903]"
+    },
+    {
+      "t": 22.66,
+      "msg": "Captured 'd5_06_map_scroll_16x9' -> 1600x903"
+    },
+    {
+      "t": 24.45,
+      "msg": "Requested 16:9 shot 'd5_07_card_reward_picker_16x9' vp=[1600, 903]"
+    },
+    {
+      "t": 24.65,
+      "msg": "Captured 'd5_07_card_reward_picker_16x9' -> 1600x903"
+    }
+  ]
+}

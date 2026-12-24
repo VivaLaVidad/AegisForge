@@ -14,6 +14,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import shutil
 import tempfile
 from dataclasses import asdict, dataclass
@@ -42,8 +43,9 @@ PROVENANCE_OUT = REPO_ROOT / "data" / "aigc_phase4c_mirror_demon_pack.json"
 
 PARENT_RELEASE_ID = "rel_p4_core_rebalance_v1"
 NEW_RELEASE_ID = "rel_p4c_mirror_demon_v1"
-DEFAULT_RAW_NANO_BANANA_SRC = Path(
-    r"C:\Users\29771\.gemini\antigravity\brain\462a5335-25ff-4371-9f6a-bbb0a6c38998\mirror_demon_standee_1797506461611.jpg"
+DEFAULT_RAW_NANO_BANANA_SRC = (
+    Path(os.environ.get("AEGISFORGE_EXTERNAL_ASSET_DIR", str(Path.home() / ".gemini" / "antigravity" / "brain")))
+    / "mirror_demon_standee_1797506461611.jpg"
 )
 
 

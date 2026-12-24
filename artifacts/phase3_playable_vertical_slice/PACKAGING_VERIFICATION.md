@@ -20,7 +20,7 @@
 & "D:\Epic Games\UE_5.9\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun `
   -project="D:\Workspace\AegisForge\ue5_rift_echoes\RiftEchoes.uproject" `
   -noP4 -platform=Win64 -clientconfig=Development -cook -stage -pak -archive `
-  -archivedirectory="C:\Users\29771\.gemini\antigravity\brain\462a5335-25ff-4371-9f6a-bbb0a6c38998\scratch\win64_pkg_probe" `
+  -archivedirectory="<EXTERNAL_ARTIFACT_DIR>\scratch\win64_pkg_probe" `
   -map=/Game/RiftTable/Maps/L_LanruoCourtyard_VS -unattended -utf8output
 ```
 

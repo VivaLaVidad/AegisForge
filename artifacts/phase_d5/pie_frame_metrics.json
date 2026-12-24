@@ -1,0 +1,9 @@
+{
+  "samples": 710,
+  "avg_fps": 55.68,
+  "steady_fps_excl_shot_io": 59.57,
+  "avg_frame_ms": 17.961,
+  "p50_frame_ms": 16.69,
+  "p95_frame_ms": 17.417,
+  "sampling_sec": 12.75
+}

@@ -8,7 +8,7 @@
 
 ### 1.1 真实命令行与退出码
 ```powershell
-$env:M2_UE59_EVIDENCE_OUT='C:\Users\29771\.gemini\antigravity\brain\462a5335-25ff-4371-9f6a-bbb0a6c38998\scratch\m2_ue59_verify_result.json'
+$env:M2_UE59_EVIDENCE_OUT='<EXTERNAL_ARTIFACT_DIR>\scratch\m2_ue59_verify_result.json'
 & 'D:\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
   'D:\Workspace\AegisForge\ue5_rift_echoes\RiftEchoes.uproject' `
   -ExecutePythonScript='D:\Workspace\AegisForge\ue5_rift_echoes\Tools\m2_ue59_runtime_verify.py' `

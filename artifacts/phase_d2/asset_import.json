@@ -1,0 +1,21 @@
+{
+  "imported": [
+    "/Game/VFX/InkTextures/T_Ink_bagua",
+    "/Game/VFX/InkTextures/T_Ink_brush",
+    "/Game/VFX/InkTextures/T_Ink_crack",
+    "/Game/VFX/InkTextures/T_Ink_crescent",
+    "/Game/VFX/InkTextures/T_Ink_flame",
+    "/Game/VFX/InkTextures/T_Ink_halo",
+    "/Game/VFX/InkTextures/T_Ink_ripple",
+    "/Game/VFX/InkTextures/T_Ink_wave",
+    "/Game/Audio/BGM/bgm_boss_heishan",
+    "/Game/Audio/BGM/bgm_combat_wuxing",
+    "/Game/Audio/BGM/bgm_map_explore",
+    "/Game/Fonts/F_SongD2",
+    "/Game/Fonts/F_KaiD2"
+  ],
+  "errors": [
+    "F_SongD2: imported asset is not a Font",
+    "F_KaiD2: imported asset is not a Font"
+  ]
+}

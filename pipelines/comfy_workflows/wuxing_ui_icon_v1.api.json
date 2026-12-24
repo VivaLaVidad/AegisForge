@@ -1,0 +1,110 @@
+{
+  "metadata": {
+    "checkpoint_sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+    "execution_target": "comfy-cli --where cloud (zero local 6GB VRAM pressure)",
+    "pipeline_name": "wuxing_ui_icon",
+    "schema_version": "1.0.0",
+    "semantic_version": "1.0.0",
+    "style_preset": "Carved Bronze & Cinnabar Seal Iconography (Transparent PNG)"
+  },
+  "nodes": {
+    "1": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {
+        "ckpt_name": "flux_song_icon_seal_v1.safetensors",
+        "expected_sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4"
+      }
+    },
+    "2": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "1",
+          1
+        ],
+        "text": "Traditional Chinese Song dynasty carved bronze and jade game UI icon, crisp silhouette, subtle gilded rim, isolated on clean solid background for alpha matting"
+      }
+    },
+    "3": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "1",
+          1
+        ],
+        "text": "photorealistic clutter, white halo outline, blurry, neon pink, drop shadow clipping"
+      }
+    },
+    "4": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "batch_size": 1,
+        "height": 512,
+        "width": 512
+      }
+    },
+    "5": {
+      "class_type": "KSampler",
+      "inputs": {
+        "cfg": 5.5,
+        "denoise": 1.0,
+        "latent_image": [
+          "4",
+          0
+        ],
+        "model": [
+          "1",
+          0
+        ],
+        "negative": [
+          "3",
+          0
+        ],
+        "positive": [
+          "2",
+          0
+        ],
+        "sampler_name": "euler",
+        "scheduler": "normal",
+        "seed": 20260501,
+        "steps": 24
+      }
+    },
+    "6": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "5",
+          0
+        ],
+        "vae": [
+          "1",
+          2
+        ]
+      }
+    },
+    "7": {
+      "class_type": "AlphaMatteAndLanczosDownscale",
+      "inputs": {
+        "defringe_white_halo": true,
+        "height": 128,
+        "image": [
+          "6",
+          0
+        ],
+        "resample": "lanczos",
+        "width": 128
+      }
+    },
+    "8": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "AegisForge_WuXing_Icon_v1",
+        "images": [
+          "7",
+          0
+        ]
+      }
+    }
+  }
+}

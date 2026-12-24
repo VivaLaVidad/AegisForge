@@ -1,0 +1,692 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEGISFORGE — Brain Monitor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'canvas': '#F7F8FA',
+            'surface': '#FFFFFF',
+            'surface-subtle': '#F2F4F7',
+            'border': '#E5E7EB',
+            'border-strong': '#D1D5DB',
+            'ink': '#20232A',
+            'ink-secondary': '#68717D',
+            'ink-muted': '#9299A3',
+            'accent': '#6C63D9',
+            'accent-hover': '#5B52C7',
+            'accent-tint': '#F0EFFC',
+            'accent-ink': '#4B43B2',
+            'success': '#35B88D',
+            'success-tint': '#ECF9F4',
+            'success-ink': '#16684D',
+            'error': '#E34D59',
+            'error-dark': '#9E232E',
+            'error-mid': '#B92E3A',
+            'error-soft': '#FCE8EA',
+            'error-tint': '#FDF0F1',
+            'error-ink': '#9A222C',
+            'warning': '#E5A64B',
+            'warning-tint': '#FDF6EB',
+            'warning-ink': '#7A5011',
+            'info': '#4F8DD9',
+            'info-tint': '#EEF5FC',
+            'info-ink': '#255896',
+            'slate-neutral': '#8A939E',
+            'slate-tint': '#F1F3F5',
+            'slate-ink': '#4B535D'
+          },
+          fontFamily: {
+            'sans': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          fontSize: {
+            'page-title': ['22px', { lineHeight: '28px', fontWeight: '600', letterSpacing: '-0.02em' }],
+            'panel-title': ['14px', { lineHeight: '20px', fontWeight: '600', letterSpacing: '-0.01em' }],
+            'body': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+            'table': ['12px', { lineHeight: '17px', fontWeight: '400' }],
+            'meta': ['11px', { lineHeight: '16px', fontWeight: '500' }]
+          },
+          borderRadius: {
+            'xs': '4px',
+            'DEFAULT': '6px',
+            'md': '7px'
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-sans text-body min-h-[1024px] antialiased flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- LEFT NAVIGATION SIDEBAR (~230px fixed on desktop, collapsible on 760px) -->
+  <aside id="sidebar" aria-label="Primary navigation" class="hidden lg:flex w-[230px] shrink-0 bg-surface border-r border-border flex-col min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Branding -->
+    <div class="px-3.5 py-3 border-b border-border flex flex-col gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="w-7 h-7 rounded bg-accent text-surface font-mono text-table font-semibold flex items-center justify-center shrink-0" aria-hidden="true">AF</span>
+        <div class="min-w-0">
+          <div class="font-semibold text-panel-title text-ink leading-tight">AEGISFORGE</div>
+          <div class="text-meta text-ink-secondary truncate">Game AI Engineering Platform</div>
+        </div>
+      </div>
+
+      <div class="relative">
+        <span class="material-symbols-outlined text-[15px] text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+        <input id="sidebar-search" type="search" placeholder="Search for anything" class="w-full pl-8 pr-2.5 py-1 bg-canvas border border-border rounded text-table text-ink placeholder:text-ink-secondary focus:border-accent focus:ring-0">
+      </div>
+    </div>
+
+    <!-- Navigation Hierarchy -->
+    <nav class="flex-1 px-2.5 py-3 flex flex-col gap-4 overflow-y-auto" aria-label="Sidebar sections">
+      <div>
+        <div class="px-2 pb-1 text-meta font-semibold tracking-wider text-ink-secondary uppercase">Observability</div>
+        <ul class="flex flex-col gap-0.5">
+          <li><button type="button" data-page="brain" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">grid_view</span><span>Overview</span></button></li>
+          <li><button type="button" data-page="brain" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">play_circle</span><span>Agent Runs</span></button></li>
+          <li><button type="button" data-page="brain" aria-current="page" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body bg-accent-tint text-accent-ink font-medium"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">monitoring</span><span>Brain Monitor</span></button></li>
+          <li><button type="button" data-page="brain" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">chat_bubble_outline</span><span>LLM Requests</span></button></li>
+          <li><button type="button" data-page="brain" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">build</span><span>Tool Executions</span></button></li>
+          <li><button type="button" data-page="brain" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">shield</span><span>Guardrail Logs</span></button></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="px-2 pb-1 text-meta font-semibold tracking-wider text-ink-secondary uppercase">Game Engineering</div>
+        <ul class="flex flex-col gap-0.5">
+          <li><button type="button" data-page="balance" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">balance</span><span>Game Balance</span></button></li>
+          <li><button type="button" data-page="gates" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">fact_check</span><span>Content Validation</span></button></li>
+          <li><button type="button" data-page="gates" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">verified_user</span><span>Quality Gates</span></button></li>
+          <li><button type="button" data-page="balance" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">science</span><span>Simulation Runs</span></button></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="px-2 pb-1 text-meta font-semibold tracking-wider text-ink-secondary uppercase">Release Management</div>
+        <ul class="flex flex-col gap-0.5">
+          <li><button type="button" data-page="releases" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">deployed_code</span><span>Release Overview</span></button></li>
+          <li><button type="button" data-page="releases" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">difference</span><span>Patch History</span></button></li>
+          <li><button type="button" data-page="releases" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">sports_esports</span><span>Runtime Verification</span></button></li>
+          <li><button type="button" data-page="releases" class="nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">history</span><span>Rollback Snapshots</span></button></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="px-2 pb-1 text-meta font-semibold tracking-wider text-ink-secondary uppercase">Platform</div>
+        <ul class="flex flex-col gap-0.5">
+          <li><button type="button" class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">workspaces</span><span>Workspace</span></button></li>
+          <li><button type="button" class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">hub</span><span>Model Providers</span></button></li>
+          <li><button type="button" class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">extension</span><span>Integrations</span></button></li>
+          <li><button type="button" class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">settings</span><span>Settings</span></button></li>
+        </ul>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN APPLICATION COLUMN -->
+  <div class="flex-1 min-w-0 flex flex-col min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- TOP APPLICATION HEADER (56px) -->
+    <header class="min-h-14 bg-surface border-b border-border px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="toggle-sidebar-btn" type="button" aria-label="Toggle navigation sidebar" class="p-1 rounded border border-border text-ink-secondary hover:text-ink hover:bg-canvas">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_left</span>
+        </button>
+        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-body text-ink-secondary">
+          <span>AegisForge</span>
+          <span aria-hidden="true">/</span>
+          <span id="crumb-section">Observability</span>
+          <span aria-hidden="true">/</span>
+          <span id="crumb-page" class="text-ink font-medium">Brain Monitor</span>
+        </nav>
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-xs bg-warning-tint border border-warning/40 font-mono text-meta text-warning-ink">Demo · Mock</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 text-table">
+        <label class="inline-flex items-center gap-1.5 text-ink-secondary">
+          <span class="hidden sm:inline">Environment:</span>
+          <select aria-label="Environment" class="bg-canvas border border-border rounded-xs px-2 py-1 text-table text-ink font-medium focus:border-accent focus:ring-0">
+            <option selected>Development</option>
+            <option>Staging</option>
+          </select>
+        </label>
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-xs bg-canvas border border-border font-mono text-meta text-ink-secondary" title="Local demonstration mode; no live UE5 socket attached">
+          <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+          <span>UE5.9 (Mock)</span>
+        </span>
+        <span class="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-xs bg-canvas border border-border font-mono text-meta text-ink">
+          rel_p15_wuxing
+        </span>
+        <div class="inline-flex items-center gap-1.5 pl-1">
+          <span class="w-7 h-7 rounded-full bg-accent-tint border border-accent/30 text-accent-ink font-mono text-meta font-semibold flex items-center justify-center">EQ</span>
+          <span class="hidden sm:inline text-table font-medium text-ink">eng-qa</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="flex-1 p-4 flex flex-col gap-3.5 min-w-0">
+
+      <!-- =================================================================== -->
+      <!-- PAGE 1: BRAIN MONITOR (Default Active View)                         -->
+      <!-- =================================================================== -->
+      <div id="page-brain" class="flex flex-col gap-3.5">
+
+        <!-- Query & Filter Area (Inspired by O11y.one Query Traces) -->
+        <section aria-label="Brain Monitor Query" class="flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-page-title text-ink">Brain Monitor</h1>
+              <p class="text-body text-ink-secondary">Observe, query, and investigate AI Agent execution across game production workflows (聊斋志异·五行铸剑 · UE5.9).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select aria-label="Time range" class="bg-surface border border-border rounded-xs px-2.5 py-1.5 text-table text-ink font-medium focus:border-accent focus:ring-0">
+                <option selected>Last 3 days</option>
+                <option>Last 24 hours</option>
+                <option>Last 7 days</option>
+              </select>
+              <button id="refresh-query-btn" type="button" aria-label="Refresh query" class="p-1.5 bg-surface border border-border rounded-xs text-ink-secondary hover:text-ink hover:bg-surface-subtle">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">refresh</span>
+              </button>
+              <button id="execute-query-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-surface rounded-xs text-table font-medium transition-colors">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_circle</span>
+                <span>Execute Query</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Filter Bar -->
+          <div class="bg-surface border border-border rounded px-3 py-2 flex flex-wrap items-center gap-2">
+            <select id="q-agent" aria-label="Agent filter" class="bg-canvas border border-border rounded-xs px-2 py-1 text-table text-ink focus:border-accent focus:ring-0">
+              <option value="ALL" selected>Agent: All Agents</option>
+              <option value="Balance Agent">Balance Agent</option>
+              <option value="QA Agent">QA Agent</option>
+              <option value="Content Agent">Content Agent</option>
+              <option value="Release Agent">Release Agent</option>
+            </select>
+            <select id="q-release" aria-label="Release filter" class="bg-canvas border border-border rounded-xs px-2 py-1 font-mono text-table text-ink focus:border-accent focus:ring-0">
+              <option value="ALL" selected>Release: All</option>
+              <option value="rel_p15_wuxing">rel_p15_wuxing</option>
+              <option value="rel_p14_shadow">rel_p14_shadow</option>
+            </select>
+            <select id="q-status" aria-label="Execution status filter" class="bg-canvas border border-border rounded-xs px-2 py-1 font-mono text-table text-ink focus:border-accent focus:ring-0">
+              <option value="ALL" selected>Status: All</option>
+              <option value="PASS">PASS</option>
+              <option value="REFLEXION_HEALED">REFLEXION_HEALED</option>
+              <option value="REJECTED">REJECTED</option>
+              <option value="SAFE_FALLBACK">SAFE_FALLBACK</option>
+              <option value="PENDING_APPROVAL">PENDING_APPROVAL</option>
+            </select>
+            <select id="q-model" aria-label="Model filter" class="bg-canvas border border-border rounded-xs px-2 py-1 font-mono text-table text-ink focus:border-accent focus:ring-0">
+              <option value="ALL" selected>Model: qwen3.7-plus</option>
+              <option value="qwen3.7-plus">qwen3.7-plus</option>
+            </select>
+            <div class="relative flex-1 min-w-[170px]">
+              <span class="material-symbols-outlined text-[15px] text-ink-muted absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="q-run-id" type="search" placeholder="Search by Run ID or operation…" class="w-full pl-7 pr-2 py-1 bg-canvas border border-border rounded-xs font-mono text-table text-ink placeholder:text-ink-secondary focus:border-accent focus:ring-0">
+            </div>
+          </div>
+        </section>
+
+        <!-- THREE SIDE-BY-SIDE ANALYTICAL PANELS -->
+        <section aria-label="Analytics Overview" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+
+          <!-- PANEL A: Agent Runs Over Time (Stacked Bar Chart) -->
+          <article class="bg-surface border border-border rounded p-3 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <h2 class="text-panel-title text-ink truncate">Agent Runs Over Time</h2>
+                <span class="material-symbols-outlined text-[14px] text-ink-secondary shrink-0" title="Illustrative simulated volume by execution outcome">info</span>
+              </div>
+              <span class="font-mono text-meta text-ink-secondary tabular-nums shrink-0">696 total (Sim)</span>
+            </div>
+
+            <!-- Stacked Bar Chart SVG -->
+            <div class="relative h-36 flex items-end gap-1.5 pt-2 pb-1">
+              <div class="flex flex-col justify-between h-full text-meta font-mono text-ink-secondary pr-1 tabular-nums">
+                <span>120</span><span>80</span><span>40</span><span>0</span>
+              </div>
+              <div class="flex-1 h-full grid grid-cols-8 items-end gap-1.5 border-b border-l border-border px-1.5 pb-0.5">
+                <!-- 8 time buckets -->
+                <div class="flex flex-col justify-end h-[55%] rounded-xs overflow-hidden" title="Dec 17 00:00 · PASS 38, HEALED 14, REJ 6, FB 4"><div class="bg-slate-neutral h-[8%]"></div><div class="bg-error h-[10%]"></div><div class="bg-warning h-[24%]"></div><div class="bg-success h-[58%]"></div></div>
+                <div class="flex flex-col justify-end h-[64%] rounded-xs overflow-hidden" title="Dec 17 08:00 · PASS 44, HEALED 16, REJ 8, FB 5"><div class="bg-slate-neutral h-[7%]"></div><div class="bg-error h-[11%]"></div><div class="bg-warning h-[22%]"></div><div class="bg-success h-[60%]"></div></div>
+                <div class="flex flex-col justify-end h-[78%] rounded-xs overflow-hidden" title="Dec 17 16:00 · PASS 52, HEALED 21, REJ 10, FB 6"><div class="bg-slate-neutral h-[7%]"></div><div class="bg-error h-[11%]"></div><div class="bg-warning h-[24%]"></div><div class="bg-success h-[58%]"></div></div>
+                <div class="flex flex-col justify-end h-[70%] rounded-xs overflow-hidden" title="Dec 18 00:00 · PASS 48, HEALED 18, REJ 7, FB 5"><div class="bg-slate-neutral h-[6%]"></div><div class="bg-error h-[9%]"></div><div class="bg-warning h-[23%]"></div><div class="bg-success h-[62%]"></div></div>
+                <div class="flex flex-col justify-end h-[88%] rounded-xs overflow-hidden" title="Dec 18 08:00 · PASS 61, HEALED 24, REJ 11, FB 7"><div class="bg-slate-neutral h-[7%]"></div><div class="bg-error h-[11%]"></div><div class="bg-warning h-[23%]"></div><div class="bg-success h-[59%]"></div></div>
+                <div class="flex flex-col justify-end h-[82%] rounded-xs overflow-hidden" title="Dec 18 16:00 · PASS 58, HEALED 22, REJ 9, FB 5"><div class="bg-slate-neutral h-[5%]"></div><div class="bg-error h-[10%]"></div><div class="bg-warning h-[23%]"></div><div class="bg-success h-[62%]"></div></div>
+                <div class="flex flex-col justify-end h-[92%] rounded-xs overflow-hidden" title="Dec 19 00:00 · PASS 65, HEALED 25, REJ 12, FB 6"><div class="bg-slate-neutral h-[6%]"></div><div class="bg-error h-[11%]"></div><div class="bg-warning h-[23%]"></div><div class="bg-success h-[60%]"></div></div>
+                <div class="flex flex-col justify-end h-[74%] rounded-xs overflow-hidden" title="Dec 19 08:00 · PASS 54, HEALED 19, REJ 8, FB 4"><div class="bg-slate-neutral h-[5%]"></div><div class="bg-error h-[9%]"></div><div class="bg-warning h-[22%]"></div><div class="bg-success h-[64%]"></div></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-meta font-mono text-ink-secondary pl-7">
+              <span>Dec 17</span><span>Dec 18</span><span>Dec 19</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-ink-secondary border-t border-border pt-1.5">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-success"></span>PASS</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-warning"></span>HEALED</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-error"></span>REJECTED</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-slate-neutral"></span>FALLBACK</span>
+            </div>
+          </article>
+
+          <!-- PANEL B: Guardrail Violations by Category (Segmented Treemap) -->
+          <article class="bg-surface border border-border rounded p-3 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <h2 class="text-panel-title text-ink truncate">Guardrail Violations by Category</h2>
+                <span class="material-symbols-outlined text-[14px] text-ink-secondary shrink-0" title="6-Gate + Tier-2 rejection breakdown (Demo sample)">info</span>
+              </div>
+              <span class="font-mono text-meta text-ink-secondary tabular-nums shrink-0">92 events</span>
+            </div>
+
+            <!-- Treemap Grid -->
+            <div class="h-40 grid grid-cols-12 grid-rows-6 gap-1 font-mono text-meta">
+              <div class="col-span-6 row-span-4 bg-error-dark text-surface p-2 rounded-xs flex flex-col justify-between" title="Nonexistent Entity: 41 violations (44.6%)">
+                <span class="font-sans font-semibold leading-tight">Nonexistent Entity</span>
+                <span class="tabular-nums">41 · 44.6%</span>
+              </div>
+              <div class="col-span-6 row-span-3 bg-error-mid text-surface p-2 rounded-xs flex flex-col justify-between" title="Business Invariant Failure: 24 violations (26.1%)">
+                <span class="font-sans font-semibold leading-tight">Business Invariant</span>
+                <span class="tabular-nums">24 · 26.1%</span>
+              </div>
+              <div class="col-span-6 row-span-3 bg-error-soft text-error-ink border border-error/25 p-1.5 rounded-xs flex flex-col justify-between" title="Schema Violation: 14 violations (15.2%)">
+                <span class="font-sans font-semibold leading-tight">Schema Violation</span>
+                <span class="tabular-nums">14 · 15.2%</span>
+              </div>
+              <div class="col-span-3 row-span-2 bg-warning-tint text-warning-ink border border-warning/30 p-1.5 rounded-xs flex flex-col justify-between" title="Invalid Game Reference: 7 violations (7.6%)">
+                <span class="font-sans font-semibold truncate">Game Ref</span>
+                <span class="tabular-nums">7 · 7.6%</span>
+              </div>
+              <div class="col-span-3 row-span-2 bg-slate-tint text-slate-ink border border-border p-1.5 rounded-xs flex flex-col justify-between" title="Permission: 4, Payload Integrity: 2">
+                <span class="font-sans font-semibold truncate">Perm / Hash</span>
+                <span class="tabular-nums">6 · 6.5%</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-meta text-ink-secondary border-t border-border pt-1.5">
+              <span>6 categories tracked</span>
+              <span class="font-mono">Gate 1–6 + Tier-2</span>
+            </div>
+          </article>
+
+          <!-- PANEL C: Agent Execution Latency (Distribution Line Chart) -->
+          <article class="bg-surface border border-border rounded p-3 flex flex-col justify-between gap-2 md:col-span-2 lg:col-span-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <h2 class="text-panel-title text-ink truncate">Agent Execution Latency</h2>
+                <span class="material-symbols-outlined text-[14px] text-ink-secondary shrink-0" title="Percentile latency in seconds (Simulated)">info</span>
+              </div>
+              <select aria-label="Latency agent comparison" class="bg-canvas border border-border rounded-xs px-1.5 py-0.5 text-meta text-ink focus:border-accent focus:ring-0">
+                <option selected>All Agents</option>
+                <option>Balance Agent</option>
+                <option>QA Agent</option>
+              </select>
+            </div>
+
+            <!-- SVG Line Chart -->
+            <div class="relative h-36 flex items-stretch gap-1.5 pt-2 pb-1">
+              <div class="flex flex-col justify-between text-meta font-mono text-ink-secondary pr-1 tabular-nums">
+                <span>45s</span><span>30s</span><span>15s</span><span>0s</span>
+              </div>
+              <div class="flex-1 border-b border-l border-border relative">
+                <svg viewBox="0 0 240 100" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+                  <line x1="0" y1="33" x2="240" y2="33" stroke="#E5E7EB" stroke-width="1"></line>
+                  <line x1="0" y1="66" x2="240" y2="66" stroke="#E5E7EB" stroke-width="1"></line>
+                  <!-- P99 (Red) -->
+                  <polyline fill="none" stroke="#E34D59" stroke-width="1.75" points="0,24 40,20 80,28 120,16 160,22 200,19 240,23"></polyline>
+                  <!-- P95 (Blue) -->
+                  <polyline fill="none" stroke="#4F8DD9" stroke-width="1.75" points="0,42 40,38 80,45 120,34 160,39 200,36 240,40"></polyline>
+                  <!-- P90 (Warning) -->
+                  <polyline fill="none" stroke="#E5A64B" stroke-width="1.75" points="0,55 40,52 80,58 120,49 160,53 200,50 240,54"></polyline>
+                  <!-- P50 (Success) -->
+                  <polyline fill="none" stroke="#35B88D" stroke-width="1.75" points="0,74 40,72 80,76 120,70 160,73 200,71 240,72"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-meta font-mono text-ink-secondary pl-7">
+              <span>Dec 17</span><span>Dec 18</span><span>Dec 19</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta font-mono text-ink-secondary border-t border-border pt-1.5">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-success"></span>P50 (14.2s)</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-warning"></span>P90 (28.1s)</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-info"></span>P95 (34.6s)</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-error"></span>P99 (41.2s)</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- PRIMARY DATA TABLE: AGENT TRACE EVENTS -->
+        <section aria-label="Agent Trace Events" class="bg-surface border border-border rounded flex flex-col">
+          <div class="px-3.5 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-panel-title text-ink">Agent Trace Events</h2>
+              <span id="trace-count-label" class="font-mono text-table text-ink-secondary tabular-nums">696 traces (Demo)</span>
+            </div>
+            <span class="text-meta text-ink-secondary">Click any trace row to inspect spans, payloads, and patch diff</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border bg-canvas text-meta font-semibold text-ink-secondary">
+                  <th class="py-2 px-3">Timestamp</th>
+                  <th class="py-2 px-3">Agent</th>
+                  <th class="py-2 px-3">Operation</th>
+                  <th class="py-2 px-3 text-right">Duration</th>
+                  <th class="py-2 px-3">Status</th>
+                  <th class="py-2 px-3">Run ID</th>
+                  <th class="py-2 px-3">Release</th>
+                  <th class="py-2 px-3">Trace Summary</th>
+                </tr>
+              </thead>
+              <tbody id="traces-tbody" class="divide-y divide-border text-table">
+                <!-- Populated & filterable via JS, static initial rows for instant SSR/canvas render -->
+                <tr data-run="run_NORM-03_a1324ae6" data-agent="Balance Agent" data-status="REFLEXION_HEALED" data-release="rel_p15_wuxing" class="trace-row cursor-pointer hover:bg-canvas transition-colors">
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums whitespace-nowrap">Dec 19, 02:04:12</td>
+                  <td class="py-2 px-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-ink"><span class="w-2 h-2 rounded-full bg-warning"></span>Balance Agent</span></td>
+                  <td class="py-2 px-3 font-mono text-ink truncate max-w-[190px]" title="balance.tune_encounter_hp">balance.tune_encounter_hp</td>
+                  <td class="py-2 px-3 font-mono text-ink text-right tabular-nums">28100.00 ms</td>
+                  <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded-xs bg-warning-tint text-warning-ink font-mono text-meta">REFLEXION_HEALED</span></td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums">run_NORM-03_a1324ae6</td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary">rel_p15_wuxing</td>
+                  <td class="py-2 px-3"><div class="w-28 h-2.5 bg-surface-subtle rounded-xs overflow-hidden flex gap-0.5"><span class="bg-info w-[22%]"></span><span class="bg-error w-[18%]"></span><span class="bg-warning w-[25%]"></span><span class="bg-success w-[35%]"></span></div></td>
+                </tr>
+                <tr data-run="run_BOSS-01_f7912b04" data-agent="Balance Agent" data-status="PASS" data-release="rel_p15_wuxing" class="trace-row cursor-pointer hover:bg-canvas transition-colors">
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums whitespace-nowrap">Dec 19, 01:58:40</td>
+                  <td class="py-2 px-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-ink"><span class="w-2 h-2 rounded-full bg-success"></span>Balance Agent</span></td>
+                  <td class="py-2 px-3 font-mono text-ink truncate max-w-[190px]" title="balance.analyze_encounter">balance.analyze_encounter</td>
+                  <td class="py-2 px-3 font-mono text-ink text-right tabular-nums">14200.00 ms</td>
+                  <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded-xs bg-success-tint text-success-ink font-mono text-meta">PASS</span></td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums">run_BOSS-01_f7912b04</td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary">rel_p15_wuxing</td>
+                  <td class="py-2 px-3"><div class="w-28 h-2.5 bg-surface-subtle rounded-xs overflow-hidden flex gap-0.5"><span class="bg-info w-[40%]"></span><span class="bg-success w-[60%]"></span></div></td>
+                </tr>
+                <tr data-run="run_QA-09_c4128e7b" data-agent="QA Agent" data-status="REJECTED" data-release="rel_p15_wuxing" class="trace-row cursor-pointer hover:bg-canvas transition-colors">
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums whitespace-nowrap">Dec 19, 01:51:19</td>
+                  <td class="py-2 px-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-ink"><span class="w-2 h-2 rounded-full bg-error"></span>QA Agent</span></td>
+                  <td class="py-2 px-3 font-mono text-ink truncate max-w-[190px]" title="guardrail.validate_entity">guardrail.validate_entity</td>
+                  <td class="py-2 px-3 font-mono text-ink text-right tabular-nums">19840.00 ms</td>
+                  <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded-xs bg-error-tint text-error-ink font-mono text-meta">REJECTED</span></td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums">run_QA-09_c4128e7b</td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary">rel_p15_wuxing</td>
+                  <td class="py-2 px-3"><div class="w-28 h-2.5 bg-surface-subtle rounded-xs overflow-hidden flex gap-0.5"><span class="bg-info w-[35%]"></span><span class="bg-error w-[65%]"></span></div></td>
+                </tr>
+                <tr data-run="run_RELIC-08_3d841c9e" data-agent="Content Agent" data-status="SAFE_FALLBACK" data-release="rel_p15_wuxing" class="trace-row cursor-pointer hover:bg-canvas transition-colors">
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums whitespace-nowrap">Dec 19, 01:44:02</td>
+                  <td class="py-2 px-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-ink"><span class="w-2 h-2 rounded-full bg-slate-neutral"></span>Content Agent</span></td>
+                  <td class="py-2 px-3 font-mono text-ink truncate max-w-[190px]" title="reflexion.retry_generation">reflexion.retry_generation</td>
+                  <td class="py-2 px-3 font-mono text-ink text-right tabular-nums">39500.00 ms</td>
+                  <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded-xs bg-slate-tint text-slate-ink font-mono text-meta">SAFE_FALLBACK</span></td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums">run_RELIC-08_3d841c9e</td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary">rel_p15_wuxing</td>
+                  <td class="py-2 px-3"><div class="w-28 h-2.5 bg-surface-subtle rounded-xs overflow-hidden flex gap-0.5"><span class="bg-info w-[25%]"></span><span class="bg-error w-[30%]"></span><span class="bg-slate-neutral w-[45%]"></span></div></td>
+                </tr>
+                <tr data-run="run_REL-04_88a19d2c" data-agent="Release Agent" data-status="PENDING_APPROVAL" data-release="rel_p15_wuxing" class="trace-row cursor-pointer hover:bg-canvas transition-colors">
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums whitespace-nowrap">Dec 19, 01:36:55</td>
+                  <td class="py-2 px-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-ink"><span class="w-2 h-2 rounded-full bg-info"></span>Release Agent</span></td>
+                  <td class="py-2 px-3 font-mono text-ink truncate max-w-[190px]" title="release.validate_patch">release.validate_patch</td>
+                  <td class="py-2 px-3 font-mono text-ink text-right tabular-nums">8420.00 ms</td>
+                  <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded-xs bg-info-tint text-info-ink font-mono text-meta">PENDING_APPROVAL</span></td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums">run_REL-04_88a19d2c</td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary">rel_p15_wuxing</td>
+                  <td class="py-2 px-3"><div class="w-28 h-2.5 bg-surface-subtle rounded-xs overflow-hidden flex gap-0.5"><span class="bg-info w-[55%]"></span><span class="bg-warning w-[45%]"></span></div></td>
+                </tr>
+                <tr data-run="run_UE5-11_5e204b9a" data-agent="Release Agent" data-status="PASS" data-release="rel_p14_shadow" class="trace-row cursor-pointer hover:bg-canvas transition-colors">
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums whitespace-nowrap">Dec 19, 01:22:18</td>
+                  <td class="py-2 px-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-ink"><span class="w-2 h-2 rounded-full bg-success"></span>Release Agent</span></td>
+                  <td class="py-2 px-3 font-mono text-ink truncate max-w-[190px]" title="ue5.verify_runtime_release">ue5.verify_runtime_release</td>
+                  <td class="py-2 px-3 font-mono text-ink text-right tabular-nums">11340.00 ms</td>
+                  <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded-xs bg-success-tint text-success-ink font-mono text-meta">PASS</span></td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary tabular-nums">run_UE5-11_5e204b9a</td>
+                  <td class="py-2 px-3 font-mono text-ink-secondary">rel_p14_shadow</td>
+                  <td class="py-2 px-3"><div class="w-28 h-2.5 bg-surface-subtle rounded-xs overflow-hidden flex gap-0.5"><span class="bg-info w-[30%]"></span><span class="bg-success w-[70%]"></span></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="px-3.5 py-2 border-t border-border flex items-center justify-between text-meta text-ink-secondary">
+            <span>Showing 1–6 of 696 sample traces</span>
+            <div class="flex items-center gap-1 font-mono">
+              <button type="button" class="px-2 py-0.5 border border-border rounded-xs bg-canvas text-ink-secondary">Prev</button>
+              <button type="button" class="px-2 py-0.5 border border-border rounded-xs bg-accent-tint text-accent-ink font-semibold">1</button>
+              <button type="button" class="px-2 py-0.5 border border-border rounded-xs bg-surface text-ink-secondary">2</button>
+              <button type="button" class="px-2 py-0.5 border border-border rounded-xs bg-surface text-ink-secondary">Next</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PAGE 2: GAME BALANCE ANALYTICS (Accessible via Sidebar)             -->
+      <!-- =================================================================== -->
+      <div id="page-balance" hidden class="flex flex-col gap-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-page-title text-ink">Game Balance Analytics</h1>
+            <p class="text-body text-ink-secondary">8-Bot CRN Simulation &amp; Wu Xing Archetype Telemetry (聊斋志异·五行铸剑)</p>
+          </div>
+          <span class="px-2 py-1 rounded-xs bg-warning-tint border border-warning/30 font-mono text-meta text-warning-ink">SIMULATED · n=240 · seed=0x4A19</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div class="bg-surface border border-border rounded p-3.5 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between border-b border-border pb-2">
+              <h2 class="text-panel-title text-ink">5-Element Win Rate &amp; 95% Wilson CI</h2>
+              <span class="font-mono text-meta text-ink-secondary">rel_p15_wuxing vs rel_p14_shadow</span>
+            </div>
+            <div class="flex flex-col gap-2 font-mono text-table">
+              <div class="grid grid-cols-[54px_1fr_115px] items-center gap-2"><span class="text-ink font-medium">Metal</span><div class="h-3.5 bg-canvas border border-border rounded-xs relative"><div class="absolute inset-y-0 left-1/2 w-px bg-border-strong"></div><div class="absolute top-1/2 -translate-y-1/2 h-0.5 bg-ink" style="left:33.7%;width:41.6%;"></div><div class="absolute top-1/2 -translate-y-1/2 w-2 h-2 bg-accent rounded-xs" style="left:54.7%;"></div></div><span class="text-right tabular-nums">51.4% [45–58]</span></div>
+              <div class="grid grid-cols-[54px_1fr_115px] items-center gap-2"><span class="text-ink font-medium">Wood</span><div class="h-3.5 bg-canvas border border-border rounded-xs relative"><div class="absolute inset-y-0 left-1/2 w-px bg-border-strong"></div><div class="absolute top-1/2 -translate-y-1/2 h-0.5 bg-ink" style="left:23.3%;width:41.7%;"></div><div class="absolute top-1/2 -translate-y-1/2 w-2 h-2 bg-success rounded-xs" style="left:44.0%;"></div></div><span class="text-right tabular-nums">48.2% [42–55]</span></div>
+              <div class="grid grid-cols-[54px_1fr_115px] items-center gap-2"><span class="text-ink font-medium">Water</span><div class="h-3.5 bg-canvas border border-border rounded-xs relative"><div class="absolute inset-y-0 left-1/2 w-px bg-border-strong"></div><div class="absolute top-1/2 -translate-y-1/2 h-0.5 bg-ink" style="left:31.0%;width:42.0%;"></div><div class="absolute top-1/2 -translate-y-1/2 w-2 h-2 bg-info rounded-xs" style="left:52.0%;"></div></div><span class="text-right tabular-nums">50.6% [44–57]</span></div>
+              <div class="grid grid-cols-[54px_1fr_115px] items-center gap-2"><span class="text-ink font-medium">Fire</span><div class="h-3.5 bg-canvas border border-border rounded-xs relative"><div class="absolute inset-y-0 left-1/2 w-px bg-border-strong"></div><div class="absolute top-1/2 -translate-y-1/2 h-0.5 bg-ink" style="left:26.0%;width:42.0%;"></div><div class="absolute top-1/2 -translate-y-1/2 w-2 h-2 bg-error rounded-xs" style="left:47.0%;"></div></div><span class="text-right tabular-nums">49.1% [43–55]</span></div>
+              <div class="grid grid-cols-[54px_1fr_115px] items-center gap-2"><span class="text-ink font-medium">Earth</span><div class="h-3.5 bg-canvas border border-border rounded-xs relative"><div class="absolute inset-y-0 left-1/2 w-px bg-border-strong"></div><div class="absolute top-1/2 -translate-y-1/2 h-0.5 bg-ink" style="left:31.3%;width:42.0%;"></div><div class="absolute top-1/2 -translate-y-1/2 w-2 h-2 bg-warning rounded-xs" style="left:52.3%;"></div></div><span class="text-right tabular-nums">50.7% [44–57]</span></div>
+            </div>
+          </div>
+
+          <div class="bg-surface border border-border rounded p-3.5 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between border-b border-border pb-2">
+              <h2 class="text-panel-title text-ink">Human Fun Proxies (Simulation vs Playtest)</h2>
+              <span class="font-mono text-meta text-ink-secondary">Strict Provenance</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 font-mono text-table">
+              <div class="p-2 bg-canvas border border-border rounded-xs"><span class="text-ink-secondary block">Comeback Rate</span><strong class="text-ink text-panel-title tabular-nums">24.8%</strong><span class="block text-meta text-ink-secondary">Sim (n=240)</span><span class="block text-meta text-warning-ink mt-1">Human: Not Measured</span></div>
+              <div class="p-2 bg-canvas border border-border rounded-xs"><span class="text-ink-secondary block">Order Sensitivity</span><strong class="text-ink text-panel-title tabular-nums">6.2%</strong><span class="block text-meta text-ink-secondary">Sim (n=240)</span><span class="block text-meta text-warning-ink mt-1">Human: Not Measured</span></div>
+              <div class="p-2 bg-canvas border border-border rounded-xs"><span class="text-ink-secondary block">Boss Spike Ratio</span><strong class="text-ink text-panel-title tabular-nums">1.38×</strong><span class="block text-meta text-ink-secondary">Sim (n=240)</span><span class="block text-meta text-warning-ink mt-1">Human: Not Measured</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PAGE 3: QUALITY GATES (Accessible via Sidebar)                      -->
+      <!-- =================================================================== -->
+      <div id="page-gates" hidden class="flex flex-col gap-3.5">
+        <div>
+          <h1 class="text-page-title text-ink">Quality Gates</h1>
+          <p class="text-body text-ink-secondary">Deterministic validation matrix across Schema, Entity Existence, 6-Gate Guardrails, and Tier-2 Invariants.</p>
+        </div>
+        <div class="bg-surface border border-border rounded overflow-x-auto">
+          <table class="w-full text-left border-collapse font-mono text-table">
+            <thead>
+              <tr class="border-b border-border bg-canvas text-meta text-ink-secondary">
+                <th class="py-2 px-3">Gate</th><th class="py-2 px-3">Check</th><th class="py-2 px-3">Result</th><th class="py-2 px-3">Run Ref</th><th class="py-2 px-3">Evidence</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr><td class="py-2 px-3">Entity Existence</td><td class="py-2 px-3 text-ink-secondary">UE5 DataTable Key Lookup</td><td class="py-2 px-3 text-success-ink">PASS (A2)</td><td class="py-2 px-3">run_NORM-03_a1324ae6</td><td class="py-2 px-3 text-ink-secondary">DT_EncounterWaves · wave0</td></tr>
+              <tr><td class="py-2 px-3">Schema Validation</td><td class="py-2 px-3 text-ink-secondary">JSON Schema v4</td><td class="py-2 px-3 text-success-ink">PASS</td><td class="py-2 px-3">run_NORM-03_a1324ae6</td><td class="py-2 px-3 text-ink-secondary">sha256:8f4a...c2e1</td></tr>
+              <tr><td class="py-2 px-3">Tier-2 Invariants</td><td class="py-2 px-3 text-ink-secondary">Combat &amp; Economy Caps</td><td class="py-2 px-3 text-error-ink">REJECTED (A1)</td><td class="py-2 px-3">run_RELIC-08_3d841c9e</td><td class="py-2 px-3 text-error-ink">4.2x &gt; 2.5x cap</td></tr>
+              <tr><td class="py-2 px-3">UE5 Runtime</td><td class="py-2 px-3 text-ink-secondary">UE5.9 Verification</td><td class="py-2 px-3 text-warning-ink">MOCK / DEMO</td><td class="py-2 px-3">rel_p15_wuxing</td><td class="py-2 px-3 text-ink-secondary">Local demo state</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PAGE 4: RELEASE MANAGEMENT (Accessible via Sidebar)                 -->
+      <!-- =================================================================== -->
+      <div id="page-releases" hidden class="flex flex-col gap-3.5">
+        <div>
+          <h1 class="text-page-title text-ink">Release Management</h1>
+          <p class="text-body text-ink-secondary">Governance lifecycle: Agent Output → Validation → Human Approval → Release → UE5 Runtime Verification.</p>
+        </div>
+        <div class="bg-surface border border-border rounded p-3.5 flex flex-wrap items-center justify-between gap-3 font-mono text-table">
+          <div><span class="text-meta text-ink-secondary block">Active Release</span><strong class="text-ink">rel_p15_wuxing</strong></div>
+          <div><span class="text-meta text-ink-secondary block">Candidate</span><strong class="text-ink">rel_p16_canary</strong></div>
+          <div><span class="text-meta text-ink-secondary block">Human Approval</span><strong class="text-warning-ink">Pending QA Sign-off</strong></div>
+          <div><span class="text-meta text-ink-secondary block">Last Snapshot</span><strong class="text-ink">rel_p14_shadow (4c19...9b02)</strong></div>
+          <button id="rel-rollback-btn" type="button" class="px-2.5 py-1.5 border border-error text-error-ink hover:bg-error-tint rounded-xs font-medium">Rollback Snapshot…</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- TRACE DETAIL DRAWER (Opens on Trace Row Click) -->
+  <div id="trace-drawer" hidden class="fixed inset-y-0 right-0 z-40 w-full max-w-[480px] bg-surface border-l border-border shadow-lg flex flex-col">
+    <div class="px-4 py-3 border-b border-border flex items-center justify-between bg-canvas">
+      <div>
+        <div class="font-mono text-meta text-ink-secondary">Trace Inspection</div>
+        <h2 id="drawer-run-id" class="font-mono text-panel-title text-ink">run_NORM-03_a1324ae6</h2>
+      </div>
+      <button id="close-drawer-btn" type="button" aria-label="Close trace detail" class="p-1 rounded border border-border bg-surface text-ink-secondary hover:text-ink">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-4 text-table">
+      <!-- A. Trace Summary -->
+      <div class="grid grid-cols-2 gap-2 p-2.5 bg-canvas border border-border rounded font-mono">
+        <div><span class="text-ink-secondary">Agent:</span> <strong id="dr-agent" class="text-ink">Balance Agent</strong></div>
+        <div><span class="text-ink-secondary">Model:</span> <strong class="text-ink">qwen3.7-plus</strong></div>
+        <div><span class="text-ink-secondary">Release:</span> <strong id="dr-rel" class="text-ink">rel_p15_wuxing</strong></div>
+        <div><span class="text-ink-secondary">Duration:</span> <strong id="dr-dur" class="text-ink">28.1s (3.3k tok)</strong></div>
+      </div>
+
+      <!-- B. Span Timeline -->
+      <div>
+        <h3 class="text-panel-title text-ink mb-2">Span Timeline</h3>
+        <ol class="flex flex-col gap-1.5 font-mono text-meta">
+          <li class="flex justify-between p-1.5 bg-canvas border border-border rounded-xs"><span>1. LLM Request</span><span class="text-info-ink">4.2s · qwen3.7-plus</span></li>
+          <li class="flex justify-between p-1.5 bg-canvas border border-border rounded-xs"><span>2. Tool Call (tune_encounter_hp)</span><span class="text-ink-secondary">8.2s</span></li>
+          <li class="flex justify-between p-1.5 bg-error-tint border border-error/30 rounded-xs text-error-ink"><span>3. Guardrail Rejection (Gate 2)</span><span>REJECTED_NONEXISTENT_ENTITY</span></li>
+          <li class="flex justify-between p-1.5 bg-warning-tint border border-warning/30 rounded-xs text-warning-ink"><span>4. Reflexion Feedback &amp; Retry</span><span>Context updated</span></li>
+          <li class="flex justify-between p-1.5 bg-success-tint border border-success/30 rounded-xs text-success-ink"><span>5. Deterministic Validation</span><span>PASS · 6-Gate + Tier-2</span></li>
+        </ol>
+      </div>
+
+      <!-- C & D. Patch Diff -->
+      <div>
+        <h3 class="text-panel-title text-ink mb-1.5">Patch Diff &amp; Payload</h3>
+        <pre class="p-2.5 bg-canvas border border-border rounded font-mono text-meta text-ink overflow-x-auto"><code>{
+  &#34;op&#34;: &#34;tune_encounter_hp&#34;,
+<span class="text-error-ink">- &#34;target&#34;: &#34;enemy:wave1:画皮恶鬼&#34;,</span>
+<span class="text-success-ink">+ &#34;target&#34;: &#34;enemy:wave0:画皮恶鬼&#34;,</span>
+  &#34;delta_hp&#34;: -18
+}</code></pre>
+      </div>
+
+      <!-- E & F. Validation Evidence & Runtime Reference -->
+      <div class="p-2.5 bg-canvas border border-border rounded font-mono text-meta flex flex-col gap-1">
+        <div><span class="text-ink-secondary">Payload Hash:</span> <span class="text-ink">sha256:8f4a...c2e1</span></div>
+        <div><span class="text-ink-secondary">UE5.9 Runtime:</span> <span class="text-warning-ink">Mock / Unavailable (Local Demo)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Sidebar toggle on smaller viewports
+      const sidebar = document.getElementById('sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar-btn');
+      if (toggleBtn && sidebar) {
+        toggleBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+
+      // Sidebar Page Switching
+      const pages = {
+        brain: { el: document.getElementById('page-brain'), sec: 'Observability', title: 'Brain Monitor' },
+        balance: { el: document.getElementById('page-balance'), sec: 'Game Engineering', title: 'Game Balance' },
+        gates: { el: document.getElementById('page-gates'), sec: 'Game Engineering', title: 'Quality Gates' },
+        releases: { el: document.getElementById('page-releases'), sec: 'Release Management', title: 'Release Overview' }
+      };
+      document.querySelectorAll('.nav-item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-page');
+          if (!pages[target]) return;
+          Object.keys(pages).forEach(function (k) { pages[k].el.hidden = k !== target; });
+          document.getElementById('crumb-section').textContent = pages[target].sec;
+          document.getElementById('crumb-page').textContent = pages[target].title;
+          document.querySelectorAll('.nav-item').forEach(function (b) {
+            b.className = 'nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body text-ink-secondary hover:bg-canvas hover:text-ink';
+          });
+          btn.className = 'nav-item w-full flex items-center gap-2 px-2 py-1.5 rounded text-body bg-accent-tint text-accent-ink font-medium';
+        });
+      });
+
+      // Query & Table Filtering
+      const qAgent = document.getElementById('q-agent');
+      const qRelease = document.getElementById('q-release');
+      const qStatus = document.getElementById('q-status');
+      const qRunId = document.getElementById('q-run-id');
+      const rows = document.querySelectorAll('.trace-row');
+      function applyQuery() {
+        const a = qAgent.value, r = qRelease.value, s = qStatus.value, q = qRunId.value.trim().toLowerCase();
+        let vis = 0;
+        rows.forEach(function (row) {
+          const ok = (a === 'ALL' || row.getAttribute('data-agent') === a) &&
+                     (r === 'ALL' || row.getAttribute('data-release') === r) &&
+                     (s === 'ALL' || row.getAttribute('data-status') === s) &&
+                     (!q || row.innerText.toLowerCase().indexOf(q) !== -1);
+          row.hidden = !ok;
+          if (ok) vis++;
+        });
+        document.getElementById('trace-count-label').textContent = vis + ' visible of 696 traces (Demo)';
+      }
+      [qAgent, qRelease, qStatus].forEach(function (el) { if (el) el.addEventListener('change', applyQuery); });
+      if (qRunId) qRunId.addEventListener('input', applyQuery);
+      document.getElementById('execute-query-btn').addEventListener('click', applyQuery);
+
+      // Trace Detail Drawer
+      const drawer = document.getElementById('trace-drawer');
+      const closeDrawer = document.getElementById('close-drawer-btn');
+      rows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          document.getElementById('drawer-run-id').textContent = row.getAttribute('data-run');
+          document.getElementById('dr-agent').textContent = row.getAttribute('data-agent');
+          document.getElementById('dr-rel').textContent = row.getAttribute('data-release');
+          drawer.hidden = false;
+        });
+      });
+      if (closeDrawer) closeDrawer.addEventListener('click', function () { drawer.hidden = true; });
+    })();
+  </script>
+
+
+</body></html>

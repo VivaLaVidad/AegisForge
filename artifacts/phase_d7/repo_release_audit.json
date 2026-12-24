@@ -1,0 +1,50 @@
+{
+  "generated_at_utc": "2026-12-24T12:49:21.220814+00:00",
+  "total_tracked_files": 1216,
+  "scanned_text_files": 443,
+  "env_file_tracked": false,
+  "plaintext_secret_leaks": 0,
+  "personal_user_path_hits": 0,
+  "sealed_legacy_manifest_notes_count": 7,
+  "missing_gitignore_entries": [],
+  "secret_hits": [],
+  "personal_path_hits": [],
+  "sealed_legacy_manifest_notes": [
+    {
+      "file": "data/nightwatch_releases/snapshots/nw_rel_v1_lantern_wraith/manifest.json",
+      "line": 16,
+      "snippet": "\"source_path\": \"C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/lantern_wraith_standee_179"
+    },
+    {
+      "file": "data/nightwatch_releases/snapshots/nw_rel_v2_shadow_yaksha/manifest.json",
+      "line": 16,
+      "snippet": "\"source_path\": \"C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_hero_spritesheet_final_"
+    },
+    {
+      "file": "data/nightwatch_releases/snapshots/nw_rel_v2_shadow_yaksha/manifest.json",
+      "line": 43,
+      "snippet": "\"source_path\": \"C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_shadow_yaksha_spriteshe"
+    },
+    {
+      "file": "data/nightwatch_releases/snapshots/nw_rel_v2_shadow_yaksha/manifest.json",
+      "line": 66,
+      "snippet": "\"source_path\": \"C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_alley_ground_tile_17975"
+    },
+    {
+      "file": "data/nightwatch_releases/snapshots/nw_rel_v3_paper_puppet/manifest.json",
+      "line": 16,
+      "snippet": "\"source_path\": \"C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_paper_puppet_spriteshee"
+    },
+    {
+      "file": "data/nightwatch_releases/snapshots/nw_rel_v3_paper_puppet/manifest.json",
+      "line": 39,
+      "snippet": "\"source_path\": \"C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_alley_wall_tile_v3_1797"
+    },
+    {
+      "file": "data/nightwatch_releases/snapshots/nw_rel_v4_blood_mask/manifest.json",
+      "line": 16,
+      "snippet": "\"source_path\": \"C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_blood_mask_spritesheet_"
+    }
+  ],
+  "all_clean": true
+}

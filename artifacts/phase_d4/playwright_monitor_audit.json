@@ -1,0 +1,47 @@
+{
+  "url": "http://127.0.0.1:8765/monitor",
+  "otel_export_status": 200,
+  "otel_spans_exported": 141,
+  "console_errors": [],
+  "page_errors": [],
+  "http_errors": [],
+  "visited_views": [
+    {
+      "view": "brain",
+      "visible": true,
+      "text_chars": 6111
+    },
+    {
+      "view": "balance",
+      "visible": true,
+      "text_chars": 696
+    },
+    {
+      "view": "gates",
+      "visible": true,
+      "text_chars": 616
+    },
+    {
+      "view": "releases",
+      "visible": true,
+      "text_chars": 809
+    },
+    {
+      "view": "evolution",
+      "visible": true,
+      "text_chars": 2036
+    },
+    {
+      "view": "failures",
+      "visible": true,
+      "text_chars": 1952
+    }
+  ],
+  "compact_mode_toggled": true,
+  "mock_residuals_found": [],
+  "screenshots": {
+    "live": "D:\\Workspace\\AegisForge\\artifacts\\phase_d4\\screenshots\\monitor_live_verified.png",
+    "compact": "D:\\Workspace\\AegisForge\\artifacts\\phase_d4\\screenshots\\monitor_demo_compact.png"
+  },
+  "all_checks_passed": true
+}

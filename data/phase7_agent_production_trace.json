@@ -59,7 +59,7 @@
     "paper_puppet_sheet": {
       "sheet_id": "NW_PaperPuppetSheet_4x1",
       "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_paper_puppet_spritesheet_1797515320031.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/nw_paper_puppet_spritesheet_1797515320031.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_PaperPuppetSheet.png",
       "cols": 4,
       "rows": 1,
@@ -82,7 +82,7 @@
     "alley_wall": {
       "asset_id": "T_NW_AlleyWall",
       "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_alley_wall_tile_v3_1797515450589.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/nw_alley_wall_tile_v3_1797515450589.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_AlleyWall.png",
       "width": 1024,
       "height": 1024,

@@ -529,6 +529,7 @@ class EightBotRunOutcome:
     element_play_counts: dict[str, int] = field(default_factory=dict)
     layers_cleared: list[int] = field(default_factory=list)
     decision_log: list[str] = field(default_factory=list)
+    minimum_hp_ratio: float = 1.0
 
 
 def run_single_eight_bot(
@@ -538,6 +539,7 @@ def run_single_eight_bot(
     archetype_idx: int = 0,
     focus_element: str | None = None,
     record_log: bool = False,
+    d2_balance: bool = False,
 ) -> EightBotRunOutcome:
     """Execute one complete 10-layer Roguelike run on REAL RiftTableRuntime."""
     _install_headless_unreal_shim()
@@ -557,7 +559,7 @@ def run_single_eight_bot(
         is_input_key_down=lambda k: False,
         project_world_location_to_screen=lambda loc, rel=False: None,
     )
-    sess = rtg.RiftTableRuntime(pc, release_channel=release_channel, enable_onboarding=False)
+    sess = rtg.RiftTableRuntime(pc, release_channel=release_channel, enable_onboarding=False, d2_balance=d2_balance)
     sess.calamity_tier = 0
     sess.select_archetype(archetype_idx)
 
@@ -585,9 +587,11 @@ def run_single_eight_bot(
     last_combat_layer = int(sess.current_layer) + 1
     in_combat = True
 
+    minimum_hp_ratio = 1.0
     safety = 0
     while sess.phase not in {"VICTORY", "DEFEAT"} and safety < 700:
         safety += 1
+        minimum_hp_ratio = min(minimum_hp_ratio, sess.hero_hp / max(1, sess.hero_max_hp))
         cur_layer_1b = int(sess.current_layer) + 1
         if cur_layer_1b >= 10:
             boss_reached = True
@@ -661,6 +665,7 @@ def run_single_eight_bot(
                         sess.tick(0.25)
                     else:
                         sess._step_enemy_turn(0.5)
+                    minimum_hp_ratio = min(minimum_hp_ratio, sess.hero_hp / max(1, sess.hero_max_hp))
                     et_steps += 1
                 total_dmg_taken += max(0, hp_pre - int(sess.hero_hp))
                 total_dmg_dealt += max(0, enm_hp_pre - sum(int(e["hp"]) for e in sess.enemies))
@@ -823,6 +828,7 @@ def run_single_eight_bot(
         element_play_counts=element_play_counts,
         layers_cleared=sorted(layers_cleared),
         decision_log=decision_log,
+        minimum_hp_ratio=minimum_hp_ratio,
     )
 
 

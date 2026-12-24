@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -37,12 +38,11 @@ RAW_NW_ART = REPO_ROOT / "ue5_rift_echoes" / "RawAssets" / "NightWatchArt"
 NW_RELEASES_ROOT = REPO_ROOT / "data" / "nightwatch_releases"
 CROSS_GAME_METRICS_OUT = REPO_ROOT / "data" / "phase5_cross_game_production_metrics.json"
 
-DEFAULT_BOSS_BG_SRC = Path(
-    r"C:\Users\29771\.gemini\antigravity\brain\462a5335-25ff-4371-9f6a-bbb0a6c38998\black_mountain_netherworld_shrine_bg_1797508402330.jpg"
+_EXT_ASSET_DIR = Path(
+    os.environ.get("AEGISFORGE_EXTERNAL_ASSET_DIR", str(Path.home() / ".gemini" / "antigravity" / "brain"))
 )
-DEFAULT_LANTERN_WRAITH_SRC = Path(
-    r"C:\Users\29771\.gemini\antigravity\brain\462a5335-25ff-4371-9f6a-bbb0a6c38998\lantern_wraith_standee_1797508415737.jpg"
-)
+DEFAULT_BOSS_BG_SRC = _EXT_ASSET_DIR / "black_mountain_netherworld_shrine_bg_1797508402330.jpg"
+DEFAULT_LANTERN_WRAITH_SRC = _EXT_ASSET_DIR / "lantern_wraith_standee_1797508415737.jpg"
 
 
 def _utc_iso() -> str:

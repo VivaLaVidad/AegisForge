@@ -87,6 +87,10 @@ class Actor:
         self._scale = Vector(scale.x, scale.y, scale.z)
 
 
+class Character(Actor):
+    pass
+
+
 class WorldSettings(Actor):
     pass
 

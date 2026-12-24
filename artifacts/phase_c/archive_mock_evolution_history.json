@@ -1,0 +1,111 @@
+{
+  "timestamp_utc": "2026-12-19T10:51:31.228737+00:00",
+  "provider": "mock",
+  "generations": 2,
+  "candidates_per_gen": 2,
+  "baseline_metrics": {
+    "safe": true,
+    "error": "",
+    "fitness": 95.684,
+    "total_damage_score": 73.0,
+    "fire_synergy_value": 31.0,
+    "order_gap": 0.0,
+    "ssr": 1.4792,
+    "eval_ms": 0.23
+  },
+  "best_metrics": {
+    "safe": true,
+    "error": "",
+    "fitness": 138.778,
+    "total_damage_score": 96.0,
+    "fire_synergy_value": 46.0,
+    "order_gap": 0.2091,
+    "ssr": 2.1586,
+    "eval_ms": 0.2
+  },
+  "fitness_gain": 43.094,
+  "best_code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    elem = str(card.get(\"element\", \"\"))\n    mark = str(state.get(\"enemy_mark\", \"\"))\n    status = str(card.get(\"apply_status\", \"\"))\n    score = dmg * 1.0 + shd * 0.7 + burn * 1.2\n    if status == \"TEMPER\" and not state.get(\"temper_active\"):\n        score += 18.0\n    if mark == \"WOOD\" and elem == \"FIRE\":\n        score += 26.0\n    elif mark == \"FIRE\" and elem == \"EARTH\":\n        score += 14.0\n    elif mark == \"EARTH\" and elem == \"METAL\":\n        score += 18.0\n    if elem == \"WOOD\" and not mark and state.get(\"energy\", 0) >= 2:\n        score += 15.0\n    return score / max(0.5, float(card.get(\"cost\", 1)))\n",
+  "unified_diff": "--- baseline_gen0.py\n+++ best_evolved.py\n@@ -2,5 +2,18 @@\n     dmg = float(card.get(\"damage\", 0))\n     shd = float(card.get(\"shield\", 0))\n     burn = float(card.get(\"apply_burn\", 0))\n-    cost = max(0.5, float(card.get(\"cost\", 1)))\n-    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n+    elem = str(card.get(\"element\", \"\"))\n+    mark = str(state.get(\"enemy_mark\", \"\"))\n+    status = str(card.get(\"apply_status\", \"\"))\n+    score = dmg * 1.0 + shd * 0.7 + burn * 1.2\n+    if status == \"TEMPER\" and not state.get(\"temper_active\"):\n+        score += 18.0\n+    if mark == \"WOOD\" and elem == \"FIRE\":\n+        score += 26.0\n+    elif mark == \"FIRE\" and elem == \"EARTH\":\n+        score += 14.0\n+    elif mark == \"EARTH\" and elem == \"METAL\":\n+        score += 18.0\n+    if elem == \"WOOD\" and not mark and state.get(\"energy\", 0) >= 2:\n+        score += 15.0\n+    return score / max(0.5, float(card.get(\"cost\", 1)))",
+  "history": [
+    {
+      "generation": 0,
+      "candidate_id": "baseline_gen0",
+      "accepted": true,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "fitness": 95.684,
+        "total_damage_score": 73.0,
+        "fire_synergy_value": 31.0,
+        "order_gap": 0.0,
+        "ssr": 1.4792,
+        "eval_ms": 0.23
+      }
+    },
+    {
+      "generation": 1,
+      "candidate_id": "gen1_cand1",
+      "accepted": true,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    elem = str(card.get(\"element\", \"\"))\n    mark = str(state.get(\"enemy_mark\", \"\"))\n    status = str(card.get(\"apply_status\", \"\"))\n    score = dmg * 1.0 + shd * 0.7 + burn * 1.2\n    if status == \"TEMPER\" and not state.get(\"temper_active\"):\n        score += 18.0\n    if mark == \"WOOD\" and elem == \"FIRE\":\n        score += 26.0\n    elif mark == \"FIRE\" and elem == \"EARTH\":\n        score += 14.0\n    elif mark == \"EARTH\" and elem == \"METAL\":\n        score += 18.0\n    if elem == \"WOOD\" and not mark and state.get(\"energy\", 0) >= 2:\n        score += 15.0\n    return score / max(0.5, float(card.get(\"cost\", 1)))\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "fitness": 138.778,
+        "total_damage_score": 96.0,
+        "fire_synergy_value": 46.0,
+        "order_gap": 0.2091,
+        "ssr": 2.1586,
+        "eval_ms": 0.2
+      }
+    },
+    {
+      "generation": 1,
+      "candidate_id": "gen1_cand2",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "fitness": 95.684,
+        "total_damage_score": 73.0,
+        "fire_synergy_value": 31.0,
+        "order_gap": 0.0,
+        "ssr": 1.4792,
+        "eval_ms": 0.19
+      }
+    },
+    {
+      "generation": 2,
+      "candidate_id": "gen2_cand1",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "fitness": 95.684,
+        "total_damage_score": 73.0,
+        "fire_synergy_value": 31.0,
+        "order_gap": 0.0,
+        "ssr": 1.4792,
+        "eval_ms": 0.17
+      }
+    },
+    {
+      "generation": 2,
+      "candidate_id": "gen2_cand2",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "fitness": 95.684,
+        "total_damage_score": 73.0,
+        "fire_synergy_value": 31.0,
+        "order_gap": 0.0,
+        "ssr": 1.4792,
+        "eval_ms": 0.18
+      }
+    }
+  ]
+}

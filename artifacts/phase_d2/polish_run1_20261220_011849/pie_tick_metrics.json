@@ -1,0 +1,8 @@
+{
+  "source": "GUI PIE runtime tick wall clock",
+  "frames": 8280,
+  "duration_sec": 138.60295999998925,
+  "avg_fps": 59.73898392935217,
+  "p50_frame_ms": 16.67109999107197,
+  "p95_frame_ms": 17.07249996252358
+}

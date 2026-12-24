@@ -27,4 +27,7 @@ ue5_rift_echoes/RawAssets/KayKit/
 !.env.example
 *.pem
 *.key
+# temporary pytest scratch directories
+**/pytest_tmp/
+artifacts/*/pytest_tmp/
 

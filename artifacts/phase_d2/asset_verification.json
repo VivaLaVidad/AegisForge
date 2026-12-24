@@ -1,0 +1,43 @@
+{
+  "/Game/Fonts/U_SongD2": {
+    "class": "Font",
+    "composite": "(DefaultTypeface=(Fonts=((Name=\"Regular\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_SongD2.F_SongD2'\")),(Name=\"Bold\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_SongD2.F_SongD2'\")),(Name=\"Italic\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_SongD2.F_SongD2'\")),(Name=\"Bold Italic\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_SongD2.F_SongD2'\")),(Name=\"Light\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_SongD2.F_SongD2'\")))),FallbackTypeface=(Typeface=(Fonts=((Name=\"Regular\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_SongD2.F_SongD2'\")))),ScalingFactor=1.000000),SubTypefaces=,bEnableAscentDescentOverride=True)"
+  },
+  "/Game/Fonts/U_KaiD2": {
+    "class": "Font",
+    "composite": "(DefaultTypeface=(Fonts=((Name=\"Regular\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_KaiD2.F_KaiD2'\")),(Name=\"Bold\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_KaiD2.F_KaiD2'\")),(Name=\"Italic\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_KaiD2.F_KaiD2'\")),(Name=\"Bold Italic\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_KaiD2.F_KaiD2'\")),(Name=\"Light\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_KaiD2.F_KaiD2'\")))),FallbackTypeface=(Typeface=(Fonts=((Name=\"Regular\",Font=(FontFaceAsset=\"/Script/Engine.FontFace'/Game/Fonts/F_KaiD2.F_KaiD2'\")))),ScalingFactor=1.000000),SubTypefaces=,bEnableAscentDescentOverride=True)"
+  },
+  "/Game/Audio/BGM/bgm_map_explore": {
+    "class": "SoundWave"
+  },
+  "/Game/Audio/BGM/bgm_combat_wuxing": {
+    "class": "SoundWave"
+  },
+  "/Game/Audio/BGM/bgm_boss_heishan": {
+    "class": "SoundWave"
+  },
+  "/Game/VFX/InkTextures/T_Ink_brush": {
+    "class": "Texture2D"
+  },
+  "/Game/VFX/InkTextures/T_Ink_wave": {
+    "class": "Texture2D"
+  },
+  "/Game/VFX/InkTextures/T_Ink_crescent": {
+    "class": "Texture2D"
+  },
+  "/Game/VFX/InkTextures/T_Ink_bagua": {
+    "class": "Texture2D"
+  },
+  "/Game/VFX/InkTextures/T_Ink_flame": {
+    "class": "Texture2D"
+  },
+  "/Game/VFX/InkTextures/T_Ink_crack": {
+    "class": "Texture2D"
+  },
+  "/Game/VFX/InkTextures/T_Ink_halo": {
+    "class": "Texture2D"
+  },
+  "/Game/VFX/InkTextures/T_Ink_ripple": {
+    "class": "Texture2D"
+  }
+}

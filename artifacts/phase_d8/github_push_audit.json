@@ -1,0 +1,95 @@
+{
+  "generated_at_utc": "2026-12-24T12:49:23.176496+00:00",
+  "total_push_candidate_files": 1642,
+  "total_size_mb": 798.57,
+  "top15_largest_files": [
+    {
+      "path": "assets/generated/phase_d2_audio/bgm_map_explore.wav",
+      "size_bytes": 34753296,
+      "size_mb": 33.143
+    },
+    {
+      "path": "assets/generated/phase_d2_audio/bgm_combat_wuxing.wav",
+      "size_bytes": 30380462,
+      "size_mb": 28.973
+    },
+    {
+      "path": "assets/generated/phase_d2_audio/bgm_boss_heishan.wav",
+      "size_bytes": 23019634,
+      "size_mb": 21.953
+    },
+    {
+      "path": "ue5_rift_echoes/Content/Audio/BGM/bgm_map_explore.uasset",
+      "size_bytes": 22319378,
+      "size_mb": 21.285
+    },
+    {
+      "path": "ue5_rift_echoes/Content/Characters/Mannequins/Textures/Manny/T_Manny_02_BN.uasset",
+      "size_bytes": 20999487,
+      "size_mb": 20.027
+    },
+    {
+      "path": "ue5_rift_echoes/Content/Audio/BGM/bgm_combat_wuxing.uasset",
+      "size_bytes": 20480401,
+      "size_mb": 19.532
+    },
+    {
+      "path": "ue5_rift_echoes/Content/Characters/Mannequins/Rigs/CR_Mannequin_Body.uasset",
+      "size_bytes": 17057558,
+      "size_mb": 16.267
+    },
+    {
+      "path": "ue5_rift_echoes/Content/Characters/Mannequins/Meshes/SKM_Quinn_Simple.uasset",
+      "size_bytes": 16252577,
+      "size_mb": 15.5
+    },
+    {
+      "path": "ue5_rift_echoes/Content/Characters/Mannequins/Meshes/SKM_Manny_Simple.uasset",
+      "size_bytes": 15825101,
+      "size_mb": 15.092
+    },
+    {
+      "path": "ue5_rift_echoes/Content/Audio/BGM/bgm_boss_heishan.uasset",
+      "size_bytes": 14885277,
+      "size_mb": 14.196
+    },
+    {
+      "path": "ue5_rift_echoes/Content/Fonts/F_KaiD2.uasset",
+      "size_bytes": 11788644,
+      "size_mb": 11.243
+    },
+    {
+      "path": "ue5_rift_echoes/Content/Fonts/F_SongD2.uasset",
+      "size_bytes": 11698921,
+      "size_mb": 11.157
+    },
+    {
+      "path": "ue5_rift_echoes/Content/RiftTable/Fonts/FF_RiftChinese.uasset",
+      "size_bytes": 9754847,
+      "size_mb": 9.303
+    },
+    {
+      "path": "ue5_rift_echoes/RawAssets/Fonts/RiftChinese.ttf",
+      "size_bytes": 9753388,
+      "size_mb": 9.302
+    },
+    {
+      "path": "ue5_rift_echoes/RawAssets/Audio/BGM_LanruoTemple.wav",
+      "size_bytes": 5644844,
+      "size_mb": 5.383
+    }
+  ],
+  "gt50mb_warning_count": 0,
+  "gt50mb_warnings": [],
+  "gt95mb_blocker_count": 0,
+  "gt95mb_blockers": [],
+  "markdown_links_checked": 48,
+  "markdown_images_checked": 6,
+  "broken_links_count": 0,
+  "broken_links": [],
+  "ignored_links_count": 0,
+  "ignored_links": [],
+  "license_exists": true,
+  "sanitization_clean": true,
+  "all_ready": true
+}

@@ -13,7 +13,7 @@
   "game1_phase4d_backdrop": {
     "asset_name": "T_BG_BlackMountainShrine",
     "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
-    "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/black_mountain_netherworld_shrine_bg_1797508402330.jpg",
+    "source_path": "<EXTERNAL_ARTIFACT_DIR>/black_mountain_netherworld_shrine_bg_1797508402330.jpg",
     "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_BG_BlackMountainShrine.png",
     "width": 2048,
     "height": 1024,
@@ -28,7 +28,7 @@
     "clues_count": 3,
     "aigc_qa": {
       "sprite_id": "NW_LanternWraith",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/lantern_wraith_standee_1797508415737.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/lantern_wraith_standee_1797508415737.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_LanternWraith.png",
       "width": 1024,
       "height": 1024,

@@ -1,0 +1,7 @@
+﻿{
+    "peak_vram_mb":  1008,
+    "avg_vram_mb":  727.18,
+    "sample_count":  50,
+    "source":  "nvidia-smi 1s sampling (exclusive GPU D5-Overnight final)",
+    "baseline_vram_mb":  182
+}

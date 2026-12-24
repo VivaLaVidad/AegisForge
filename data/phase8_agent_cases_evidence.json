@@ -16,7 +16,7 @@
     "blood_mask_sheet": {
       "sheet_id": "NW_BloodMaskSheet_4x1",
       "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_blood_mask_spritesheet_1797516946591.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/nw_blood_mask_spritesheet_1797516946591.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_BloodMaskSheet.png",
       "cols": 4,
       "rows": 1,

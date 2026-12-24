@@ -11,6 +11,19 @@ from aegis_tools import _registration
 from aegis_tools import rift_table_game  # noqa: F401 - register PIE GameMode/Controller/HUD
 
 _registration.register()
+if os.environ.get("AEGISFORGE_PIE_AUDIT") == "1":
+    try:
+        settings = unreal.load_object(None, "/Script/UnrealEd.Default__EditorLoadingSavingSettings")
+        if settings is None:
+            raise RuntimeError("Editor loading/saving settings unavailable")
+        for prop in ("bAutoSaveEnable", "bAutoSaveMaps", "bAutoSaveContent"):
+            settings.set_editor_property(prop, False)
+            if settings.get_editor_property(prop):
+                raise RuntimeError("Autosave property remains enabled: " + prop)
+        unreal.log("[D2_AUDIT] autosave disabled for this editor session")
+    except Exception as exc:
+        unreal.log_error("[D2_AUDIT] cannot disable autosave: " + str(exc))
+        raise
 
 _LAST_BOUND_WORLD_KEY = ""
 _TICK_ACCUM = 0.0
@@ -46,7 +59,8 @@ def ensure_rift_table_gamemode_bound() -> bool:
             return False
         try:
             from aegis_tools import phase13_liaozhai_25d_stage
-            phase13_liaozhai_25d_stage.ensure_editor_world_phase13_upgraded()
+            if os.environ.get("AEGISFORGE_PIE_AUDIT") != "1":
+                phase13_liaozhai_25d_stage.ensure_editor_world_phase13_upgraded()
         except Exception:
             pass
         cur_gm = ws.get_editor_property("default_game_mode")
@@ -65,6 +79,10 @@ def ensure_rift_table_gamemode_bound() -> bool:
 
 def _on_slate_post_tick(delta_time: float) -> None:
     global _TICK_ACCUM
+    if unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).is_in_play_in_editor():
+        return
+    if os.environ.get("AEGISFORGE_PIE_AUDIT") == "1":
+        return
     _TICK_ACCUM += float(delta_time)
     if _TICK_ACCUM < 0.5:
         return

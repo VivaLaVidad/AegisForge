@@ -74,6 +74,7 @@ def _install_headless_unreal_shim() -> None:
     u.Vector2D = Vector2D
     u.Key = Key
     u.Actor = _BaseObj
+    u.Character = type("Character", (_BaseObj,), {})
     u.PlayerController = _BaseObj
     u.HUD = _BaseObj
     u.GameModeBase = _BaseObj

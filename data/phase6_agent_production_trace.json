@@ -60,7 +60,7 @@
     "hero_sheet": {
       "sheet_id": "NW_HeroSheet_4x2",
       "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_hero_spritesheet_final_1797513596254.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/nw_hero_spritesheet_final_1797513596254.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_HeroSheet.png",
       "cols": 4,
       "rows": 2,
@@ -87,7 +87,7 @@
     "yaksha_sheet": {
       "sheet_id": "NW_ShadowYakshaSheet_4x1",
       "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_shadow_yaksha_spritesheet_1797513453270.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/nw_shadow_yaksha_spritesheet_1797513453270.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_ShadowYakshaSheet.png",
       "cols": 4,
       "rows": 1,
@@ -110,7 +110,7 @@
     "alley_ground": {
       "asset_id": "T_NW_AlleyGround",
       "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_alley_ground_tile_1797513452073.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/nw_alley_ground_tile_1797513452073.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_AlleyGround.png",
       "width": 1024,
       "height": 1024,

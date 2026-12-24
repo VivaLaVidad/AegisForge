@@ -161,7 +161,7 @@ def ensure_editor_world_phase13_upgraded() -> bool:
             cam.set_actor_location(unreal.Vector(0.0, 960.0, 210.0), False, False)
             cam.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-4.0, yaw=-90.0), False)
             if hasattr(cam, "camera_component") and cam.camera_component:
-                cam.camera_component.set_field_of_view(46.0)
+                cam.camera_component.set_field_of_view(56.0)
 
         # Layer 0: Full-Bleed Moonlit Deep Mountain Temple Courtyard Backdrop
         _spawn_plane(
@@ -284,7 +284,8 @@ class Phase13Liaozhai25DStageManager:
         self.audio_cache: dict[str, Any] = {}
         self.amb_comp: Any = None
 
-        self.hero_base_pos = (-212.0, 0.0, 128.0)
+        spawn = ((getattr(runtime, "level_spec", None) or {}).get("player_spawn") or {}).get("position")
+        self.hero_base_pos = tuple(float(spawn[k]) for k in ("x", "y", "z")) if spawn else (-212.0, 0.0, 128.0)
         self.hero_state: dict[str, Any] = {"state": "IDLE", "timer": 0.0, "hit_flash": 0.0}
         self.enemy_slots: dict[int, dict[str, Any]] = {}
         self.active_foxfire_fx: dict[str, Any] | None = None
@@ -356,7 +357,8 @@ class Phase13Liaozhai25DStageManager:
             if num_rows is not None:
                 mid.set_scalar_parameter_value("NumRows", float(num_rows))
             if hit_flash is not None:
-                mid.set_scalar_parameter_value("HitFlash", float(max(0.0, min(1.0, hit_flash))))
+                # Phase D4: Subtle translucent hit highlight (max 0.18) keeping full Song-ink facial & silk line art crisp!
+                mid.set_scalar_parameter_value("HitFlash", float(max(0.0, min(0.18, hit_flash))))
             if aura_intensity is not None:
                 mid.set_scalar_parameter_value("AuraIntensity", float(max(0.0, aura_intensity)))
             if alpha_scale is not None:
@@ -423,6 +425,77 @@ class Phase13Liaozhai25DStageManager:
         })
         return played
 
+    def sync_backdrop_full_bleed(self, viewport_w: float = 0.0, viewport_h: float = 0.0) -> None:
+        """Dynamically scale and center the 2.5D Gongbi backdrop plane to 100% full-bleed cover the camera frustum.
+
+        Never saves the .umap on disk; runs purely in-memory at PIE start and whenever viewport size changes.
+        """
+        cam = getattr(self.rt, "cam_actor", None)
+        if cam is None:
+            return
+        pc = getattr(self.rt, "pc", None)
+        if (viewport_w <= 0.0 or viewport_h <= 0.0) and pc is not None:
+            try:
+                vw, vh = pc.get_viewport_size()
+                viewport_w, viewport_h = float(vw), float(vh)
+            except Exception:
+                pass
+        if viewport_w <= 0.0 or viewport_h <= 0.0:
+            viewport_w, viewport_h = 1600.0, 900.0
+        vp_key = (int(round(viewport_w)), int(round(viewport_h)))
+        if getattr(self, "_last_backdrop_vp", None) == vp_key:
+            return
+        self._last_backdrop_vp = vp_key
+
+        try:
+            cam_loc = cam.get_actor_location()
+            cam_rot = cam.get_actor_rotation()
+            fov_deg = 56.0
+            if hasattr(cam, "camera_component") and cam.camera_component:
+                try:
+                    cam.camera_component.set_editor_property("constrain_aspect_ratio", False)
+                except Exception:
+                    pass
+                try:
+                    fov_deg = float(cam.camera_component.get_editor_property("field_of_view") or 56.0)
+                except Exception:
+                    fov_deg = 56.0
+
+            aspect = max(1.0, float(viewport_w) / max(1.0, float(viewport_h)))
+            half_hfov = math.radians(max(20.0, min(110.0, fov_deg)) * 0.5)
+            pitch_rad = math.radians(float(getattr(cam_rot, "pitch", -4.0)))
+
+            bg_targets = []
+            p13_bg = self.acts.get("P13_BG_DeepMountain")
+            if p13_bg is not None:
+                bg_targets.append((p13_bg, -340.0))
+            for legacy_name in ("BG_LiaozhaiLanruoTemple", "BG_LanruoCourtyardWall"):
+                legacy_act = getattr(self.rt, "actors", {}).get(legacy_name)
+                if legacy_act is not None and legacy_act is not p13_bg:
+                    bg_targets.append((legacy_act, -480.0))
+
+            for bg_act, default_y in bg_targets:
+                bl = bg_act.get_actor_location()
+                bg_y = float(bl.y) if abs(float(bl.y)) > 10.0 else default_y
+                dist = max(400.0, abs(float(cam_loc.y) - bg_y))
+                w_vis = 2.0 * dist * math.tan(half_hfov)
+                h_vis = w_vis / aspect
+                # Maintain natural 16:9 artwork aspect (Cover crop + 1.24x overscan margin so edges NEVER show!)
+                overscan = 1.24
+                cover_w = max(w_vis, h_vis * (16.0 / 9.0)) * overscan
+                cover_h = cover_w * (9.0 / 16.0)
+                sx = cover_w / 100.0
+                sy = cover_h / 100.0
+                # Center vertically along the camera forward ray intersecting plane y = bg_y
+                center_z = float(cam_loc.z) + dist * math.tan(pitch_rad)
+                bg_act.set_actor_location(unreal.Vector(float(cam_loc.x), bg_y, center_z), False, False)
+                bg_act.set_actor_scale3d(unreal.Vector(sx, sy, 1.0))
+            unreal.log(
+                f"[D3_BACKDROP_FULL_BLEED] vp={vp_key[0]}x{vp_key[1]} aspect={aspect:.3f} fov={fov_deg:.1f} targets={len(bg_targets)}"
+            )
+        except Exception as exc:
+            unreal.log_warning(f"[D3_BACKDROP_FULL_BLEED] warn: {exc}")
+
     def setup_camera_and_stage(self) -> None:
         if self.world is None:
             return
@@ -430,14 +503,20 @@ class Phase13Liaozhai25DStageManager:
         cam = getattr(self.rt, "cam_actor", None)
         if cam is not None:
             try:
-                cam_loc = unreal.Vector(0.0, 960.0, 210.0)
+                cam_loc = unreal.Vector(30.0, 1250.0, 270.0)
                 cam.set_actor_location(cam_loc, False, False)
                 cam.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-4.0, yaw=-90.0), False)
                 if hasattr(cam, "camera_component") and cam.camera_component:
-                    cam.camera_component.set_field_of_view(46.0)
+                    cam.camera_component.set_field_of_view(56.0)
+                    try:
+                        cam.camera_component.set_editor_property("constrain_aspect_ratio", False)
+                    except Exception:
+                        pass
                 self.rt.cam_base_loc = cam_loc
             except Exception:
                 pass
+        self._last_backdrop_vp = None
+        self.sync_backdrop_full_bleed()
         self.rt.hero_base_loc = unreal.Vector(*self.hero_base_pos)
         if self.hero_actor is not None:
             try:
@@ -522,6 +601,12 @@ class Phase13Liaozhai25DStageManager:
         for idx, enm in enumerate(enemies):
             slot = int(enm["slot"])
             pos, sh_pos, sc = slot_layouts[idx % len(slot_layouts)]
+            spawns = (getattr(self.rt, "level_spec", None) or {}).get("enemy_spawns", [])
+            if slot < len(spawns):
+                spawn = spawns[slot].get("position")
+                if spawn:
+                    pos = tuple(float(spawn[k]) for k in ("x", "y", "z"))
+                    sh_pos = (pos[0], pos[1], sh_pos[2])
             nm = str(enm.get("name", ""))
             is_boss = ("BOSS" in nm) or ("黑山" in nm)
             if is_boss:
@@ -945,6 +1030,7 @@ class Phase13Liaozhai25DStageManager:
 
     def tick(self, dt: float) -> None:
         t_now = float(getattr(self.rt, "elapsed_time", 0.0))
+        self.sync_backdrop_full_bleed()
 
         # 1. Animate Gongbi Hero (breathing + lunge dash + shield aura + HitFlash recoil)
         if self.hero_actor is not None:

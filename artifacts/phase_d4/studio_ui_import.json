@@ -1,0 +1,348 @@
+{
+  "count": 57,
+  "imported": [
+    {
+      "asset": "/Game/UI/StudioInk/T_CardArt_FeatherMask",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_CardFrame_Earth",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_CardFrame_Fire",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_CardFrame_Metal",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_CardFrame_Water",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_CardFrame_Wood",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Attack_Sword",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Burn_Flame",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Deck_Discard",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Deck_Draw",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Draw_Scroll",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Map_Boss",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Map_Combat",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Map_Elite",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Map_Event",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Map_Forge",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Map_Shop",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Nav_Audio",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Nav_Bag",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Nav_Map",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Poise_Broken",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Poise_Full",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Relic_Socket",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Shield_Buckler",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Skill_Anvil",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Skill_Forge",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Skill_Judge",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Skill_Shift",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Skill_Swap",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_Icon_Skill_Thunder",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Bar_HP_Fill",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Bar_Shield_Fill",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Btn_EndTurn_Seal",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Btn_Lacquer_Disabled",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Btn_Lacquer_Hover",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Btn_Lacquer_Idle",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Btn_Lacquer_ReadyGlow",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_EnemyPlaque_Scroll",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Energy_Orb_Sculpted",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Keycap_BronzeSeal",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Map_NodeRing_Active",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Map_NodeRing_Cleared",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Map_ScrollBackdrop",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_SwordSlot_LockedSeal",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_SwordSlot_Socket",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_SwordTotem_Backdrop",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_Tooltip_Scroll",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_TopBar_InkFade",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_WuXing_Astrolabe_Base",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_UI_WuXing_NodeGlow",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_VFX_Earth_BaguaWall",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_VFX_Fire_InkPillar",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_VFX_Metal_CrossSlash",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_VFX_Ultimate_InkFlash",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_VFX_Water_TidalArc_A",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_VFX_Water_TidalArc_B",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    },
+    {
+      "asset": "/Game/UI/StudioInk/T_VFX_Wood_JadeVines",
+      "compression_settings": "<TextureCompressionSettings.TC_EDITOR_ICON: 7>",
+      "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+      "srgb": true
+    }
+  ],
+  "errors": []
+}

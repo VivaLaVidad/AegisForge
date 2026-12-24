@@ -1,0 +1,12 @@
+{
+  "source": "nvidia-smi 1s sampling",
+  "frames": 17040,
+  "duration_sec": 285.50034269999014,
+  "avg_fps": 59.68469193014593,
+  "p50_frame_ms": 16.669000033289194,
+  "p95_frame_ms": 17.219000030308962,
+  "sample_count": 379,
+  "baseline_vram_mb": 0,
+  "peak_vram_mb": 877,
+  "avg_vram_mb": 824.94
+}

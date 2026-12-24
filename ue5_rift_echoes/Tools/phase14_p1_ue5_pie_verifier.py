@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-os.environ["AEGISFORGE_RELEASE_CHANNEL"] = "phase14"
+os.environ["AEGISFORGE_RELEASE_CHANNEL"] = "phase15"
 
 import unreal
 from aegis_tools import phase13_liaozhai_25d_stage, rift_table_game
@@ -28,9 +28,9 @@ from aegis_tools import phase13_liaozhai_25d_stage, rift_table_game
 MAP_PATH = "/Game/RiftTable/Maps/L_LanruoCourtyard_VS"
 PROJECT_DIR = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())).resolve()
 UE_SHOT_DIR = PROJECT_DIR / "Saved" / "Screenshots" / "WindowsEditor"
-P1_DIR = PROJECT_DIR.parent / "artifacts" / "phase14" / "p1"
+P1_DIR = PROJECT_DIR.parent / "artifacts" / "phase15"
 SHOT_OUT_DIR = P1_DIR / "screenshots"
-EVIDENCE_OUT = P1_DIR / "phase14_p1_ue5_pie_evidence.json"
+EVIDENCE_OUT = P1_DIR / "phase15_ue5_pie_evidence.json"
 
 _HANDLE: Any = None
 _ST: dict[str, Any] = {
@@ -256,7 +256,7 @@ def _tick(delta: float) -> None:
 
     if st == "DONE":
         ok = (
-            _ST["checks"].get("active_release_id") == "rel_p14_balanced_wuxing_v1"
+            _ST["checks"].get("active_release_id") == "rel_p15_product_quality_candidate_v1"
             and _ST["checks"].get("event_xiaoqian_hp_cost") == 12
             and _ST["checks"].get("shop_real_upgrade_delta") == 1
             and len(_ST["shots"]) >= 6

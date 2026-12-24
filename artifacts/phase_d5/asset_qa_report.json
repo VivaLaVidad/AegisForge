@@ -1,0 +1,628 @@
+{
+  "generated_at_utc": "2026-12-24T11:07:57.597230+00:00",
+  "zero_llm_deterministic": true,
+  "scanned_dir": "ue5_rift_echoes/RawAssets/UI/StudioInk",
+  "summary": {
+    "total_assets": 57,
+    "passed_assets": 57,
+    "failed_assets": 0,
+    "pass_rate": 1.0,
+    "max_white_halo_ratio": 0.0103,
+    "max_neon_oversat_ratio": 0.0,
+    "synthetic_defect_interception_rate": 1.0,
+    "all_passed": true
+  },
+  "synthetic_defect_selftest": {
+    "total_defects": 4,
+    "caught_defects": 4,
+    "interception_rate": 1.0,
+    "all_caught": true,
+    "cases": [
+      {
+        "case": "synthetic_white_halo.png",
+        "expected_rule": "ALPHA_WHITE_HALO",
+        "caught": true,
+        "violations": [
+          "ALPHA_WHITE_HALO:1.000>0.18"
+        ]
+      },
+      {
+        "case": "synthetic_fully_transparent.png",
+        "expected_rule": "FULLY_TRANSPARENT",
+        "caught": true,
+        "violations": [
+          "FULLY_TRANSPARENT"
+        ]
+      },
+      {
+        "case": "synthetic_bad_dims.png",
+        "expected_rule": "NON_STANDARD_DIM_MULTIPLE",
+        "caught": true,
+        "violations": [
+          "NON_STANDARD_DIM_MULTIPLE:137x91"
+        ]
+      },
+      {
+        "case": "synthetic_neon_gamut.png",
+        "expected_rule": "NEON_GAMUT_POLLUTION",
+        "caught": true,
+        "violations": [
+          "NEON_GAMUT_POLLUTION:1.000>0.16"
+        ]
+      }
+    ]
+  },
+  "failed_items": [],
+  "assets": [
+    {
+      "asset": "T_CardArt_FeatherMask.png",
+      "width": 512,
+      "height": 768,
+      "visible_ratio": 0.5352,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_CardFrame_Earth.png",
+      "width": 512,
+      "height": 768,
+      "visible_ratio": 0.5466,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_CardFrame_Fire.png",
+      "width": 512,
+      "height": 768,
+      "visible_ratio": 0.5466,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_CardFrame_Metal.png",
+      "width": 512,
+      "height": 768,
+      "visible_ratio": 0.5466,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_CardFrame_Water.png",
+      "width": 512,
+      "height": 768,
+      "visible_ratio": 0.5466,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_CardFrame_Wood.png",
+      "width": 512,
+      "height": 768,
+      "visible_ratio": 0.5466,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Attack_Sword.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.1534,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Burn_Flame.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.278,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Deck_Discard.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.3304,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Deck_Draw.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.3304,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Draw_Scroll.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.4631,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Map_Boss.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.668,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Map_Combat.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.668,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Map_Elite.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.668,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Map_Event.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.668,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Map_Forge.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.668,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Map_Shop.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.668,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Nav_Audio.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.1605,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Nav_Bag.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.285,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Nav_Map.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.405,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Poise_Broken.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.2379,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Poise_Full.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.5765,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Relic_Socket.png",
+      "width": 256,
+      "height": 64,
+      "visible_ratio": 0.9139,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Shield_Buckler.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.4246,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Skill_Anvil.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.2294,
+      "white_halo_ratio": 0.0103,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Skill_Forge.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.3442,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Skill_Judge.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.33,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Skill_Shift.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.2026,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Skill_Swap.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.1622,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_Icon_Skill_Thunder.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.129,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Bar_HP_Fill.png",
+      "width": 256,
+      "height": 32,
+      "visible_ratio": 1.0,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Bar_Shield_Fill.png",
+      "width": 256,
+      "height": 32,
+      "visible_ratio": 1.0,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Btn_EndTurn_Seal.png",
+      "width": 384,
+      "height": 112,
+      "visible_ratio": 0.9769,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Btn_Lacquer_Disabled.png",
+      "width": 384,
+      "height": 96,
+      "visible_ratio": 0.9731,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Btn_Lacquer_Hover.png",
+      "width": 384,
+      "height": 96,
+      "visible_ratio": 0.9731,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Btn_Lacquer_Idle.png",
+      "width": 384,
+      "height": 96,
+      "visible_ratio": 0.9731,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Btn_Lacquer_ReadyGlow.png",
+      "width": 384,
+      "height": 96,
+      "visible_ratio": 0.9731,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_EnemyPlaque_Scroll.png",
+      "width": 512,
+      "height": 128,
+      "visible_ratio": 0.9671,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Energy_Orb_Sculpted.png",
+      "width": 256,
+      "height": 256,
+      "visible_ratio": 0.7559,
+      "white_halo_ratio": 0.0036,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Keycap_BronzeSeal.png",
+      "width": 128,
+      "height": 128,
+      "visible_ratio": 0.7559,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Map_NodeRing_Active.png",
+      "width": 256,
+      "height": 256,
+      "visible_ratio": 0.4526,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Map_NodeRing_Cleared.png",
+      "width": 256,
+      "height": 256,
+      "visible_ratio": 0.126,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Map_ScrollBackdrop.png",
+      "width": 1024,
+      "height": 576,
+      "visible_ratio": 0.9587,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_SwordSlot_LockedSeal.png",
+      "width": 256,
+      "height": 96,
+      "visible_ratio": 0.9274,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_SwordSlot_Socket.png",
+      "width": 256,
+      "height": 96,
+      "visible_ratio": 0.9238,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_SwordTotem_Backdrop.png",
+      "width": 256,
+      "height": 512,
+      "visible_ratio": 0.9719,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_Tooltip_Scroll.png",
+      "width": 512,
+      "height": 256,
+      "visible_ratio": 0.9517,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_TopBar_InkFade.png",
+      "width": 1024,
+      "height": 128,
+      "visible_ratio": 0.9141,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_WuXing_Astrolabe_Base.png",
+      "width": 512,
+      "height": 512,
+      "visible_ratio": 0.7135,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_UI_WuXing_NodeGlow.png",
+      "width": 256,
+      "height": 256,
+      "visible_ratio": 0.4972,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_VFX_Earth_BaguaWall.png",
+      "width": 512,
+      "height": 512,
+      "visible_ratio": 0.4684,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_VFX_Fire_InkPillar.png",
+      "width": 512,
+      "height": 512,
+      "visible_ratio": 0.5341,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_VFX_Metal_CrossSlash.png",
+      "width": 512,
+      "height": 512,
+      "visible_ratio": 0.1942,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_VFX_Ultimate_InkFlash.png",
+      "width": 512,
+      "height": 512,
+      "visible_ratio": 0.4506,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_VFX_Water_TidalArc_A.png",
+      "width": 512,
+      "height": 512,
+      "visible_ratio": 0.4882,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_VFX_Water_TidalArc_B.png",
+      "width": 512,
+      "height": 512,
+      "visible_ratio": 0.075,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    },
+    {
+      "asset": "T_VFX_Wood_JadeVines.png",
+      "width": 512,
+      "height": 512,
+      "visible_ratio": 0.1487,
+      "white_halo_ratio": 0.0,
+      "neon_oversat_ratio": 0.0,
+      "violations": [],
+      "passed": true
+    }
+  ]
+}

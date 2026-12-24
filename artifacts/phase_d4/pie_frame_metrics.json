@@ -1,0 +1,8 @@
+{
+  "samples": 922,
+  "avg_fps": 57.15,
+  "avg_frame_ms": 17.497,
+  "p50_frame_ms": 16.669,
+  "p95_frame_ms": 17.136,
+  "sampling_sec": 16.13
+}

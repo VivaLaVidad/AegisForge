@@ -33,7 +33,7 @@ def _make_nw_runtime():
         was_input_key_just_pressed=lambda k: False,
         is_input_key_down=lambda k: False,
     )
-    return NightWatchRuntime(pc)
+    return NightWatchRuntime(pc, release_id="nw_rel_v1_lantern_wraith")
 
 
 def test_p5_01_cross_game_metrics_and_action_validator_fault_interception() -> None:
@@ -64,7 +64,7 @@ def test_p5_02_nightwatch_realtime_controls_dodge_iframes_and_lantern_skill() ->
     assert nw.perform_dodge() is True
     assert nw.invuln_timer > 0.0
     hp0 = nw.hp
-    nw._damage_hero(20, "test_proj")
+    nw._damage_player(20, "test_proj")
     assert nw.hp == hp0
 
     # Spirit Lantern AoE skill clears nearby projectiles & stuns nearby enemies

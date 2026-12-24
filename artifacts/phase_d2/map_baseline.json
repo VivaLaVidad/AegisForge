@@ -1,0 +1,8 @@
+{
+  "map": "ue5_rift_echoes/Content/RiftTable/Maps/L_LanruoCourtyard_VS.umap",
+  "size_bytes": 241038,
+  "sha256": "576e57e18cce6ba05672dbb6a31baa669bc9883092abfadb48b057bc8905760e",
+  "basis": "Phase D5.2 开工前只读核验：用户在 2026-12-24 19:01:10 亲测关闭 UE 5.9 时写入同体积(241,038B)包头元数据，按零破坏原则保留磁盘资产并以此锁定 Phase D5.2 全流程零漂移。详见 artifacts/phase_d5/map_hash_audit.md。",
+  "historical_report": "artifacts/phase3_playable_vertical_slice/ue5_scene_build_report.json",
+  "previous_sha256": "48f302286b259cce9425ab236d21d56d86e1a862c2ca9867bc9e334edf520c71"
+}

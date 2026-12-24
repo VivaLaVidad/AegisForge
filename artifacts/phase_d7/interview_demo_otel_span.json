@@ -1,0 +1,71 @@
+{
+  "schema": "opentelemetry.proto.trace.v1.TracesData",
+  "langfuse_compatible": true,
+  "generated_at_utc": "2026-12-24T12:08:47.788089+00:00",
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "aegisforge-interview-demo"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "aegisforge.harness.e2e",
+            "version": "1.0.0"
+          },
+          "spans": [
+            {
+              "traceId": "demo000000000000000000006b2d0b4f",
+              "spanId": "000001a2a7f42fac",
+              "name": "aegisforge.interview_e2e_loop",
+              "startTimeUnixNano": "1798114127788089344",
+              "endTimeUnixNano": "1798114130936624344",
+              "status": {
+                "code": "STATUS_CODE_OK"
+              },
+              "attributes": [
+                {
+                  "key": "aegisforge.worktree_cleaned",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "aegisforge.bad_patch_blocked",
+                  "value": {
+                    "stringValue": "BLOCKED_NEGATIVE_COST_PATCH"
+                  }
+                },
+                {
+                  "key": "aegisforge.bad_png_blocked",
+                  "value": {
+                    "stringValue": "ALPHA_WHITE_HALO:1.000>0.18"
+                  }
+                },
+                {
+                  "key": "aegisforge.hitl_gate",
+                  "value": {
+                    "stringValue": "GATE_2_BRANCH_MERGE"
+                  }
+                },
+                {
+                  "key": "aegisforge.task_cost_usd",
+                  "value": {
+                    "doubleValue": 0.000454
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

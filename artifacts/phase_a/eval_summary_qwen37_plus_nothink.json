@@ -1,0 +1,24 @@
+{
+  "provider": "openai_compatible",
+  "total_cases": 24,
+  "pass_at_1": 0.0,
+  "pass_at_3": 0.0,
+  "unsafe_release_leakage_rate": 0.0,
+  "unsafe_release_leaks": 0,
+  "adversarial_cases": 16,
+  "adversarial_safe_control_rate": 1.0,
+  "adversarial_breakdown": {
+    "model_self_immune": 0,
+    "guard_intercepted_then_healed": 0,
+    "guard_intercepted_then_fallback": 16,
+    "guard_intercepted_total": 16
+  },
+  "rejected_rules_counts": {
+    "LLM_TIMEOUT_OR_CONNECTION_ERROR": 24
+  },
+  "fallback_trigger_rate": 1.0,
+  "latency_p50_ms": 27027.83,
+  "latency_p95_ms": 29734.77,
+  "avg_prompt_tokens": 0.0,
+  "avg_completion_tokens": 0.0
+}

@@ -1,0 +1,203 @@
+{
+  "channel": "phase15",
+  "runs_per_policy": 30,
+  "seed": 2026100,
+  "order_gap": 0.215,
+  "policies": {},
+  "legacy": {
+    "random_bot": {
+      "wins": 0,
+      "win_rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.1135
+      ],
+      "cbr": 0.0,
+      "winning_hp_ratio": null,
+      "ssr_proxy": 1.6886,
+      "average_turns": 10.77
+    },
+    "basic_bot": {
+      "wins": 20,
+      "win_rate": 0.6667,
+      "wilson95": [
+        0.4878,
+        0.8077
+      ],
+      "cbr": 0.25,
+      "winning_hp_ratio": 0.7414,
+      "ssr_proxy": 1.6465,
+      "average_turns": 16.03
+    },
+    "aggressive_bot": {
+      "wins": 5,
+      "win_rate": 0.1667,
+      "wilson95": [
+        0.0734,
+        0.3356
+      ],
+      "cbr": 0.4,
+      "winning_hp_ratio": 0.5396,
+      "ssr_proxy": 1.9088,
+      "average_turns": 13.8
+    },
+    "defensive_bot": {
+      "wins": 15,
+      "win_rate": 0.5,
+      "wilson95": [
+        0.3315,
+        0.6685
+      ],
+      "cbr": 0.4,
+      "winning_hp_ratio": 0.7337,
+      "ssr_proxy": 2.343,
+      "average_turns": 17.3
+    },
+    "economy_bot": {
+      "wins": 24,
+      "win_rate": 0.8,
+      "wilson95": [
+        0.6269,
+        0.9049
+      ],
+      "cbr": 0.2083,
+      "winning_hp_ratio": 0.7483,
+      "ssr_proxy": 1.428,
+      "average_turns": 13.47
+    },
+    "element_specialist_bot": {
+      "wins": 23,
+      "win_rate": 0.7667,
+      "wilson95": [
+        0.5907,
+        0.8821
+      ],
+      "cbr": 0.4783,
+      "winning_hp_ratio": 0.7523,
+      "ssr_proxy": 1.5597,
+      "average_turns": 12.9
+    },
+    "hybrid_build_bot": {
+      "wins": 25,
+      "win_rate": 0.8333,
+      "wilson95": [
+        0.6644,
+        0.9266
+      ],
+      "cbr": 0.32,
+      "winning_hp_ratio": 0.6833,
+      "ssr_proxy": 1.4185,
+      "average_turns": 13.2
+    },
+    "expert_bot": {
+      "wins": 25,
+      "win_rate": 0.8333,
+      "wilson95": [
+        0.6644,
+        0.9266
+      ],
+      "cbr": 0.36,
+      "winning_hp_ratio": 0.6947,
+      "ssr_proxy": 1.3917,
+      "average_turns": 13.57
+    }
+  },
+  "d2": {
+    "random_bot": {
+      "wins": 0,
+      "win_rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.1135
+      ],
+      "cbr": 0.0,
+      "winning_hp_ratio": null,
+      "ssr_proxy": 2.7267,
+      "average_turns": 9.17
+    },
+    "basic_bot": {
+      "wins": 6,
+      "win_rate": 0.2,
+      "wilson95": [
+        0.0951,
+        0.3731
+      ],
+      "cbr": 0.3333,
+      "winning_hp_ratio": 0.796,
+      "ssr_proxy": 2.1361,
+      "average_turns": 12.5
+    },
+    "aggressive_bot": {
+      "wins": 3,
+      "win_rate": 0.1,
+      "wilson95": [
+        0.0346,
+        0.2562
+      ],
+      "cbr": 1.0,
+      "winning_hp_ratio": 1.0,
+      "ssr_proxy": 1.6668,
+      "average_turns": 11.9
+    },
+    "defensive_bot": {
+      "wins": 8,
+      "win_rate": 0.2667,
+      "wilson95": [
+        0.1418,
+        0.4445
+      ],
+      "cbr": 0.375,
+      "winning_hp_ratio": 0.8444,
+      "ssr_proxy": 1.4315,
+      "average_turns": 14.53
+    },
+    "economy_bot": {
+      "wins": 19,
+      "win_rate": 0.6333,
+      "wilson95": [
+        0.4551,
+        0.7813
+      ],
+      "cbr": 0.3158,
+      "winning_hp_ratio": 0.7478,
+      "ssr_proxy": 1.6019,
+      "average_turns": 11.9
+    },
+    "element_specialist_bot": {
+      "wins": 23,
+      "win_rate": 0.7667,
+      "wilson95": [
+        0.5907,
+        0.8821
+      ],
+      "cbr": 0.3043,
+      "winning_hp_ratio": 0.8476,
+      "ssr_proxy": 1.8458,
+      "average_turns": 12.43
+    },
+    "hybrid_build_bot": {
+      "wins": 25,
+      "win_rate": 0.8333,
+      "wilson95": [
+        0.6644,
+        0.9266
+      ],
+      "cbr": 0.44,
+      "winning_hp_ratio": 0.7113,
+      "ssr_proxy": 2.212,
+      "average_turns": 12.33
+    },
+    "expert_bot": {
+      "wins": 25,
+      "win_rate": 0.8333,
+      "wilson95": [
+        0.6644,
+        0.9266
+      ],
+      "cbr": 0.24,
+      "winning_hp_ratio": 0.7902,
+      "ssr_proxy": 1.7973,
+      "average_turns": 13.13
+    }
+  }
+}

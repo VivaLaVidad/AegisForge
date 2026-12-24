@@ -28,8 +28,11 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-REPO_ROOT = Path(r"D:\Workspace\AegisForge")
-BRAIN_DIR = Path(r"C:\Users\29771\.gemini\antigravity\brain\462a5335-25ff-4371-9f6a-bbb0a6c38998")
+import os
+REPO_ROOT = Path(__file__).resolve().parents[2]
+BRAIN_DIR = Path(
+    os.environ.get("AEGISFORGE_EXTERNAL_ASSET_DIR", str(Path.home() / ".gemini" / "antigravity" / "brain"))
+)
 RAW_OUT = REPO_ROOT / "ue5_rift_echoes" / "RawAssets" / "Phase13_FoxSpirit"
 STRIPS_DIR = RAW_OUT / "RawStrips"
 ART_DIR = REPO_ROOT / "artifacts" / "phase13"

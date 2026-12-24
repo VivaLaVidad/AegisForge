@@ -1,0 +1,83 @@
+{
+  "url": "http://127.0.0.1:8765/monitor",
+  "otel_export_status": 200,
+  "otel_spans_exported": 141,
+  "kpi_fun_text": "H=0.8785 · OG=0.2207",
+  "kpi_fun_sub_text": "SSR=1.5452 · CBR=0.381",
+  "cross_page_metrics_identical": true,
+  "rejected_zero_bar_width_px": 0,
+  "failure_cases_badge_count": "10",
+  "gates_ue_60_of_60_visible": true,
+  "gates_png_57_of_57_visible": true,
+  "gates_gamebench_split_visible": true,
+  "gates_security_10_of_10_visible": true,
+  "gamebench_api_available": true,
+  "gates_zero_hit_unit_tested_badges": 7,
+  "ssim_case_id_max_lines": 1,
+  "h_norm_present": true,
+  "runs_breakdown_sub": "(Unique Runs = 24)",
+  "runs_breakdown_sum": 24,
+  "runs_breakdown_equals_24": true,
+  "compact_header_geom": {
+    "badge_rect": {
+      "x": 374,
+      "y": 8,
+      "w": 214,
+      "h": 21
+    },
+    "select_rect": {
+      "x": 211,
+      "y": 35,
+      "w": 155,
+      "h": 34
+    },
+    "live_height": 21,
+    "overlap_area_px": 0,
+    "badge_visible": true
+  },
+  "compact_header_zero_overlap": true,
+  "console_errors": [],
+  "page_errors": [],
+  "http_errors": [],
+  "visited_views": [
+    {
+      "view": "brain",
+      "visible": true,
+      "text_chars": 6122
+    },
+    {
+      "view": "balance",
+      "visible": true,
+      "text_chars": 3437
+    },
+    {
+      "view": "gates",
+      "visible": true,
+      "text_chars": 3119
+    },
+    {
+      "view": "releases",
+      "visible": true,
+      "text_chars": 809
+    },
+    {
+      "view": "evolution",
+      "visible": true,
+      "text_chars": 2355
+    },
+    {
+      "view": "failures",
+      "visible": true,
+      "text_chars": 2691
+    }
+  ],
+  "compact_mode_toggled": true,
+  "mock_residuals_found": [],
+  "screenshots": {
+    "live": "D:\\Workspace\\AegisForge\\artifacts\\phase_d5\\screenshots\\monitor_live_verified.png",
+    "compact": "D:\\Workspace\\AegisForge\\artifacts\\phase_d5\\screenshots\\monitor_demo_compact.png",
+    "balance_heatmap": "D:\\Workspace\\AegisForge\\artifacts\\phase_d5\\screenshots\\monitor_balance_heatmap.png",
+    "quality_gates": "D:\\Workspace\\AegisForge\\artifacts\\phase_d5\\screenshots\\monitor_quality_gates.png"
+  },
+  "all_checks_passed": true
+}

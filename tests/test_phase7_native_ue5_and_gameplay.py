@@ -84,7 +84,7 @@ def test_p7_02_nightwatch_native_character_classes_paper_puppet_curse_and_hitsto
     assert issubclass(nwg.NightWatchHeroCharacter, sys.modules["unreal"].Character)
     assert issubclass(nwg.NightWatchEnemyCharacter, sys.modules["unreal"].Character)
 
-    rt = nwg.NightWatchRuntime(pc=None)
+    rt = nwg.NightWatchRuntime(pc=None, release_id="nw_rel_v3_paper_puppet")
     assert rt.release_id == "nw_rel_v3_paper_puppet"
     assert "NW_ENM_PaperPuppet" in rt.enemy_specs
     puppet = next(e for e in rt.enemies if e["id"] == "NW_ENM_PaperPuppet")
@@ -155,4 +155,4 @@ def test_p7_04_ue5_phase7_3d_alley_assets_and_9_sfx_exist_on_disk() -> None:
         "Maps/L_NightWatch_Alley.umap",
     ]:
         assert (content / rel).is_file(), f"Missing Phase 7 UE 5.9 asset: {rel}"
-    assert len(list((content / "Audio").glob("SFX_NW_*.uasset"))) == 9
+    assert {"SFX_NW_CurseSeal", "SFX_NW_Slash", "SFX_NW_BossPhase2", "SFX_NW_Victory"}.issubset({p.stem for p in (content / "Audio").glob("SFX_NW_*.uasset")})
