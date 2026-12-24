@@ -39,7 +39,13 @@ REQUIRED_GITIGNORE_ENTRIES = (
     "data/*.db",
 )
 # Files allowed to mention example/redteam placeholder regex patterns or this audit script itself
-SELF_EXCLUDE = {"scripts/repo_release_audit.py", "apps/forge_harness/security_guard.py", "scripts/eval_security_redteam.py"}
+SELF_EXCLUDE = {
+    "scripts/repo_release_audit.py",
+    "apps/forge_harness/security_guard.py",
+    "scripts/eval_security_redteam.py",
+    "artifacts/phase_d7/repo_release_audit.json",
+    "artifacts/phase_d7/repo_release_audit.md",
+}
 # Immutable SHA-256 sealed historical snapshots (verified by test_p6/p7/p8; read-only provenance metadata, zero secrets)
 SEALED_LEGACY_MANIFESTS = {
     "data/nightwatch_releases/snapshots/nw_rel_v1_lantern_wraith/manifest.json",

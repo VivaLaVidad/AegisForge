@@ -15,7 +15,7 @@
 - `ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/aegis_tools/rift_table_game.py` — Native UE 5.9 PIE game & HUD runtime.
 - `ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/aegis_tools/rift_game/presentation.py` — Responsive 16:9 card/plaque layout & semantic phrase wrapping.
 - `ue5_rift_echoes/Content/RiftTable/Maps/L_LanruoCourtyard_VS.umap` — Main playable vertical-slice map.
-- `failure_cases/` — 5 real postmortem cases (`FC-001`..`FC-005`) backed by logs/traces.
+- `failure_cases/` — 10 real postmortem cases (`FC-001`..`FC-010`) backed by logs/traces.
 
 ## 3. Four Non-Negotiable Redlines
 1. **Zero-C++ & Deferred Renderer**: Never add C++ plugins (no Spine C++, no third-party C++ MCP forks) and never switch UE 5.9 to Forward Renderer.

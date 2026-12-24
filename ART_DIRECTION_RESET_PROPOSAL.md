@@ -98,7 +98,7 @@
    - GPU：`NVIDIA GeForce RTX 3060 Laptop GPU`（6144 MiB VRAM，当前空闲 ~3909 MiB）；内存 `15.2 GB`。
    - 已安装：`Unreal Engine 5.9`（含 `Paper2D`、`NiagaraToolsets`、`LiveDebugViewMcp`、`MCPClientToolset`）、`Python 3.12`、`Git`、`Node.js`。
    - 未安装：`Blender`、`ComfyUI`、`Ollama`、`ffmpeg`。
-   - MCP 与插件现状：`C:\Users\29771\.gemini\config\mcp_config.json` 为空（尚未挂载任何外部 MCP Server）；Marketplace 暂无官方 Blender/UE/ComfyUI 插件，后续通过项目级 `.agents/skills/` + 标准 MCP Server（如 `blender-mcp` / UE5.9 Remote Control & MCP）接入最干净。
+   - MCP 与插件现状：`<USER_HOME>\.gemini\config\mcp_config.json` 为空（尚未挂载任何外部 MCP Server）；Marketplace 暂无官方 Blender/UE/ComfyUI 插件，后续通过项目级 `.agents/skills/` + 标准 MCP Server（如 `blender-mcp` / UE5.9 Remote Control & MCP）接入最干净。
 2. **当前 Antigravity 账号可用能力与分工建议**（不虚构未验证的模型额度）：
    - **当前已验证可用**：高推理多模态 **Gemini** 模型（适合担任**美术总监 & 独立视觉审核**——支持直接 `read_file` 审查概念图、贴图与实机截图）、轻快执行模型（适合代码/脚本/管线工程）、内置 **`image-generator`（Nano Banana 图像生成子代理）**（实测可生成高质量工笔/版画/3D 概念板，偶尔高峰期会返回 HTTP 503 需错峰）。
    - **未验证/需你在设置面板确认的模型**：Claude Opus / Claude Sonnet（若你的 Antigravity 账号已开通，可切换用于复杂 Blender Python / UE C++ 工程；本轮未越权假设已开通）。
