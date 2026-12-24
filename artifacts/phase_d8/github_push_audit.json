@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-24T16:48:41.491117+00:00",
-  "total_push_candidate_files": 1643,
-  "total_size_mb": 798.57,
+  "generated_at_utc": "2026-12-24T16:55:59.094671+00:00",
+  "total_push_candidate_files": 1647,
+  "total_size_mb": 822.52,
   "top15_largest_files": [
     {
       "path": "assets/generated/phase_d2_audio/bgm_map_explore.wav",
@@ -17,6 +17,11 @@
       "path": "assets/generated/phase_d2_audio/bgm_boss_heishan.wav",
       "size_bytes": 23019634,
       "size_mb": 21.953
+    },
+    {
+      "path": "artifacts/phase_d8/demos/demo_ue5_live_gameplay.mp4",
+      "size_bytes": 22715530,
+      "size_mb": 21.663
     },
     {
       "path": "ue5_rift_echoes/Content/Audio/BGM/bgm_map_explore.uasset",
@@ -72,18 +77,13 @@
       "path": "ue5_rift_echoes/RawAssets/Fonts/RiftChinese.ttf",
       "size_bytes": 9753388,
       "size_mb": 9.302
-    },
-    {
-      "path": "ue5_rift_echoes/RawAssets/Audio/BGM_LanruoTemple.wav",
-      "size_bytes": 5644844,
-      "size_mb": 5.383
     }
   ],
   "gt50mb_warning_count": 0,
   "gt50mb_warnings": [],
   "gt95mb_blocker_count": 0,
   "gt95mb_blockers": [],
-  "markdown_links_checked": 48,
+  "markdown_links_checked": 52,
   "markdown_images_checked": 6,
   "broken_links_count": 0,
   "broken_links": [],

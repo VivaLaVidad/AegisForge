@@ -11,7 +11,11 @@
 
 ---
 
-## 一、实机画面与企业级看板效果（真实 16:9 UE 5.9 PIE & Playwright 无头实拍）
+## 一、实机画面、演示视频与企业级看板效果（真实 16:9 UE 5.9 PIE & Playwright 实拍）
+
+> **GitHub 实机演示视频直达（已做 H.264 Web 优化，点击 `View raw` 即可播放/下载）**：
+> - **UE 5.9 实机游玩录屏**：[`artifacts/phase_d8/demos/demo_ue5_live_gameplay.mp4`](artifacts/phase_d8/demos/demo_ue5_live_gameplay.mp4)
+> - **Brain Monitor 6 视图实时监控台录屏**：[`artifacts/phase_d8/demos/demo_brain_monitor_walkthrough.mp4`](artifacts/phase_d8/demos/demo_brain_monitor_walkthrough.mp4)（总索引：[`artifacts/phase_d8/demos/README.md`](artifacts/phase_d8/demos/README.md)）
 
 | 战斗终结演出 · 剑胚四相与黑山老妖锁槽 | 水系沧澜怒涛 4× 水墨打击特效 |
 | :---: | :---: |
@@ -112,7 +116,7 @@ python scripts/run_guarded_cmd.py --tag pytest_all -- python -m pytest tests/ -q
 ---
 
 ## 五、当前透明边界与开源卫生
-- **`HUMAN_PLAYTESTED = NOT_VERIFIED`**：尚未录入 3 人及以上真实玩家外部盲测记录（录满后执行 `python scripts/finalize_after_playtest.py` 可一键更新徽章、重拍看板并完成全仓复检）。
+- **`HUMAN_PLAYTESTED = NOT_VERIFIED`**：尚未录入 3 人及以上真实玩家外部盲测记录（录满后执行 `python scripts/finalize_after_playtest.py` 可一键更新徽章、重拍看板并完成全仓复检）；同时已提供 4 份显式标注性质的模拟玩家体验诊断基线 [`docs/playtest/SYNTHETIC_PLAYTEST_RECORDS.md`](docs/playtest/SYNTHETIC_PLAYTEST_RECORDS.md)（`SP-001`–`SP-004`，严格不与真人盲测混算）。
 - **开源脱敏与推仓预检**：[`artifacts/phase_d7/repo_release_audit.md`](artifacts/phase_d7/repo_release_audit.md)（明文密钥 `0`、活跃个人路径 `0`、`.env` 未入库）· [`artifacts/phase_d8/github_push_audit.md`](artifacts/phase_d8/github_push_audit.md)（零超限大文件、首页零裂图零死链）· 代码许可 [`LICENSE`](LICENSE)（MIT，美术与音频版权边界详见 [`docs/ASSET_COPYRIGHT_COMPLIANCE.md`](docs/ASSET_COPYRIGHT_COMPLIANCE.md)）。
 - **面试与录屏作战包**：[`docs/interview_kit/METRICS_SINGLE_SOURCE_CHEATSHEET.md`](docs/interview_kit/METRICS_SINGLE_SOURCE_CHEATSHEET.md) · [`docs/interview_kit/DEMO_90S_AND_12MIN_RUNBOOK.md`](docs/interview_kit/DEMO_90S_AND_12MIN_RUNBOOK.md)。
 - **Win64 Shipping `.exe` 运行边界**：当前零 C++ 模式依赖 UE 5.9 `PythonScriptPlugin`（`UncookedOnly`），详见 [`artifacts/phase_d4/packaging_audit.md`](artifacts/phase_d4/packaging_audit.md)；通过 `dist/Launch_WuXing_Demo.bat` 提供开箱即用 16:9 试玩交付。

@@ -1,6 +1,6 @@
 # AegisForge GitHub 开源推仓预检与零裂图审计报告
 
-- **审计时间**: `2026-12-24T16:48:41.491117+00:00` | **待推仓/已跟踪文件总数**: `1643`（总计 `798.57 MB`）
+- **审计时间**: `2026-12-24T16:55:59.094671+00:00` | **待推仓/已跟踪文件总数**: `1647`（总计 `822.52 MB`）
 - **总体裁决**: **`PASS · 可安全公开推送至 GitHub`**
 
 ## 一、核心红线核查表
@@ -9,7 +9,7 @@
 | :--- | :---: | :---: | :---: |
 | `> 95 MB` GitHub 拒推大文件 | **`0`** | `0` | PASS |
 | `> 50 MB` GitHub 警告大文件 | **`0`** | 提示关注 | PASS |
-| `README.md` & `failure_cases/README.md` 本地链接/图片检查 | **`48`** 条（图片 `6` 张） | 全部存在 | PASS |
+| `README.md` & `failure_cases/README.md` 本地链接/图片检查 | **`52`** 条（图片 `6` 张） | 全部存在 | PASS |
 | 死链/缺失文件数 | **`0`** | `0` | PASS |
 | 被 `.gitignore` 误屏蔽的首页图片/链接 | **`0`** | `0` | PASS |
 | 根目录 `LICENSE` (MIT + 资产版权声明) | **`True`** | `True` | PASS |
@@ -22,18 +22,18 @@
 | 1 | `33.143` | `assets/generated/phase_d2_audio/bgm_map_explore.wav` |
 | 2 | `28.973` | `assets/generated/phase_d2_audio/bgm_combat_wuxing.wav` |
 | 3 | `21.953` | `assets/generated/phase_d2_audio/bgm_boss_heishan.wav` |
-| 4 | `21.285` | `ue5_rift_echoes/Content/Audio/BGM/bgm_map_explore.uasset` |
-| 5 | `20.027` | `ue5_rift_echoes/Content/Characters/Mannequins/Textures/Manny/T_Manny_02_BN.uasset` |
-| 6 | `19.532` | `ue5_rift_echoes/Content/Audio/BGM/bgm_combat_wuxing.uasset` |
-| 7 | `16.267` | `ue5_rift_echoes/Content/Characters/Mannequins/Rigs/CR_Mannequin_Body.uasset` |
-| 8 | `15.500` | `ue5_rift_echoes/Content/Characters/Mannequins/Meshes/SKM_Quinn_Simple.uasset` |
-| 9 | `15.092` | `ue5_rift_echoes/Content/Characters/Mannequins/Meshes/SKM_Manny_Simple.uasset` |
-| 10 | `14.196` | `ue5_rift_echoes/Content/Audio/BGM/bgm_boss_heishan.uasset` |
-| 11 | `11.243` | `ue5_rift_echoes/Content/Fonts/F_KaiD2.uasset` |
-| 12 | `11.157` | `ue5_rift_echoes/Content/Fonts/F_SongD2.uasset` |
-| 13 | `9.303` | `ue5_rift_echoes/Content/RiftTable/Fonts/FF_RiftChinese.uasset` |
-| 14 | `9.302` | `ue5_rift_echoes/RawAssets/Fonts/RiftChinese.ttf` |
-| 15 | `5.383` | `ue5_rift_echoes/RawAssets/Audio/BGM_LanruoTemple.wav` |
+| 4 | `21.663` | `artifacts/phase_d8/demos/demo_ue5_live_gameplay.mp4` |
+| 5 | `21.285` | `ue5_rift_echoes/Content/Audio/BGM/bgm_map_explore.uasset` |
+| 6 | `20.027` | `ue5_rift_echoes/Content/Characters/Mannequins/Textures/Manny/T_Manny_02_BN.uasset` |
+| 7 | `19.532` | `ue5_rift_echoes/Content/Audio/BGM/bgm_combat_wuxing.uasset` |
+| 8 | `16.267` | `ue5_rift_echoes/Content/Characters/Mannequins/Rigs/CR_Mannequin_Body.uasset` |
+| 9 | `15.500` | `ue5_rift_echoes/Content/Characters/Mannequins/Meshes/SKM_Quinn_Simple.uasset` |
+| 10 | `15.092` | `ue5_rift_echoes/Content/Characters/Mannequins/Meshes/SKM_Manny_Simple.uasset` |
+| 11 | `14.196` | `ue5_rift_echoes/Content/Audio/BGM/bgm_boss_heishan.uasset` |
+| 12 | `11.243` | `ue5_rift_echoes/Content/Fonts/F_KaiD2.uasset` |
+| 13 | `11.157` | `ue5_rift_echoes/Content/Fonts/F_SongD2.uasset` |
+| 14 | `9.303` | `ue5_rift_echoes/Content/RiftTable/Fonts/FF_RiftChinese.uasset` |
+| 15 | `9.302` | `ue5_rift_echoes/RawAssets/Fonts/RiftChinese.ttf` |
 
 ## 三、只读人工安全推仓与封版打标命令单（绝不自动执行）
 
