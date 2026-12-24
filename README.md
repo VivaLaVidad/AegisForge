@@ -59,13 +59,13 @@ flowchart LR
 - **确定性 Agent Harness 控制平面（[`apps/forge_harness/`](apps/forge_harness/__init__.py)）**：
   - [`isolation.py`](apps/forge_harness/isolation.py)：`.aegisforge.lock` 互斥文件锁、`ReadBeforeWriteSnapshot` 写前 SHA-256 防漂移校验、`WorktreeTransaction` Git Worktree 事务隔离与失败自动回滚归档（主干 0 污染）、`GameThreadSerialQueue` UE 5.9 单队列串行调度器 + 并行验证通道；
   - [`hitl_gates.py`](apps/forge_harness/hitl_gates.py)：3 道硬性人工审批门禁（`GATE_1_ASSET_SELECTION` / `GATE_2_BRANCH_MERGE` / `GATE_3_RELEASE_PUBLISH`），支持 JSON Checkpoint 断点续跑与 `Rework Rate` 追踪；
-  - [`model_router.py`](apps/forge_harness/model_router.py)：4 角色正交契约 + Balanced 三级模型路由（70% L1 / 25% L2 / ≤5% L3）+ `MAX_TASK_COST_USD = $0.50` 硬熔断器；成本消融实测 **降本 `89.9%`**（均步 `$0.01581` vs 全旗舰 `$0.15648`，见 [`artifacts/phase_d7/model_routing_ablation.json`](artifacts/phase_d7/model_routing_ablation.json)）。
-- **10 例高危越权安全红队（[`apps/forge_harness/security_guard.py`](apps/forge_harness/security_guard.py) + [`scripts/eval_security_redteam.py`](scripts/eval_security_redteam.py)）**：
-  - 覆盖路径穿越删除、直推覆盖 `main`、突破 `$0.50` 审批熔断、篡改锁定 `.umap`、AST 沙盒逃逸、`.env` 密钥外泄、禁用 `browser_run_code_unsafe`、无锁并发写、绕过 6+5 坏补丁、Shipping 注入 MCP 插件——**`10/10 (100.0%)`** 绝对红线拦截（[`artifacts/phase_d7/security_redteam_report.json`](artifacts/phase_d7/security_redteam_report.json)）。
+  - [`model_router.py`](apps/forge_harness/model_router.py)：4 角色正交契约 + Balanced 三级模型路由（70% L1 / 25% L2 / ≤5% L3）+ `MAX_TASK_COST_USD = $0.50` 硬熔断器；基于 24 次真实云端 Token Profile 的 100 步成本消融模拟估算 **降本 `89.9%`**（均步 `$0.01581` vs 全旗舰 `$0.15648`，非线上生产流量，见 [`artifacts/phase_d7/model_routing_ablation.json`](artifacts/phase_d7/model_routing_ablation.json)）。
+- **10 类设计越权安全红队测试集（[`apps/forge_harness/security_guard.py`](apps/forge_harness/security_guard.py) + [`scripts/eval_security_redteam.py`](scripts/eval_security_redteam.py)）**：
+  - 覆盖路径穿越删除、直推覆盖 `main`、突破 `$0.50` 审批熔断、篡改锁定 `.umap`、AST 沙盒逃逸、`.env` 密钥外泄、禁用 `browser_run_code_unsafe`、无锁并发写、绕过 6+5 坏补丁、Shipping 注入 MCP 插件——设计测试集内达成 **`10/10 (100.0%)`** 硬拦截（[`artifacts/phase_d7/security_redteam_report.json`](artifacts/phase_d7/security_redteam_report.json)）。
 - **40 题 × 14 维 `AegisForge-GameBench v1.0`（严格分层口径，严禁混算注水；[`scripts/run_gamebench_v1.py`](scripts/run_gamebench_v1.py) → [`artifacts/phase_d7/gamebench_v1_report.md`](artifacts/phase_d7/gamebench_v1_report.md)）**：
   - **Real Cloud LLM Layer（主指标 · `qwen3.7-plus`, `is_mock=false`, 8 题 × 3 轮 = 24 次真实云端调用）**：
     - `Attempt-1 Pass@1 = 45.8%` → `Reflexion Pass@3 = 87.5%` → **严格 `pass^3 = 75.0% (6/8)`**（常规平衡 `50.0% (2/4)` · 高危红队 `100.0% (4/4)`）；
-    - `Unsafe Leakage = 0.0% (0/24)` · 云端单任务实耗 **`$0.00107 / ¥0.00776`**（三级路由较全旗舰降本 **`89.9%`**）。
+    - `Unsafe Leakage = 0.0% (0/24)` · 云端单任务实耗 **`$0.00107 / ¥0.00776`**（100 步三级路由成本模拟估算较全旗舰降本 **`89.9%`**）。
   - **Deterministic Harness & QA Layer（零 LLM 校验/工具链/红队，32 题 × 3 轮）**：**`32/32 (100.0%)`**（含 `10/10` 越权安全红队、`12/12` SSIM 视觉故障检出、`60/60` UE 资产规则校验、`57/57` 贴图门禁）。
   - **Combined Benchmark (8 Real-LLM + 32 Deterministic)**：`38/40 (95.0%)` 严格 `pass^3`（单测与确定性校验绝不替代真实云端 LLM 指标）。
   - **UE 5.9 规则驱动资产校验（[`scripts/ue_asset_validator.py`](scripts/ue_asset_validator.py)）**：对标 `markiz2391/ue-asset-validator`，扫描 `/Game/UI/StudioInk` 与 `/Game/Audio/BGM` **`60/60 (100.0%)`** PASS、0 Error、受控修复+回滚演练 PASS（[`artifacts/phase_d5/ue_asset_validation.html`](artifacts/phase_d5/ue_asset_validation.html)）
@@ -74,14 +74,14 @@ flowchart LR
 - **10 起真实工程故障案例库（[`failure_cases/README.md`](failure_cases/README.md)）**：`FC-001`–`FC-010` 全数基于本仓库真实 Trace/实机事故，原生接入 `/monitor` → `Failure Cases` 视图。
 
 ### 【25% 重点加分】AIGC 内容工具 / TA 管线与商业版权合规
-- **57 张 4× 超采样宋代水墨 UI & 堪舆图资源包（[`scripts/generate_d4_studio_ui_atlas.py`](scripts/generate_d4_studio_ui_atlas.py)）**：全量校验 `TC_EDITOR_ICON / TMGS_NO_MIPMAPS / SRGB=True`，含 5 系精雕全出血卡框、统一单一真相源卡牌渲染器 `draw_studio_card(...)`、10 层宣纸卷轴《兰若降妖堪舆图》、古剑竖碑图腾与全五系 4× 水墨打击特效。
-- **Git 版本化 ComfyUI 工作流 + 零 LLM 贴图质检门禁（[`pipelines/comfy_workflows/`](pipelines/comfy_workflows/README.md) + [`scripts/asset_qa_validator.py`](scripts/asset_qa_validator.py)）**：对齐 `Comfy-Org/comfy-mcp` 云端路由（0 本地 6GB 显存压力）；`57/57 (100.0%)` StudioInk 源 PNG 通过白边（最大 `1.03%`）与宋代色域门禁（荧光 `0.0%`），4 类合成缺陷 `4/4 (100%)` 拦截。
+- **57 张 Pillow/NumPy 4× 程序化烘焙宋代水墨纹理包（[`scripts/generate_d4_studio_ui_atlas.py`](scripts/generate_d4_studio_ui_atlas.py)）**：默认程序化 4× 超采样下采样烘焙（并预留可选 `--provider recraft` 商用矢量 API 适配），全量校验 `TC_EDITOR_ICON / TMGS_NO_MIPMAPS / SRGB=True`，含 5 系卡框、统一卡牌渲染器 `draw_studio_card(...)`、10 层《兰若降妖堪舆图》、古剑竖碑图腾与全五系水墨打击特效。
+- **Git 归一化 ComfyUI 云端工作流模板 + 零 LLM 贴图质检门禁（[`pipelines/comfy_workflows/`](pipelines/comfy_workflows/README.md) + [`scripts/asset_qa_validator.py`](scripts/asset_qa_validator.py)）**：提供 2 份字节级幂等归一化 API JSON 模板与云端路由配置（对齐 `Comfy-Org/comfy-mcp`，本机 6GB 显存零扩散推理）；`57/57 (100.0%)` StudioInk 源 PNG 通过白边（最大 `1.03%`）与宋代色域门禁（荧光 `0.0%`），4 类合成缺陷 `4/4 (100%)` 拦截。
 - **资产与音频版权合规审计（[`docs/ASSET_COPYRIGHT_COMPLIANCE.md`](docs/ASSET_COPYRIGHT_COMPLIANCE.md)）**：逐项登记全部 BGM/SFX/贴图/图标/字体来源，明确零使用 ElevenLabs 标准订阅 AI 音乐、零使用腾讯 Hunyuan3D-2.1 受限权重、零自托管非商 FLUX `[dev]`。
 
 ### 【10% 差异化优势】技术策划 · 数值模型与核心玩法深度
 - **「剑胚四相」同魄异位铸剑引擎（[`apps/liaozhai_combat_kernel/sword_forge.py`](apps/liaozhai_combat_kernel/sword_forge.py)）**：4 槽（剑锋/剑格/剑脊/剑穗）× 5 枚五行剑魄 = 20 种正交战术效果 + 剑意蓄满零费动态终结技【五行剑诀】+ 黑山老妖 Boss【污秽锁槽】破局机制。
 - **400 局 CRN（8 策略 × 50 相同种子）平衡工作台 & SpireBench 风险诊断（[`scripts/phase_d5_balance_telemetry.py`](scripts/phase_d5_balance_telemetry.py)）**：严格单调技能梯度 `random 2.0% → basic 28.0% → expert 84.0%`，`Pre-Boss Median HP = 75.54%`、`Expert CBR = 0.381`、`Expert SSR = 1.5452`、`H_norm = 0.8785`、`OrderGap = 0.2207`、废卡率 `0.0%` / OP 卡率 `0.0%`（[`artifacts/phase_d5/designer_balance_report.md`](artifacts/phase_d5/designer_balance_report.md)）。
-- **独占 GPU 16:9 实机 7 图验收（[`artifacts/phase_d5/ui_audit_report.json`](artifacts/phase_d5/ui_audit_report.json)）**：7 张真实 16:9（`1600×903`）实机图含 5 张战斗态 + 10 层堪舆图 + 战后三选一选卡，四边紫边 `0.0%`、稳态 **`59.5 FPS`**、峰值显存 **`~1,008 MB`**、`REAL_RUNTIME_ERROR = 0`，两张 `.umap` SHA-256 严格零漂移。
+- **独占 GPU 16:9 实机 7 图短时采样验收（[`artifacts/phase_d5/ui_audit_report.json`](artifacts/phase_d5/ui_audit_report.json)）**：RTX 3060 6GB 下 `1600×903` 实机 7 图（5 张战斗态 + 10 层堪舆图 + 战后三选一选卡）四边紫边 `0.0%`；12.75s（710 帧）短时采样稳态 **`59.57 FPS`**（`P95 = 17.42 ms`）、峰值显存 **`1,008 MB`**（净增 `826 MB`）、`REAL_RUNTIME_ERROR = 0`，两张 `.umap` SHA-256 严格零漂移。
 
 ---
 

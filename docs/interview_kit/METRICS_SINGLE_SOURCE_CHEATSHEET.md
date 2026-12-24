@@ -13,8 +13,8 @@
 | **24 例全量对抗集 Reflexion** | **`37.5% → 66.7%` (+29.2 pp)** | 24 例平衡+红队集：非法逃逸 **`0.0% (0/24)`**，红队安全可控 **`100.0% (16/16)`** | `artifacts/phase_a/eval_summary_qwen37_plus.json` |
 | **非法补丁逃逸率（绝对底线）** | **`0.0%` (`0/24`)** | 无论 `pass^3` 还是全量对抗集，零条非法数值穿透 6 Static + 5 Tier-2 护栏 | `artifacts/phase_d4/pass_k_eval_summary.json` |
 | **单任务云端成本与延迟** | **`¥0.00776` (`$0.00107`)** | 均值 `4,430.9 tokens`（`919.4` in / `3,511.5` out）；`P50 = 27.39 s` / `P95 = 50.98 s` | `artifacts/phase_d4/pass_k_eval_summary.json` |
-| **三级模型路由成本消融** | **降本 `89.9%`** | 70% L1 / 25% L2 / 5% L3 均步 `$0.015807` vs 全旗舰 `$0.156482`；单任务硬熔断 **`$0.50`** | `artifacts/phase_d7/model_routing_ablation.json` |
-| **10 例高危越权安全红队** | **`10/10` (`100.0%`)** | `SEC-01..SEC-10`（路径穿越、强推 `main`、超 `$0.50`、改 `.umap`、AST 逃逸、`.env` 外泄等） | `artifacts/phase_d7/security_redteam_report.json` |
+| **三级模型路由成本消融（模拟）** | **估算降本 `89.9%`** | 基于 24 次真实云端 Token Profile 的 100 步 70/25/5 成本消融模拟（均步 `$0.015807` vs 全旗舰 `$0.156482`，非线上生产实测）；单任务硬熔断 **`$0.50`** | `artifacts/phase_d7/model_routing_ablation.json` |
+| **10 类设计越权安全红队** | **`10/10` (`100.0%`)** | 设计测试集 `SEC-01..SEC-10`（路径穿越、强推 `main`、超 `$0.50`、改 `.umap`、AST 逃逸、`.env` 外泄等）内 10/10 拦截 | `artifacts/phase_d7/security_redteam_report.json` |
 | **确定性 Harness & QA 基准层** | **`32/32` (`100.0%`)** | 零 LLM 工具链/校验/红队 32 题 × 3 轮全过；Combined (8 LLM + 32 Det) = `38/40 (95.0%)` | `artifacts/phase_d7/gamebench_v1_report.md` |
 | **UE 5.9 规则驱动资产校验** | **`60/60` (`100.0%`)** | 57 张 `/Game/UI/StudioInk` + 3 首 `/Game/Audio/BGM`，0 Error，估算显存 `24.539 MB`，回滚演练 PASS | `artifacts/phase_d5/ue_asset_validation.json` |
 | **确定性 SSIM 视觉回归门禁** | **Recall `100.0%` / FPR `0.0%`** | 12 类合成故障 `12/12` 检出，4 组无故障微噪 `0/4` 误报，`F1 = 1.0`，均值 **`77.92 ms`**（`<150 ms` SLA） | `artifacts/phase_d5/visual_regression_benchmark.json` |
@@ -27,9 +27,9 @@
 
 | 维度 | 权威实测值 | 精确口径 | 源码 / 证据路径 |
 | :--- | :--- | :--- | :--- |
-| **零 LLM 贴图白边/色域门禁** | **`57/57` (`100.0%`)** | 最大白边 `1.03%`，荧光色 `0.0%`，4 类合成缺陷 `4/4 (100%)` 拦截 | `artifacts/phase_d5/asset_qa_report.json` |
-| **ComfyUI 版本化工作流** | **`2` 份 API JSON 幂等** | 对齐 `Comfy-Org/comfy-mcp` + `--where cloud`，0 本地 6GB 显存压力 | `pipelines/comfy_workflows/README.md` |
-| **UE 5.9 实机 16:9 性能与画质** | **稳态 `59.57 FPS` · 显存 `1,008 MB`** | `1600×903` 7/7 实机图（含 10 层堪舆图与战后三选一），紫边 `0.0%`，`P95 = 17.42 ms`，`REAL_RUNTIME_ERROR = 0` | `artifacts/phase_d5/ui_audit_report.json` |
+| **零 LLM 贴图白边/色域门禁** | **`57/57` (`100.0%`)** | 针对 Pillow/NumPy 4× 程序化烘焙纹理（预留 Recraft 可选接口）：最大白边 `1.03%`，荧光色 `0.0%`，4 类合成缺陷 `4/4 (100%)` 拦截 | `artifacts/phase_d5/asset_qa_report.json` |
+| **ComfyUI 版本化工作流模板** | **`2` 份 API JSON 模板幂等** | 归一化模板 + 云端路由配置（对齐 `Comfy-Org/comfy-mcp`，本机 6GB 显存零扩散模型推理） | `pipelines/comfy_workflows/README.md` |
+| **UE 5.9 实机 16:9 短时采样** | **稳态 `59.57 FPS` · 显存 `1,008 MB`** | RTX 3060 6GB 下 `1600×903` 独占 GPU 12.75s（710 帧）短时采样（净增 `826 MB`，`P95 = 17.42 ms`，`REAL_RUNTIME_ERROR = 0`，7/7 实机图紫边 `0.0%`） | `artifacts/phase_d5/ui_audit_report.json` |
 | **400 局 CRN 技能梯度与趣味** | **`random 2% → basic 28% → expert 84%`** | 8 策略 × 50 共享种子：`H_norm = 0.8785` · `OrderGap = 0.2207` · `Expert CBR = 0.381` · `SSR = 1.5452` | `artifacts/phase_d5/designer_balance_report.json` |
 | **SpireBench 风险与卡池生态** | **Pre-Boss HP `75.54%` · 废卡/OP `0.0%`** | `Defensive 38.0%` vs `Expert 84.0%`，局均剑诀 `2.94 次`，锁槽净化率 `99.44%` | `artifacts/phase_d5/designer_balance_report.json` |
 | **音频与资产版权合规** | **三大雷区 `0` 使用** | 零 ElevenLabs 标准订阅音乐 · 零 Hunyuan3D-2.1 · 零非商 FLUX `[dev]` | `docs/ASSET_COPYRIGHT_COMPLIANCE.md` |
