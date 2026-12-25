@@ -23,7 +23,7 @@ import httpx
 from apps.forge_backend.agents.pact_forge_dsl import PactForgeCompiler, PactRelicDSL
 from apps.forge_backend.schemas.datatables import DataTableBundle
 
-FORGED_HISTORY_PATH = Path("D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/forged_cards_history.json")
+FORGED_HISTORY_PATH = Path(__file__).resolve().parents[3] / "ue5_rift_echoes" / "RawAssets" / "forged_cards_history.json"
 
 
 class PluggablePactLLMProvider:
