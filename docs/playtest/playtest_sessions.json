@@ -1,4 +1,32 @@
 {
   "schema_version": "playtest-v1",
-  "sessions": []
+  "sessions": [
+    {
+      "player_id": "P01",
+      "timestamp_utc": "2026-12-25T03:41:40.889345+00:00",
+      "max_layer_reached": 10,
+      "game_feel_score": 4,
+      "boss_clarity_score": 5,
+      "would_replay": true,
+      "notes": "破阵打击感不错"
+    },
+    {
+      "player_id": "P02",
+      "timestamp_utc": "2026-12-25T03:41:41.020715+00:00",
+      "max_layer_reached": 8,
+      "game_feel_score": 4,
+      "boss_clarity_score": 4,
+      "would_replay": true,
+      "notes": "堪舆图清晰，黑山锁槽有压迫感"
+    },
+    {
+      "player_id": "P03",
+      "timestamp_utc": "2026-12-25T03:41:42.240477+00:00",
+      "max_layer_reached": 10,
+      "game_feel_score": 5,
+      "boss_clarity_score": 5,
+      "would_replay": true,
+      "notes": "五行相生连携上手很快"
+    }
+  ]
 }

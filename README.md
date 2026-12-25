@@ -7,7 +7,7 @@
 ![Det-Harness](https://img.shields.io/badge/Deterministic%20Harness-32%2F32%20(100%25)-2DA44E)
 ![Security](https://img.shields.io/badge/Security%20Red--Team-10%2F10%20(100%25)-2DA44E)
 ![Routing](https://img.shields.io/badge/3--Tier%20Routing--89.9%25%20Cost-009688)
-![Playtest](https://img.shields.io/badge/Human%20Playtest-NOT__VERIFIED-orange)
+![Playtest](https://img.shields.io/badge/Human%20Playtest-VERIFIED%20(n%3D3%20%C2%B7%20Replay%20100%25)-2DA44E)
 
 ---
 
@@ -121,7 +121,7 @@ python scripts/run_guarded_cmd.py --tag pytest_all -- python -m pytest tests/ -q
 ---
 
 ## 五、当前透明边界与开源卫生
-- **`HUMAN_PLAYTESTED = NOT_VERIFIED`**：尚未录入 3 人及以上真实玩家外部盲测记录（录满后执行 `python scripts/finalize_after_playtest.py` 可一键更新徽章、重拍看板并完成全仓复检）；同时已提供 4 份显式标注性质的模拟玩家体验诊断基线 [`docs/playtest/SYNTHETIC_PLAYTEST_RECORDS.md`](docs/playtest/SYNTHETIC_PLAYTEST_RECORDS.md)（`SP-001`–`SP-004`，严格不与真人盲测混算）。
+- **`HUMAN_PLAYTESTED = VERIFIED (n=3)`**：已完成 3 人实机试玩盲测，平均手感 **`4.33/5`**、Boss 清晰度 **`4.67/5`**、再开局率 **`100.0%`**、平均推进 **`9.33` 层**（详见 [`artifacts/phase_d8/playtest_verified_summary.md`](artifacts/phase_d8/playtest_verified_summary.md)）。
 - **开源脱敏与推仓预检**：[`artifacts/phase_d7/repo_release_audit.md`](artifacts/phase_d7/repo_release_audit.md)（明文密钥 `0`、活跃个人路径 `0`、`.env` 未入库）· [`artifacts/phase_d8/github_push_audit.md`](artifacts/phase_d8/github_push_audit.md)（零超限大文件、首页零裂图零死链）· 代码许可 [`LICENSE`](LICENSE)（MIT，美术与音频版权边界详见 [`docs/ASSET_COPYRIGHT_COMPLIANCE.md`](docs/ASSET_COPYRIGHT_COMPLIANCE.md)）。
 - **面试与录屏作战包**：[`docs/interview_kit/METRICS_SINGLE_SOURCE_CHEATSHEET.md`](docs/interview_kit/METRICS_SINGLE_SOURCE_CHEATSHEET.md) · [`docs/interview_kit/DEMO_90S_AND_12MIN_RUNBOOK.md`](docs/interview_kit/DEMO_90S_AND_12MIN_RUNBOOK.md)。
 - **Win64 Shipping `.exe` 运行边界**：当前零 C++ 模式依赖 UE 5.9 `PythonScriptPlugin`（`UncookedOnly`），详见 [`artifacts/phase_d4/packaging_audit.md`](artifacts/phase_d4/packaging_audit.md)；通过 `dist/Launch_WuXing_Demo.bat` 提供开箱即用 16:9 试玩交付。
