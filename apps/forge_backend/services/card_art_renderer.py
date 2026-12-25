@@ -217,7 +217,7 @@ def _load_vfx_card_backdrop(element: str) -> Image.Image | None:
     }
     fname = key_map.get(element, "T_VFX_SlashMetal.png")
     if fname not in _VFX_ART_CACHE:
-        p = Path("D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt") / fname
+        p = Path(__file__).resolve().parents[3] / "ue5_rift_echoes" / "RawAssets" / "TabletopArt" / fname
         if p.is_file():
             try:
                 _VFX_ART_CACHE[fname] = Image.open(p).convert("RGBA")
