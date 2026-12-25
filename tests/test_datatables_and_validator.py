@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from apps.forge_backend.agents.config_validator import ConfigValidator
 from apps.forge_backend.schemas.datatables import DataTableBundle, RelicSynergyRow
 
-SEED_PATH = Path("D:/Workspace/AegisForge/data/seed_datatables/default_bundle.json")
+SEED_PATH = Path(__file__).resolve().parents[1] / "data" / "seed_datatables" / "default_bundle.json"
 
 
 def _load_seed() -> DataTableBundle:
