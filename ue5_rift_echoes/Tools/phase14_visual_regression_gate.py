@@ -339,13 +339,46 @@ def check_baseline() -> dict[str, Any]:
             if not cmp_res["passed"]:
                 violations.extend([f"VISUAL_REGRESSION[{skey}]: {f}" for f in cmp_res["failures"]])
 
-    # Verify read-only Git tag & backup branches still exist!
+    # Verify read-only Git tag & backup branches (or verified ancestor commits on fresh clones) exist!
     tag_commit = _git_output(["rev-list", "-n", "1", "visual-baseline-approved"])
     if not tag_commit:
-        violations.append("MISSING_GIT_TAG: visual-baseline-approved")
+        expected_d81 = manifest.get("verified_ancestors", {}).get("phase13_d81a44a", "")
+        if (
+            expected_d81
+            and subprocess.run(
+                ["git", "merge-base", "--is-ancestor", expected_d81, "HEAD"],
+                cwd=str(REPO_ROOT),
+                capture_output=True,
+                check=False,
+            ).returncode
+            == 0
+        ):
+            tag_commit = expected_d81
+        else:
+            violations.append("MISSING_GIT_TAG: visual-baseline-approved")
+    ancestor_map = {
+        "backup/phase12-b81e0b3": manifest.get("verified_ancestors", {}).get("phase12_b81e0b3", ""),
+        "backup/phase13-visual-baseline-d81a44a": manifest.get("verified_ancestors", {}).get("phase13_d81a44a", ""),
+    }
     for bname in manifest.get("backup_branches", []):
-        if not _git_output(["rev-parse", "--verify", f"refs/heads/{bname}"]):
-            violations.append(f"MISSING_BACKUP_BRANCH: {bname}")
+        has_ref = bool(
+            _git_output(["rev-parse", "--verify", f"refs/heads/{bname}"])
+            or _git_output(["rev-parse", "--verify", f"refs/remotes/origin/{bname}"])
+        )
+        if not has_ref:
+            anc_sha = ancestor_map.get(bname, "")
+            has_anc = bool(
+                anc_sha
+                and subprocess.run(
+                    ["git", "merge-base", "--is-ancestor", anc_sha, "HEAD"],
+                    cwd=str(REPO_ROOT),
+                    capture_output=True,
+                    check=False,
+                ).returncode
+                == 0
+            )
+            if not has_anc:
+                violations.append(f"MISSING_BACKUP_BRANCH: {bname}")
 
     report = {
         "gate_passed": len(violations) == 0,
