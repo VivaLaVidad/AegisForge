@@ -30,8 +30,9 @@ from apps.liaozhai_combat_kernel.resolver import (
     resolve_card_on_target,
 )
 
-SPRITE_QA_PATH = Path("D:/Workspace/AegisForge/data/aigc_sprite_qa_manifest.json")
-VFX_QA_PATH = Path("D:/Workspace/AegisForge/data/aigc_vfx_qa_manifest.json")
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+SPRITE_QA_PATH = _REPO_ROOT / "data" / "aigc_sprite_qa_manifest.json"
+VFX_QA_PATH = _REPO_ROOT / "data" / "aigc_vfx_qa_manifest.json"
 
 WX_SHENG = {k: v[0] for k, v in KERNEL_WX_SHENG.items()}
 WX_KE = {k: v[0] for k, v in KERNEL_WX_KE.items()}
