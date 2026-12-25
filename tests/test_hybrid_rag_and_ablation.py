@@ -14,8 +14,9 @@ from apps.forge_backend.rag.hybrid_retriever import GDDHybridRetriever
 from apps.forge_backend.rag.onnx_embedder import BGEOnnxCPUEmbedder, DeterministicHashEmbedder
 from eval_benchmarks.run_rag_ablation import evaluate_ablation
 
-DOCS_DIR = Path("D:/Workspace/AegisForge/docs_gdd")
-DATASET_15_PATH = Path("D:/Workspace/AegisForge/eval_benchmarks/dataset_rag_15.json")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DOCS_DIR = REPO_ROOT / "docs_gdd"
+DATASET_15_PATH = REPO_ROOT / "eval_benchmarks" / "dataset_rag_15.json"
 DATASET_15 = json.loads(DATASET_15_PATH.read_text(encoding="utf-8"))
 
 
