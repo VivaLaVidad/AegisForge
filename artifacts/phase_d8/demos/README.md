@@ -2,7 +2,6 @@
 
 ![AegisForge 核心亮点循环预览（UE 5.9 16:9 实机 PIE × Layer D+E 沙盒生效 × Brain Monitor 控制台）](aegisforge_highlights_preview.gif)
 
-> **90 秒有声一镜到底讲解视频（B 站 / 网盘直链预留）**：`[待填入 B 站 90s 有声讲解直链]`  
 > **GitHub 原生托管高清 MP4（点击文件名后点 `View raw` 即可播放/下载）**：
 > - [`demo_ue5_live_gameplay.mp4`](demo_ue5_live_gameplay.mp4) — UE 5.9 《聊斋志异·五行铸剑》16:9 实机战斗与战间闭环
 > - [`demo_brain_monitor_walkthrough.mp4`](demo_brain_monitor_walkthrough.mp4) — Brain Monitor 6 视图控制台（`qwen3.7-plus` Trace / 400 局 CRN / 12/12 SSIM / 10 起故障案例库）
@@ -37,4 +36,4 @@ python scripts/verify_ue5_layer_de_pie.py
 dist\Launch_WuXing_Demo.bat
 ```
 
-> 另见完整 12 分钟技术终面操作手册：[`docs/interview_kit/DEMO_90S_AND_12MIN_RUNBOOK.md`](../../../docs/interview_kit/DEMO_90S_AND_12MIN_RUNBOOK.md)。
+> 另见完整实机演示与全链路复现手册：[`docs/interview_kit/DEMO_90S_AND_12MIN_RUNBOOK.md`](../../../docs/interview_kit/DEMO_90S_AND_12MIN_RUNBOOK.md)。
