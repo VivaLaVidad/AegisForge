@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegisforge"
-version = "0.1.0"
-description = "AegisForge V2 (Rift Echoes): UE5 MCP Dual-Loop Tactical Chamber Roguelike Agent Runtime & R&D/QA Studio"
+version = "1.2.0"
+description = "AegisForge (Wu-Xing Sword Forge): UE 5.9 Deterministic AI Agent Harness, Editor Toolchain & Automated Evaluation Platform"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115,<1.0",
@@ -39,7 +39,7 @@ embeddings = [
   "tokenizers>=0.19",
   "safetensors>=0.4",
 ]
-# Not used by the core path yet; reserved for PG runs (docker-compose) and the official MCP SDK trial
+# Optional PostgreSQL / pgvector storage and official MCP SDK adapters
 postgres = [
   "psycopg[binary]>=3.2,<4.0",
   "pgvector>=0.3,<1.0",
@@ -48,7 +48,7 @@ postgres = [
 mcp-sdk = [
   "mcp>=1.2,<2.0",
 ]
-# Voice prototype (placeholder transcriber only); not part of the Copilot plan
+# Optional local voice ASR/VAD runtime dependencies
 voice = [
   "sherpa-onnx",
   "sounddevice",
