@@ -68,8 +68,9 @@ def test_p15_boss_learnable_3_turn_cycle():
     assert boss["intent_type"] == "MULTI_HIT"
 
 
-def test_p15_content_agent_ledger_verifies_143_assets():
-    out = REPO_ROOT / "artifacts" / "phase15" / "content_agent_ledger.json"
+def test_p15_content_agent_ledger_verifies_143_assets(tmp_path: Path):
+    # Isolate pytest output to tmp_path so running pytest never mutates tracked artifacts/phase15/content_agent_ledger.json
+    out = tmp_path / "content_agent_ledger.json"
     ledger = build_content_agent_ledger(out)
     assert ledger["status"] == "VERIFIED_INTACT"
     assert ledger["verified_intact_assets"] == 143

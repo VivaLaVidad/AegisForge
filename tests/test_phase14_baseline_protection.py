@@ -17,8 +17,10 @@ def _load_gate_module():
     return mod
 
 
-def test_p14_stage_a_visual_baseline_firewall_passes() -> None:
+def test_p14_stage_a_visual_baseline_firewall_passes(tmp_path: Path) -> None:
     gate = _load_gate_module()
+    # Isolate pytest output to tmp_path so running pytest never mutates tracked artifacts/phase14/visual_baseline/visual_regression_gate_last_run.json
+    gate.GATE_REPORT_PATH = tmp_path / "visual_regression_gate_last_run.json"
     rep = gate.check_baseline()
     assert rep["gate_passed"] is True, f"Visual Baseline Firewall Violations: {rep['violations']}"
     assert rep["checked_immutable_assets"] >= 100

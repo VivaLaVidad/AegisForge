@@ -1,0 +1,12 @@
+{
+  "active_release_id": "rel_sandbox_baseline_v0",
+  "content_version": "3.1.0-sandbox-baseline",
+  "schema_version": "liaozhai-game-data-v1",
+  "bundle_sha256": "730349a3212a637194792aad4e733a029c40157c45321b5811934fc5a8ec975c",
+  "manifest_sha256": "555688688aa8609abea5f059fd60cce0c3716ae7b5f50d06f6abddcfefdd28c0",
+  "switched_at": "2026-12-24T17:15:39.642970Z",
+  "switched_by": "cli-human-reviewer",
+  "previous_release_id": "rel_cand_ubl_20261224_171539_73b9eb",
+  "switch_reason": "End-to-end rollback drill verification",
+  "switch_type": "ROLLBACK"
+}

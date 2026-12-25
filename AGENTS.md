@@ -17,11 +17,13 @@
 - `ue5_rift_echoes/Content/RiftTable/Maps/L_LanruoCourtyard_VS.umap` — Main playable vertical-slice map.
 - `failure_cases/` — 10 real postmortem cases (`FC-001`..`FC-010`) backed by logs/traces.
 
-## 3. Four Non-Negotiable Redlines
-1. **Zero-C++ & Deferred Renderer**: Never add C++ plugins (no Spine C++, no third-party C++ MCP forks) and never switch UE 5.9 to Forward Renderer.
+## 3. Non-Negotiable Redlines
+1. **Zero-C++ & Deferred Renderer**: Never add C++ plugins and never switch UE 5.9 to Forward Renderer.
 2. **6GB VRAM Discipline**: Never run `pytest` in parallel with PIE GPU sampling; never deploy >6GB local 3D/diffusion weights.
-3. **Zero Dirty `.umap` Saves**: Never modify or save `.umap` during automated audits (`AEGISFORGE_PIE_AUDIT=1`). Verify SHA-256 before & after; never rewrite `map_baseline.json` to mask drift.
-4. **Zero Silent Failures & Zero Secret Leaks**: Never write `except: pass` on UI/audio/asset loads; read all API keys (`AEGISFORGE_LLM_API_KEY`, optional `RECRAFT_API_KEY`) strictly from `.env`. Never pass `enable_thinking: False` to `qwen3.7-plus`.
+3. **Protected Assets & Zero Dirty `.umap` Saves**: Never modify frozen `.umap` files, `resolver.py`, `sword_forge.py`, `data/releases/active_release.json`, `release_manager.py`, or `runtime_release_adapter.py` without explicit authorization; verify full SHA-256 before & after.
+4. **Evidence Truthfulness**: Never package offline CPython adapter tests as UE5 Runtime PASS, never package UE5 Layer C headless load as Layer D/E/F, never package Mock/Fake providers as Real Cloud LLM, and keep `HUMAN_PLAYTESTED = NOT_VERIFIED` until real participant logs exist.
+5. **Zero Silent Failures & Zero Secret Leaks**: Never write `except: pass` on UI/audio/asset/state loads; read API keys strictly from `.env`. Never commit/merge/push or run destructive git commands without explicit user approval.
+6. **Harness State & Budget Safety**: Ordinary entrypoints must never overwrite `UNKNOWN_PENDING_RECONCILIATION`; `BILLING_UNKNOWN_HELD` must never auto-release or auto-retry; CLI `run_unified_balance_loop.py` defaults to `--approval-mode pending`.
 
 ## 4. Standard Commands
 ```powershell

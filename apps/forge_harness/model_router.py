@@ -16,6 +16,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from apps.forge_harness.state_store import (
+    BudgetExceededError,
+    SQLiteHarnessStateStore,
+)
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ABLATION_OUT = REPO_ROOT / "artifacts" / "phase_d7" / "model_routing_ablation.json"
 PASS_K_SUMMARY = REPO_ROOT / "artifacts" / "phase_d4" / "pass_k_eval_summary.json"
@@ -90,22 +95,148 @@ TIER_SPECS: dict[str, ModelTierSpec] = {
 }
 
 
-class BudgetExceededError(RuntimeError):
-    """Raised immediately when a task exceeds the hard $0.50 USD cost circuit breaker."""
-
-
 class ThreeTierModelRouter:
-    """Balanced 70/25/5 3-tier model router with strict $0.50/task hard budget circuit breaker."""
+    """Balanced 70/25/5 3-tier model router with strict $0.50/task hard budget circuit breaker.
 
-    def __init__(self, max_task_cost_usd: float = MAX_TASK_COST_USD) -> None:
+    When attached to `SQLiteHarnessStateStore`, pre-call reservations and settlements execute
+    inside cross-process SQLite `BEGIN IMMEDIATE` transactions against BOTH task and global
+    budget scopes (eliminating in-memory multi-process ledger splits).
+    """
+
+    def __init__(
+        self,
+        max_task_cost_usd: float = MAX_TASK_COST_USD,
+        *,
+        state_store: SQLiteHarnessStateStore | None = None,
+        global_budget_limit_usd: float = 5.0,
+        global_scope_key: str = "global:default",
+        default_max_completion_tokens: int = 2048,
+    ) -> None:
         self.max_task_cost_usd = float(max_task_cost_usd)
+        self.state_store = state_store
+        self.global_budget_limit_usd = float(global_budget_limit_usd)
+        self.global_scope_key = str(global_scope_key)
+        self.default_max_completion_tokens = int(default_max_completion_tokens)
         self._task_spend_usd: dict[str, float] = {}
         self._ledger: list[dict[str, Any]] = []
+
+    @staticmethod
+    def estimate_prompt_tokens(messages: list[dict[str, str]]) -> int:
+        """Conservative prompt token upper-bound estimator (accounts for CJK UTF-8 density + framing)."""
+        total_chars = sum(len(str(m.get("content") or "")) + len(str(m.get("role") or "")) for m in messages)
+        return max(32, int(total_chars * 0.65) + 64)
 
     @staticmethod
     def estimate_cost_usd(tier: str, input_tokens: int, output_tokens: int) -> float:
         spec = TIER_SPECS[tier]
         return (input_tokens / 1000.0) * spec.input_usd_per_1k + (output_tokens / 1000.0) * spec.output_usd_per_1k
+
+    def reserve_before_call(
+        self,
+        *,
+        request_id: str,
+        execution_id: str,
+        attempt: int,
+        tier: str,
+        provider: str,
+        model: str,
+        billing_mode: str,
+        estimated_prompt_tokens: int,
+        max_completion_tokens: int | None = None,
+    ) -> dict[str, Any]:
+        """Atomically reserve worst-case call cost BEFORE invoking any LLM Provider."""
+        max_out = int(max_completion_tokens if max_completion_tokens is not None else self.default_max_completion_tokens)
+        worst_case_usd = self.estimate_cost_usd(tier, int(estimated_prompt_tokens), max_out)
+        if self.state_store is None:
+            cur_spend = self._task_spend_usd.get(request_id, 0.0)
+            if cur_spend + worst_case_usd > self.max_task_cost_usd + 1e-12:
+                raise BudgetExceededError(
+                    f"BUDGET_CIRCUIT_BREAKER: task={request_id} projected=${cur_spend + worst_case_usd:.5f} > limit=${self.max_task_cost_usd:.2f}"
+                )
+            return {
+                "reservation_id": f"mem_res_{request_id}_{attempt}",
+                "reserved_usd": round(worst_case_usd, 8),
+                "max_completion_tokens": max_out,
+                "status": "RESERVED",
+            }
+        return self.state_store.reserve_budget_before_call(
+            request_id=request_id,
+            execution_id=execution_id,
+            attempt=attempt,
+            task_scope_key=f"task:{request_id}",
+            global_scope_key=self.global_scope_key,
+            task_limit_usd=self.max_task_cost_usd,
+            global_limit_usd=self.global_budget_limit_usd,
+            billing_mode=billing_mode,
+            provider=provider,
+            model=model,
+            tier=tier,
+            estimated_prompt_tokens=estimated_prompt_tokens,
+            max_completion_tokens=max_out,
+            reserved_usd=worst_case_usd,
+        )
+
+    def settle_call(
+        self,
+        reservation_id: str,
+        *,
+        tier: str,
+        actual_prompt_tokens: int,
+        actual_completion_tokens: int,
+        usage_source: str = "PROVIDER_USAGE",
+        actor: str = "harness",
+    ) -> dict[str, Any]:
+        actual_usd = self.estimate_cost_usd(tier, int(actual_prompt_tokens), int(actual_completion_tokens))
+        if self.state_store is None:
+            return {"reservation_id": reservation_id, "actual_usd": round(actual_usd, 8), "status": "SETTLED", "overrun": False}
+        return self.state_store.settle_budget_reservation(
+            reservation_id,
+            actual_prompt_tokens=actual_prompt_tokens,
+            actual_completion_tokens=actual_completion_tokens,
+            actual_usd=actual_usd,
+            usage_source=usage_source,
+            actor=actor,
+        )
+
+    def release_call(
+        self,
+        reservation_id: str,
+        *,
+        error_code: str,
+        error_detail: str,
+        http_status: int | None = None,
+        actor: str = "harness",
+    ) -> dict[str, Any]:
+        if self.state_store is None:
+            return {"reservation_id": reservation_id, "status": "RELEASED"}
+        return self.state_store.release_budget_reservation(
+            reservation_id,
+            error_code=error_code,
+            error_detail=error_detail,
+            http_status=http_status,
+            actor=actor,
+        )
+
+    def mark_call_billing_unknown(
+        self,
+        reservation_id: str,
+        *,
+        error_code: str,
+        error_detail: str,
+        http_status: int | None = None,
+        usage_source: str = "UNAVAILABLE",
+        actor: str = "harness",
+    ) -> dict[str, Any]:
+        if self.state_store is None:
+            return {"reservation_id": reservation_id, "status": "BILLING_UNKNOWN_HELD"}
+        return self.state_store.mark_budget_unknown_held(
+            reservation_id,
+            error_code=error_code,
+            error_detail=error_detail,
+            http_status=http_status,
+            usage_source=usage_source,
+            actor=actor,
+        )
 
     def route(
         self,

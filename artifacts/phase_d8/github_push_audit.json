@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-24T16:55:59.094671+00:00",
-  "total_push_candidate_files": 1647,
-  "total_size_mb": 822.52,
+  "generated_at_utc": "2026-12-25T03:28:41.447265+00:00",
+  "total_push_candidate_files": 1717,
+  "total_size_mb": 823.36,
   "top15_largest_files": [
     {
       "path": "assets/generated/phase_d2_audio/bgm_map_explore.wav",
@@ -83,7 +83,7 @@
   "gt50mb_warnings": [],
   "gt95mb_blocker_count": 0,
   "gt95mb_blockers": [],
-  "markdown_links_checked": 52,
+  "markdown_links_checked": 56,
   "markdown_images_checked": 6,
   "broken_links_count": 0,
   "broken_links": [],
