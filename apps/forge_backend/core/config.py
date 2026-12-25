@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     art_style_preset: str = "handcrafted_clockwork_diorama"
     api_host: str = "127.0.0.1"
     api_port: int = 8080  # Isolated from UE 5.9 Native MCP (:8000) and Remote Control (:30010)
-    database_url: str = "sqlite+aiosqlite:///D:/Workspace/AegisForge/data/aegisforge_dev.db"
+    database_url: str = f"sqlite+aiosqlite:///{(Path(__file__).resolve().parents[3] / 'data' / 'aegisforge_dev.db').as_posix()}"
     jwt_secret: str = "aegisforge-dev-local-secret-change-in-prod-2026"
     jwt_expire_minutes: int = 240
     compute_mode: str = "A"
