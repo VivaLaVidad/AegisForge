@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "blocker_count": 0,
+  "warning_count": 9,
+  "copy_drift_count": 9,
+  "findings": [
+    {
+      "rule_id": "RULE_005_SHENG_MULTIPLIER_COPY_DRIFT",
+      "severity": "WARNING",
+      "entity_ref": "CARD_EmberSlash",
+      "message": "Card copy claims Wu Xing Sheng ×2, but resolver.py:194 implements ×1.65."
+    },
+    {
+      "rule_id": "RULE_005_SHENG_MULTIPLIER_COPY_DRIFT",
+      "severity": "WARNING",
+      "entity_ref": "CARD_LavaBurst",
+      "message": "Card copy claims Wu Xing Sheng ×2, but resolver.py:194 implements ×1.65."
+    },
+    {
+      "rule_id": "RULE_005_SHENG_MULTIPLIER_COPY_DRIFT",
+      "severity": "WARNING",
+      "entity_ref": "CARD_BronzeArc",
+      "message": "Card copy claims Wu Xing Sheng ×2, but resolver.py:194 implements ×1.65."
+    },
+    {
+      "rule_id": "RULE_005_SHENG_MULTIPLIER_COPY_DRIFT",
+      "severity": "WARNING",
+      "entity_ref": "CARD_Superconduct",
+      "message": "Card copy claims Wu Xing Sheng ×2, but resolver.py:194 implements ×1.65."
+    },
+    {
+      "rule_id": "RULE_005_SHENG_MULTIPLIER_COPY_DRIFT",
+      "severity": "WARNING",
+      "entity_ref": "CARD_FrostJar",
+      "message": "Card copy claims Wu Xing Sheng ×2, but resolver.py:194 implements ×1.65."
+    },
+    {
+      "rule_id": "RULE_005_SHENG_MULTIPLIER_COPY_DRIFT",
+      "severity": "WARNING",
+      "entity_ref": "CARD_ClockShield",
+      "message": "Card copy claims Wu Xing Sheng ×2, but resolver.py:194 implements ×1.65."
+    },
+    {
+      "rule_id": "RULE_005_SHENG_SIDEEFFECT_COPY_DRIFT",
+      "severity": "WARNING",
+      "entity_ref": "CARD_ClockShield",
+      "message": "Card copy claims 火生土 +10 盾, but resolver.py:203 grants +8 shield."
+    },
+    {
+      "rule_id": "RULE_005_SHENG_MULTIPLIER_COPY_DRIFT",
+      "severity": "WARNING",
+      "entity_ref": "CARD_AnvilTemper",
+      "message": "Card copy claims Wu Xing Sheng ×2, but resolver.py:194 implements ×1.65."
+    },
+    {
+      "rule_id": "RULE_005_SHENG_SIDEEFFECT_COPY_DRIFT",
+      "severity": "WARNING",
+      "entity_ref": "CARD_AnvilTemper",
+      "message": "Card copy claims 水生木 回8血, but resolver.py:211-212 grants +6 heal and +1 draw."
+    }
+  ]
+}

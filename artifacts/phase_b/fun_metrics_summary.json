@@ -1,0 +1,60 @@
+{
+  "release_channel": "phase15",
+  "samples_per_element": 50,
+  "expert_runs": 30,
+  "wuxing_5_element_stats": {
+    "WOOD": {
+      "runs": 50,
+      "wins": 37,
+      "win_rate": 0.74,
+      "wilson_ci95": [
+        0.6045,
+        0.8413
+      ]
+    },
+    "FIRE": {
+      "runs": 50,
+      "wins": 25,
+      "win_rate": 0.5,
+      "wilson_ci95": [
+        0.3664,
+        0.6336
+      ]
+    },
+    "EARTH": {
+      "runs": 50,
+      "wins": 39,
+      "win_rate": 0.78,
+      "wilson_ci95": [
+        0.6476,
+        0.8725
+      ]
+    },
+    "METAL": {
+      "runs": 50,
+      "wins": 36,
+      "win_rate": 0.72,
+      "wilson_ci95": [
+        0.5833,
+        0.8253
+      ]
+    },
+    "WATER": {
+      "runs": 50,
+      "wins": 47,
+      "win_rate": 0.94,
+      "wilson_ci95": [
+        0.8378,
+        0.9794
+      ]
+    }
+  },
+  "fun_proxy_metrics": {
+    "H_norm_shannon_entropy": 0.9731,
+    "CBR_clutch_comeback_rate": 0.1364,
+    "OrderGap_wuxing_sequence": 0.1185,
+    "SSR_synergy_spike_ratio": 1.4989,
+    "dead_turn_rate": 0.0
+  },
+  "expert_clear_rate": 0.7333
+}

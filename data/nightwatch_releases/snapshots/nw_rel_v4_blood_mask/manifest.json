@@ -1,0 +1,42 @@
+{
+  "release_id": "nw_rel_v4_blood_mask",
+  "game_id": "nightwatch_action_roguelite",
+  "schema_version": "nightwatch-action-v4",
+  "created_at_utc": "2026-12-17T14:17:05.077644+00:00",
+  "approved_by": "phase8_automated_gate_pending_human_playtest",
+  "file_hashes": {
+    "action_enemies.json": "5311bcd71566dc76ac45735b1f531b03e107cf699bf619e4953b38153ba26d8a",
+    "investigation_quest.json": "b41a2f5b495d7a03655f38c8242fc4e4aaafd6ef5443c250f0539e4514c35baf",
+    "relics_and_upgrades.json": "b994f83e12decd299cacca2e3e5020092ea728441cf3770bbdf47632911eca9e"
+  },
+  "assets_provenance": {
+    "blood_mask_sheet": {
+      "sheet_id": "NW_BloodMaskSheet_4x1",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_blood_mask_spritesheet_1797516946591.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_BloodMaskSheet.png",
+      "cols": 4,
+      "rows": 1,
+      "frame_count": 4,
+      "width": 2048,
+      "height": 512,
+      "is_power_of_two": true,
+      "total_fg_ratio": 0.2333,
+      "frame_fg_ratios": [
+        0.2105,
+        0.2504,
+        0.2683,
+        0.2041
+      ],
+      "empty_frames": [],
+      "sha256": "cab1e99b8737ff5f8300b99224b645d5130ebb16ad979886a174d17c67f4019b",
+      "processing_ms": 1070.03,
+      "passed": true
+    },
+    "sfx_mask_roar": {
+      "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_MaskRoar.wav",
+      "duration_sec": 0.78,
+      "bytes": 68840
+    }
+  }
+}

@@ -6,7 +6,7 @@
   "sprites": [
     {
       "sprite_id": "CHAR_Hero",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/tang_mingguang_swordsman_hero_1797184005434.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/tang_mingguang_swordsman_hero_1797184005434.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_Hero.png",
       "width": 1024,
       "height": 1024,
@@ -20,7 +20,7 @@
     },
     {
       "sprite_id": "CHAR_PaintedSkin",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/painted_skin_demon_1797184010514.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/painted_skin_demon_1797184010514.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_PaintedSkin.png",
       "width": 1024,
       "height": 1024,
@@ -34,7 +34,7 @@
     },
     {
       "sprite_id": "CHAR_Jiangshi",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/jiangshi_zombie_officer_1797184027548.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/jiangshi_zombie_officer_1797184027548.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_Jiangshi.png",
       "width": 1024,
       "height": 1024,
@@ -48,7 +48,7 @@
     },
     {
       "sprite_id": "CHAR_JudgeLu",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/judge_lu_fullbody_1797184051906.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/judge_lu_fullbody_1797184051906.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_JudgeLu.png",
       "width": 1024,
       "height": 1024,
@@ -62,7 +62,7 @@
     },
     {
       "sprite_id": "CHAR_TreeDemon",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/tree_demon_granny_1797184036345.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/tree_demon_granny_1797184036345.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_TreeDemon.png",
       "width": 1024,
       "height": 1024,
@@ -76,7 +76,7 @@
     },
     {
       "sprite_id": "CHAR_BlackMountainBoss",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/heishan_laoyao_boss_1797184072561.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/heishan_laoyao_boss_1797184072561.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_BlackMountainBoss.png",
       "width": 1024,
       "height": 1024,

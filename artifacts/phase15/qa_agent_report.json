@@ -1,0 +1,19 @@
+{
+  "agent": "phase15-game-qa-agent-v1",
+  "timestamp_utc": "2026-12-18T13:26:25.630400+00:00",
+  "expected_release_id": "rel_p15_product_quality_candidate_v1",
+  "actual_release_id": null,
+  "visual_firewall": {
+    "action": "check",
+    "gate_passed": true,
+    "checked_immutable_assets": 143,
+    "checked_baseline_shots": 4,
+    "violations_count": 0
+  },
+  "pie_ok": false,
+  "release_match": false,
+  "screenshots_checked": 0,
+  "screenshots_passed": 0,
+  "screenshot_details": {},
+  "overall_qa_passed": false
+}

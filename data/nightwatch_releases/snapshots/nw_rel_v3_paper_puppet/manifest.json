@@ -1,0 +1,53 @@
+{
+  "release_id": "nw_rel_v3_paper_puppet",
+  "game_id": "nightwatch_action_roguelite",
+  "schema_version": "nightwatch-action-v3",
+  "created_at_utc": "2026-12-17T13:52:56.806098+00:00",
+  "approved_by": "phase7_automated_gate_pending_human_playtest",
+  "file_hashes": {
+    "action_enemies.json": "0c8fb5d5524825f418ba7acba0abc521965a80a97024f74454962a8f0af1a2fd",
+    "investigation_quest.json": "b41a2f5b495d7a03655f38c8242fc4e4aaafd6ef5443c250f0539e4514c35baf",
+    "relics_and_upgrades.json": "b994f83e12decd299cacca2e3e5020092ea728441cf3770bbdf47632911eca9e"
+  },
+  "assets_provenance": {
+    "paper_puppet_sheet": {
+      "sheet_id": "NW_PaperPuppetSheet_4x1",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_paper_puppet_spritesheet_1797515320031.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_PaperPuppetSheet.png",
+      "cols": 4,
+      "rows": 1,
+      "frame_count": 4,
+      "width": 2048,
+      "height": 512,
+      "is_power_of_two": true,
+      "total_fg_ratio": 0.21,
+      "frame_fg_ratios": [
+        0.2092,
+        0.2216,
+        0.219,
+        0.1901
+      ],
+      "empty_frames": [],
+      "sha256": "4141034ede6e1c4ab5613c2e65ab2affa13b324bb4681ed0aba019a87076dbc6",
+      "processing_ms": 1102.45,
+      "passed": true
+    },
+    "alley_wall": {
+      "asset_id": "T_NW_AlleyWall",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_alley_wall_tile_v3_1797515450589.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_AlleyWall.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "sha256": "48b3dee75a6e735f8a0ee48e23bb98862d1cec9fbd6aca7e4b3b3bf29a9ba9c4",
+      "passed": true
+    },
+    "sfx_curse_seal": {
+      "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_CurseSeal.wav",
+      "duration_sec": 0.62,
+      "bytes": 54728
+    }
+  }
+}

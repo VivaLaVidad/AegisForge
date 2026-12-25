@@ -4,7 +4,7 @@
   "vfx": [
     {
       "sprite_id": "VFX_BaguaShield",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/bagua_taiji_shield_vfx_1797184739097.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/bagua_taiji_shield_vfx_1797184739097.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_BaguaShield.png",
       "width": 1024,
       "height": 1024,
@@ -18,7 +18,7 @@
     },
     {
       "sprite_id": "VFX_SlashMetal",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/golden_ink_sword_slash_arc_vfx_1797184731883.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/golden_ink_sword_slash_arc_vfx_1797184731883.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_SlashMetal.png",
       "width": 1024,
       "height": 1024,
@@ -32,7 +32,7 @@
     },
     {
       "sprite_id": "VFX_SlashFire",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/vermilion_lotus_flame_vfx_1797184741719.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/vermilion_lotus_flame_vfx_1797184741719.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_SlashFire.png",
       "width": 1024,
       "height": 1024,
@@ -46,7 +46,7 @@
     },
     {
       "sprite_id": "VFX_SlashWoodWater",
-      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/jade_spirit_vine_wave_vfx_1797184723951.jpg",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/jade_spirit_vine_wave_vfx_1797184723951.jpg",
       "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_SlashWoodWater.png",
       "width": 1024,
       "height": 1024,

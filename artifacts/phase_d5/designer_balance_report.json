@@ -1,0 +1,783 @@
+{
+  "generated_at_utc": "2026-12-24T05:23:00.276661+00:00",
+  "benchmark_reference": "SpireBench (arXiv:2610.12596) Risk Calibration + 8-Policy CRN",
+  "channel": "phase15_d5_sword_forge",
+  "seeds_per_policy": 50,
+  "total_games": 400,
+  "base_seed": 2026500,
+  "elapsed_sec": 8.22,
+  "fun_metrics": {
+    "H_norm_card_play_entropy": 0.8785,
+    "H_norm_policy_win_entropy": 0.884,
+    "OrderGap_wuxing_sword_sequence": 0.2207,
+    "expert_cbr": 0.381,
+    "expert_ssr": 1.5452
+  },
+  "skill_gradient": {
+    "random_win_rate": 0.02,
+    "basic_win_rate": 0.28,
+    "expert_win_rate": 0.84,
+    "monotonic_skill_ordering": true
+  },
+  "spirebench_risk_calibration": {
+    "defensive_bot": {
+      "win_rate": 0.38,
+      "wilson95": [
+        0.2586,
+        0.5185
+      ],
+      "median_pre_boss_hp_ratio": 0.7613,
+      "slot_lock_purify_rate": 0.9167,
+      "avg_ultimates_per_run": 1.32,
+      "average_turns": 14.74
+    },
+    "expert_bot": {
+      "win_rate": 0.84,
+      "wilson95": [
+        0.7149,
+        0.9166
+      ],
+      "median_pre_boss_hp_ratio": 0.7554,
+      "slot_lock_purify_rate": 0.9944,
+      "avg_ultimates_per_run": 2.94,
+      "average_turns": 14.24
+    },
+    "diagnosis": "专家策略通过主动净化黑山老妖【污秽锁槽】并高频施放【五行剑诀】，在更少回合内显著领先保守叠盾策略。"
+  },
+  "policy_stats": {
+    "random_bot": {
+      "runs": 50,
+      "wins": 1,
+      "win_rate": 0.02,
+      "wilson95": [
+        0.0035,
+        0.105
+      ],
+      "cbr": 1.0,
+      "winning_hp_ratio": 0.7416,
+      "ssr_proxy": 2.0538,
+      "average_turns": 8.58,
+      "boss_reach_rate": 0.02,
+      "median_pre_boss_hp_ratio": 0.7558,
+      "boss_locks_triggered": 10,
+      "boss_locks_purified": 10,
+      "slot_lock_purify_rate": 1.0,
+      "avg_ultimates_per_run": 0.16
+    },
+    "basic_bot": {
+      "runs": 50,
+      "wins": 14,
+      "win_rate": 0.28,
+      "wilson95": [
+        0.1747,
+        0.4167
+      ],
+      "cbr": 0.2857,
+      "winning_hp_ratio": 0.8064,
+      "ssr_proxy": 2.2628,
+      "average_turns": 13.78,
+      "boss_reach_rate": 0.42,
+      "median_pre_boss_hp_ratio": 0.7126,
+      "boss_locks_triggered": 87,
+      "boss_locks_purified": 82,
+      "slot_lock_purify_rate": 0.9425,
+      "avg_ultimates_per_run": 1.24
+    },
+    "aggressive_bot": {
+      "runs": 50,
+      "wins": 6,
+      "win_rate": 0.12,
+      "wilson95": [
+        0.0562,
+        0.238
+      ],
+      "cbr": 0.8333,
+      "winning_hp_ratio": 0.6921,
+      "ssr_proxy": 1.8617,
+      "average_turns": 11.44,
+      "boss_reach_rate": 0.12,
+      "median_pre_boss_hp_ratio": 0.5169,
+      "boss_locks_triggered": 29,
+      "boss_locks_purified": 27,
+      "slot_lock_purify_rate": 0.931,
+      "avg_ultimates_per_run": 1.36
+    },
+    "defensive_bot": {
+      "runs": 50,
+      "wins": 19,
+      "win_rate": 0.38,
+      "wilson95": [
+        0.2586,
+        0.5185
+      ],
+      "cbr": 0.7368,
+      "winning_hp_ratio": 0.694,
+      "ssr_proxy": 1.878,
+      "average_turns": 14.74,
+      "boss_reach_rate": 0.48,
+      "median_pre_boss_hp_ratio": 0.7613,
+      "boss_locks_triggered": 108,
+      "boss_locks_purified": 99,
+      "slot_lock_purify_rate": 0.9167,
+      "avg_ultimates_per_run": 1.32
+    },
+    "economy_bot": {
+      "runs": 50,
+      "wins": 36,
+      "win_rate": 0.72,
+      "wilson95": [
+        0.5833,
+        0.8253
+      ],
+      "cbr": 0.5278,
+      "winning_hp_ratio": 0.7641,
+      "ssr_proxy": 1.6454,
+      "average_turns": 14.58,
+      "boss_reach_rate": 0.76,
+      "median_pre_boss_hp_ratio": 0.7184,
+      "boss_locks_triggered": 167,
+      "boss_locks_purified": 164,
+      "slot_lock_purify_rate": 0.982,
+      "avg_ultimates_per_run": 2.92
+    },
+    "element_specialist_bot": {
+      "runs": 50,
+      "wins": 37,
+      "win_rate": 0.74,
+      "wilson95": [
+        0.6045,
+        0.8413
+      ],
+      "cbr": 0.3514,
+      "winning_hp_ratio": 0.8423,
+      "ssr_proxy": 1.5823,
+      "average_turns": 12.84,
+      "boss_reach_rate": 0.8,
+      "median_pre_boss_hp_ratio": 0.7706,
+      "boss_locks_triggered": 163,
+      "boss_locks_purified": 159,
+      "slot_lock_purify_rate": 0.9755,
+      "avg_ultimates_per_run": 2.34
+    },
+    "hybrid_build_bot": {
+      "runs": 50,
+      "wins": 35,
+      "win_rate": 0.7,
+      "wilson95": [
+        0.5625,
+        0.809
+      ],
+      "cbr": 0.4,
+      "winning_hp_ratio": 0.7865,
+      "ssr_proxy": 1.5789,
+      "average_turns": 12.78,
+      "boss_reach_rate": 0.78,
+      "median_pre_boss_hp_ratio": 0.7245,
+      "boss_locks_triggered": 155,
+      "boss_locks_purified": 152,
+      "slot_lock_purify_rate": 0.9806,
+      "avg_ultimates_per_run": 2.32
+    },
+    "expert_bot": {
+      "runs": 50,
+      "wins": 42,
+      "win_rate": 0.84,
+      "wilson95": [
+        0.7149,
+        0.9166
+      ],
+      "cbr": 0.381,
+      "winning_hp_ratio": 0.7686,
+      "ssr_proxy": 1.5452,
+      "average_turns": 14.24,
+      "boss_reach_rate": 0.92,
+      "median_pre_boss_hp_ratio": 0.7554,
+      "boss_locks_triggered": 178,
+      "boss_locks_purified": 177,
+      "slot_lock_purify_rate": 0.9944,
+      "avg_ultimates_per_run": 2.94
+    }
+  },
+  "card_pool_ecology": {
+    "evaluated_reward_cards": 17,
+    "dead_cards_count": 0,
+    "dead_card_rate": 0.0,
+    "op_autopick_count": 0,
+    "op_autopick_rate": 0.0,
+    "dead_cards": [],
+    "op_cards": [],
+    "cards": [
+      {
+        "card_id": "CARD_Superconduct",
+        "name_zh": "太白破军剑",
+        "offered": 303,
+        "picked": 214,
+        "skipped": 89,
+        "pick_rate": 0.7063,
+        "skip_rate": 0.2937,
+        "total_plays": 941,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_EarthQuake",
+        "name_zh": "山岳镇邪印",
+        "offered": 347,
+        "picked": 193,
+        "skipped": 154,
+        "pick_rate": 0.5562,
+        "skip_rate": 0.4438,
+        "total_plays": 934,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_BloodPactSlash",
+        "name_zh": "血祭画皮刃",
+        "offered": 240,
+        "picked": 105,
+        "skipped": 135,
+        "pick_rate": 0.4375,
+        "skip_rate": 0.5625,
+        "total_plays": 1537,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_SwiftBlade",
+        "name_zh": "青萍疾刺",
+        "offered": 305,
+        "picked": 91,
+        "skipped": 214,
+        "pick_rate": 0.2984,
+        "skip_rate": 0.7016,
+        "total_plays": 1784,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_GlacierWall",
+        "name_zh": "玄冥沧澜阵",
+        "offered": 302,
+        "picked": 85,
+        "skipped": 217,
+        "pick_rate": 0.2815,
+        "skip_rate": 0.7185,
+        "total_plays": 428,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_BaguaMirror",
+        "name_zh": "八门金锁镜",
+        "offered": 340,
+        "picked": 86,
+        "skipped": 254,
+        "pick_rate": 0.2529,
+        "skip_rate": 0.7471,
+        "total_plays": 769,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_FlowingWater",
+        "name_zh": "行云流水步",
+        "offered": 296,
+        "picked": 74,
+        "skipped": 222,
+        "pick_rate": 0.25,
+        "skip_rate": 0.75,
+        "total_plays": 380,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_JadeRetain",
+        "name_zh": "青冥守心诀",
+        "offered": 239,
+        "picked": 43,
+        "skipped": 196,
+        "pick_rate": 0.1799,
+        "skip_rate": 0.8201,
+        "total_plays": 1019,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_WuXingShift",
+        "name_zh": "五行易象符",
+        "offered": 219,
+        "picked": 36,
+        "skipped": 183,
+        "pick_rate": 0.1644,
+        "skip_rate": 0.8356,
+        "total_plays": 1176,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_SwordDance",
+        "name_zh": "万剑归元舞",
+        "offered": 329,
+        "picked": 48,
+        "skipped": 281,
+        "pick_rate": 0.1459,
+        "skip_rate": 0.8541,
+        "total_plays": 766,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_AnvilTemper",
+        "name_zh": "青木生息诀",
+        "offered": 220,
+        "picked": 32,
+        "skipped": 188,
+        "pick_rate": 0.1455,
+        "skip_rate": 0.8545,
+        "total_plays": 2693,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_HellfireBrand",
+        "name_zh": "业火焚心印",
+        "offered": 298,
+        "picked": 43,
+        "skipped": 255,
+        "pick_rate": 0.1443,
+        "skip_rate": 0.8557,
+        "total_plays": 923,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_Overclock",
+        "name_zh": "万木回春阵",
+        "offered": 260,
+        "picked": 36,
+        "skipped": 224,
+        "pick_rate": 0.1385,
+        "skip_rate": 0.8615,
+        "total_plays": 198,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_LavaBurst",
+        "name_zh": "赤霄天火阵",
+        "offered": 315,
+        "picked": 43,
+        "skipped": 272,
+        "pick_rate": 0.1365,
+        "skip_rate": 0.8635,
+        "total_plays": 122,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_IgniteDouble",
+        "name_zh": "火上浇油诀",
+        "offered": 302,
+        "picked": 39,
+        "skipped": 263,
+        "pick_rate": 0.1291,
+        "skip_rate": 0.8709,
+        "total_plays": 296,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_SoulHarvest",
+        "name_zh": "幽冥摄魂斩",
+        "offered": 269,
+        "picked": 28,
+        "skipped": 241,
+        "pick_rate": 0.1041,
+        "skip_rate": 0.8959,
+        "total_plays": 136,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_ShieldSlam",
+        "name_zh": "太极震岳掌",
+        "offered": 328,
+        "picked": 32,
+        "skipped": 296,
+        "pick_rate": 0.0976,
+        "skip_rate": 0.9024,
+        "total_plays": 1059,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_EmberSlash",
+        "name_zh": "离火焚天斩",
+        "offered": 0,
+        "picked": 0,
+        "skipped": 0,
+        "pick_rate": null,
+        "skip_rate": null,
+        "total_plays": 2520,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_FrostJar",
+        "name_zh": "玄水寒渊诀",
+        "offered": 0,
+        "picked": 0,
+        "skipped": 0,
+        "pick_rate": null,
+        "skip_rate": null,
+        "total_plays": 2319,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_ClockShield",
+        "name_zh": "厚土金钟罩",
+        "offered": 0,
+        "picked": 0,
+        "skipped": 0,
+        "pick_rate": null,
+        "skip_rate": null,
+        "total_plays": 1727,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_BronzeArc",
+        "name_zh": "庚金裂空剑",
+        "offered": 0,
+        "picked": 0,
+        "skipped": 0,
+        "pick_rate": null,
+        "skip_rate": null,
+        "total_plays": 442,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_CursedPaper",
+        "name_zh": "CARD_CursedPaper",
+        "offered": 0,
+        "picked": 0,
+        "skipped": 0,
+        "pick_rate": null,
+        "skip_rate": null,
+        "total_plays": 20,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_PactForge_Storm",
+        "name_zh": "言灵·五行天雷",
+        "offered": 0,
+        "picked": 0,
+        "skipped": 0,
+        "pick_rate": null,
+        "skip_rate": null,
+        "total_plays": 4,
+        "health_tag": "NORMAL"
+      },
+      {
+        "card_id": "CARD_PactForge_Phoenix",
+        "name_zh": "言灵·朱雀涅槃",
+        "offered": 0,
+        "picked": 0,
+        "skipped": 0,
+        "pick_rate": null,
+        "skip_rate": null,
+        "total_plays": 3,
+        "health_tag": "NORMAL"
+      }
+    ]
+  },
+  "sword_forge_heatmap": {
+    "slots": [
+      "BLADE",
+      "GUARD",
+      "SPINE",
+      "TASSEL"
+    ],
+    "spirits": [
+      "METAL",
+      "WOOD",
+      "WATER",
+      "FIRE",
+      "EARTH"
+    ],
+    "cells": [
+      {
+        "slot": "BLADE",
+        "slot_zh": "剑锋",
+        "spirit": "METAL",
+        "spirit_zh": "庚金魄",
+        "effect_name": "破锋庚金",
+        "runs": 70,
+        "wins": 29,
+        "win_rate": 0.4143,
+        "avg_dpt": 101.06
+      },
+      {
+        "slot": "BLADE",
+        "slot_zh": "剑锋",
+        "spirit": "WOOD",
+        "spirit_zh": "青木魄",
+        "effect_name": "青藤缠刃",
+        "runs": 70,
+        "wins": 39,
+        "win_rate": 0.5571,
+        "avg_dpt": 103.24
+      },
+      {
+        "slot": "BLADE",
+        "slot_zh": "剑锋",
+        "spirit": "WATER",
+        "spirit_zh": "玄水魄",
+        "effect_name": "玄渊寒斩",
+        "runs": 70,
+        "wins": 53,
+        "win_rate": 0.7571,
+        "avg_dpt": 116.1
+      },
+      {
+        "slot": "BLADE",
+        "slot_zh": "剑锋",
+        "spirit": "FIRE",
+        "spirit_zh": "离火魄",
+        "effect_name": "焚天炎斩",
+        "runs": 70,
+        "wins": 37,
+        "win_rate": 0.5286,
+        "avg_dpt": 118.07
+      },
+      {
+        "slot": "BLADE",
+        "slot_zh": "剑锋",
+        "spirit": "EARTH",
+        "spirit_zh": "厚土魄",
+        "effect_name": "崩山震岳",
+        "runs": 70,
+        "wins": 31,
+        "win_rate": 0.4429,
+        "avg_dpt": 103.65
+      },
+      {
+        "slot": "GUARD",
+        "slot_zh": "剑格",
+        "spirit": "METAL",
+        "spirit_zh": "庚金魄",
+        "effect_name": "金钟反刃",
+        "runs": 70,
+        "wins": 42,
+        "win_rate": 0.6,
+        "avg_dpt": 111.38
+      },
+      {
+        "slot": "GUARD",
+        "slot_zh": "剑格",
+        "spirit": "WOOD",
+        "spirit_zh": "青木魄",
+        "effect_name": "生息回春",
+        "runs": 70,
+        "wins": 42,
+        "win_rate": 0.6,
+        "avg_dpt": 114.57
+      },
+      {
+        "slot": "GUARD",
+        "slot_zh": "剑格",
+        "spirit": "WATER",
+        "spirit_zh": "玄水魄",
+        "effect_name": "镜水泄力",
+        "runs": 70,
+        "wins": 35,
+        "win_rate": 0.5,
+        "avg_dpt": 100.2
+      },
+      {
+        "slot": "GUARD",
+        "slot_zh": "剑格",
+        "spirit": "FIRE",
+        "spirit_zh": "离火魄",
+        "effect_name": "离火护体",
+        "runs": 70,
+        "wins": 36,
+        "win_rate": 0.5143,
+        "avg_dpt": 110.3
+      },
+      {
+        "slot": "GUARD",
+        "slot_zh": "剑格",
+        "spirit": "EARTH",
+        "spirit_zh": "厚土魄",
+        "effect_name": "坤元厚土",
+        "runs": 70,
+        "wins": 34,
+        "win_rate": 0.4857,
+        "avg_dpt": 105.68
+      },
+      {
+        "slot": "SPINE",
+        "slot_zh": "剑脊",
+        "spirit": "METAL",
+        "spirit_zh": "庚金魄",
+        "effect_name": "百炼淬锋",
+        "runs": 70,
+        "wins": 40,
+        "win_rate": 0.5714,
+        "avg_dpt": 104.99
+      },
+      {
+        "slot": "SPINE",
+        "slot_zh": "剑脊",
+        "spirit": "WOOD",
+        "spirit_zh": "青木魄",
+        "effect_name": "木气生发",
+        "runs": 70,
+        "wins": 34,
+        "win_rate": 0.4857,
+        "avg_dpt": 109.97
+      },
+      {
+        "slot": "SPINE",
+        "slot_zh": "剑脊",
+        "spirit": "WATER",
+        "spirit_zh": "玄水魄",
+        "effect_name": "润物化盾",
+        "runs": 70,
+        "wins": 43,
+        "win_rate": 0.6143,
+        "avg_dpt": 118.73
+      },
+      {
+        "slot": "SPINE",
+        "slot_zh": "剑脊",
+        "spirit": "FIRE",
+        "spirit_zh": "离火魄",
+        "effect_name": "木火通明",
+        "runs": 70,
+        "wins": 36,
+        "win_rate": 0.5143,
+        "avg_dpt": 99.14
+      },
+      {
+        "slot": "SPINE",
+        "slot_zh": "剑脊",
+        "spirit": "EARTH",
+        "spirit_zh": "厚土魄",
+        "effect_name": "土生金枢",
+        "runs": 70,
+        "wins": 36,
+        "win_rate": 0.5143,
+        "avg_dpt": 109.3
+      },
+      {
+        "slot": "TASSEL",
+        "slot_zh": "剑穗",
+        "spirit": "METAL",
+        "spirit_zh": "庚金魄",
+        "effect_name": "鸣金蓄势",
+        "runs": 70,
+        "wins": 37,
+        "win_rate": 0.5286,
+        "avg_dpt": 103.54
+      },
+      {
+        "slot": "TASSEL",
+        "slot_zh": "剑穗",
+        "spirit": "WOOD",
+        "spirit_zh": "青木魄",
+        "effect_name": "青囊流转",
+        "runs": 70,
+        "wins": 37,
+        "win_rate": 0.5286,
+        "avg_dpt": 110.82
+      },
+      {
+        "slot": "TASSEL",
+        "slot_zh": "剑穗",
+        "spirit": "WATER",
+        "spirit_zh": "玄水魄",
+        "effect_name": "灵泉蓄能",
+        "runs": 70,
+        "wins": 37,
+        "win_rate": 0.5286,
+        "avg_dpt": 111.67
+      },
+      {
+        "slot": "TASSEL",
+        "slot_zh": "剑穗",
+        "spirit": "FIRE",
+        "spirit_zh": "离火魄",
+        "effect_name": "余烬燃魂",
+        "runs": 70,
+        "wins": 40,
+        "win_rate": 0.5714,
+        "avg_dpt": 117.83
+      },
+      {
+        "slot": "TASSEL",
+        "slot_zh": "剑穗",
+        "spirit": "EARTH",
+        "spirit_zh": "厚土魄",
+        "effect_name": "镇岳固本",
+        "runs": 70,
+        "wins": 38,
+        "win_rate": 0.5429,
+        "avg_dpt": 98.27
+      }
+    ],
+    "top3_strongest": [
+      {
+        "slot": "BLADE",
+        "slot_zh": "剑锋",
+        "spirit": "WATER",
+        "spirit_zh": "玄水魄",
+        "effect_name": "玄渊寒斩",
+        "runs": 70,
+        "wins": 53,
+        "win_rate": 0.7571,
+        "avg_dpt": 116.1
+      },
+      {
+        "slot": "SPINE",
+        "slot_zh": "剑脊",
+        "spirit": "WATER",
+        "spirit_zh": "玄水魄",
+        "effect_name": "润物化盾",
+        "runs": 70,
+        "wins": 43,
+        "win_rate": 0.6143,
+        "avg_dpt": 118.73
+      },
+      {
+        "slot": "GUARD",
+        "slot_zh": "剑格",
+        "spirit": "WOOD",
+        "spirit_zh": "青木魄",
+        "effect_name": "生息回春",
+        "runs": 70,
+        "wins": 42,
+        "win_rate": 0.6,
+        "avg_dpt": 114.57
+      }
+    ],
+    "bottom3_buff_candidates": [
+      {
+        "slot": "BLADE",
+        "slot_zh": "剑锋",
+        "spirit": "METAL",
+        "spirit_zh": "庚金魄",
+        "effect_name": "破锋庚金",
+        "runs": 70,
+        "wins": 29,
+        "win_rate": 0.4143,
+        "avg_dpt": 101.06
+      },
+      {
+        "slot": "BLADE",
+        "slot_zh": "剑锋",
+        "spirit": "EARTH",
+        "spirit_zh": "厚土魄",
+        "effect_name": "崩山震岳",
+        "runs": 70,
+        "wins": 31,
+        "win_rate": 0.4429,
+        "avg_dpt": 103.65
+      },
+      {
+        "slot": "GUARD",
+        "slot_zh": "剑格",
+        "spirit": "EARTH",
+        "spirit_zh": "厚土魄",
+        "effect_name": "坤元厚土",
+        "runs": 70,
+        "wins": 34,
+        "win_rate": 0.4857,
+        "avg_dpt": 105.68
+      }
+    ]
+  }
+}

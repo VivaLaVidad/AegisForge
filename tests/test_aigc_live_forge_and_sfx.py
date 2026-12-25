@@ -52,9 +52,13 @@ def test_forged_card_sha256_journal_chain_and_live_aigc_endpoint(tmp_path: Path)
     prov = PluggablePactLLMProvider()
     assert prov.active_provider == "local"
 
+    isolated_art = tmp_path / "isolated_art"
+    isolated_journal = tmp_path / "isolated_forged_history.json"
     settings = Settings(
         database_url=f"sqlite+aiosqlite:///{(tmp_path / 'aigc.db').as_posix()}",
         ue5_adapter_mode="mock",
+        tabletop_art_dir=str(isolated_art),
+        forged_history_path=str(isolated_journal),
     )
     app = create_app(settings=settings, embedder_override=DeterministicHashEmbedder())
     with TestClient(app) as client:
@@ -72,6 +76,8 @@ def test_forged_card_sha256_journal_chain_and_live_aigc_endpoint(tmp_path: Path)
         assert body["llm_route"] == "local_deterministic"
         assert body["backlash_applied"] is True
         assert Path(body["png_path"]).is_file()
+        assert Path(body["png_path"]).parent == isolated_art
+        assert isolated_journal.is_file()
         assert len(body["journal_sha256"]) == 16
 
         # Test AI 2-Card Live Fusion synthesis endpoint!
@@ -89,3 +95,4 @@ def test_forged_card_sha256_journal_chain_and_live_aigc_endpoint(tmp_path: Path)
         assert fbody["card"]["card_id"] == "CARD_FUSE_0"
         assert fbody["card"]["break_power"] == 2
         assert Path(fbody["png_path"]).is_file()
+        assert Path(fbody["png_path"]).parent == isolated_art

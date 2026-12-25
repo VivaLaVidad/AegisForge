@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "reference": "https://github.com/markiz2391/ue-asset-validator (Zero-C++ UE5 Python + JSON Rules)",
+  "engine_target": "UE 5.9 (Zero-C++ Deferred Renderer, RTX 3060 6GB VRAM)",
+  "scan_folders": [
+    "/Game/UI/StudioInk",
+    "/Game/Audio/BGM"
+  ],
+  "naming_prefixes": {
+    "Texture2D": ["T_", "UI_"],
+    "Material": ["M_"],
+    "MaterialInstanceConstant": ["MI_"],
+    "SoundWave": ["SFX_", "bgm_", "BGM_", "AMB_"]
+  },
+  "ui_texture_rules": {
+    "folder_prefix": "/Game/UI/StudioInk/",
+    "required_compression": "TC_EDITOR_ICON",
+    "required_mip_gen": "TMGS_NO_MIPMAPS",
+    "required_srgb": true,
+    "min_dimension": 32,
+    "max_width": 2048,
+    "max_height": 2048,
+    "max_single_texture_vram_mb": 4.0,
+    "max_folder_total_vram_mb": 64.0
+  },
+  "audio_rules": {
+    "folder_prefix": "/Game/Audio/BGM/",
+    "min_duration_sec": 3.0,
+    "max_duration_sec": 300.0
+  },
+  "integrity_rules": {
+    "forbid_broken_references": true,
+    "forbid_dirty_packages": true,
+    "protected_maps": [
+      "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+      "/Game/RiftTable/Maps/L_RiftTable_Main"
+    ]
+  }
+}

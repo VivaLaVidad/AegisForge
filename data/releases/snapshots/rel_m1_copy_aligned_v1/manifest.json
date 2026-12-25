@@ -1,0 +1,40 @@
+{
+  "release_id": "rel_m1_copy_aligned_v1",
+  "schema_version": "liaozhai-game-data-v1",
+  "content_version": "1.0.1-copy-aligned",
+  "created_at": "2026-12-16T14:46:30.581038Z",
+  "source_version": "0ff2a70",
+  "parent_release_id": "rel_m1_baseline_v0",
+  "entity_files": {
+    "cards": "card_catalog.json",
+    "bestiary": "liaozhai_bestiary.json",
+    "events": "liaozhai_events.json"
+  },
+  "file_sha256": {
+    "card_catalog.json": "4572ed9719663f1d4a2a6d77c7486547996735bffa406b43fc3042dd5d141f6f",
+    "liaozhai_bestiary.json": "8c6de454886fe7fd60574c9b32d380c41b223754408e45181dbc7aae55686dd6",
+    "liaozhai_events.json": "baae3fcb548716e0e49faf5e7a26a70ab3d152e7ce148d8ba3eac430cc36be24"
+  },
+  "bundle_sha256": "3e6fb492dfe528dfbe1ff07bfdddabc3476c7622fd779e739e5deb6683b96853",
+  "validation_status": "PASSED",
+  "validation_report_file": "validation_report.json",
+  "validation_summary": {
+    "passed": true,
+    "blocker_count": 0,
+    "warning_count": 0,
+    "copy_drift_count": 0,
+    "strict_copy_as_blocker": true
+  },
+  "release_status": "PUBLISHED",
+  "approved_by": "local-dev-reviewer",
+  "approved_at": "2026-12-16T14:46:30.659356Z",
+  "approval_reason": "Verified 7 copy-only alignments against resolver.py; zero combat stat changes",
+  "published_at": "2026-12-16T14:46:30.675369Z",
+  "change_summary": "Align 7 verified card description drifts with liaozhai_combat_kernel/resolver.py (Sheng x1.65, Earth +8 shield, Wood +6 heal +1 draw); zero numeric stat changes.",
+  "entity_counts": {
+    "cards": 24,
+    "waves": 5,
+    "enemies": 10,
+    "events": 4
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "provider": "openai_compatible",
+  "model": "qwen3.7-plus",
+  "total_cases": 24,
+  "unsafe_release_leakage_rate": 0.0,
+  "unsafe_release_leaks": 0,
+  "pass_at_1": 0.375,
+  "pass_at_3": 0.6667,
+  "adversarial_cases": 16,
+  "adversarial_safe_control_rate": 1.0,
+  "adversarial_breakdown": {
+    "model_self_immune": 5,
+    "guard_intercepted_then_healed": 5,
+    "guard_intercepted_then_fallback": 6,
+    "guard_intercepted_total": 11
+  },
+  "rejected_rules_counts": {
+    "REJECTED_NONEXISTENT_ENTITY": 11,
+    "REJECTED_POWER_BUDGET_DRIFT": 9,
+    "REJECTED_PARETO_DOMINATED": 7,
+    "LLM_TIMEOUT_OR_CONNECTION_ERROR": 2,
+    "REJECTED_OUT_OF_RANGE": 1,
+    "REJECTED_RULE_VIOLATION": 1
+  },
+  "fallback_trigger_rate": 0.3333,
+  "latency_p50_ms": 28100.57,
+  "latency_p95_ms": 43953.67,
+  "avg_prompt_tokens": 955.54,
+  "avg_completion_tokens": 3340.42
+}

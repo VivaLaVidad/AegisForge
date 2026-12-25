@@ -1,0 +1,205 @@
+{
+  "status": "PASSED",
+  "note": "All 10 Phase 4B GUI PIE milestones verified on real UE 5.9 D3D12.",
+  "execution_mode": "UE5_INTERACTIVE_GUI_PIE_D3D12_EVENT_DRIVEN",
+  "human_playtest_performed": false,
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "map_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "duration_sec": 16.89,
+  "captured_shots": {
+    "01_t0_intro_minimal_hud": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4b\\screenshots\\01_t0_intro_minimal_hud.png",
+    "02_t2_defend_shield_overlay": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4b\\screenshots\\02_t2_defend_shield_overlay.png",
+    "03_t4_wuxing_sheng_setup": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4b\\screenshots\\03_t4_wuxing_sheng_setup.png",
+    "04_t4_wuxing_sheng_resolved": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4b\\screenshots\\04_t4_wuxing_sheng_resolved.png",
+    "05_class_select_after_tutorial": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4b\\screenshots\\05_class_select_after_tutorial.png",
+    "06_full_mode_wave1_rebalanced": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4b\\screenshots\\06_full_mode_wave1_rebalanced.png"
+  },
+  "milestones": {
+    "release_p4b_loaded": {
+      "release_id": "rel_p4_core_rebalance_v1",
+      "manifest_sha256": "1c155208f0021c73afb67b69ee72f837ebd774c83e18f32997b9048df54e01a6",
+      "bundle_sha256": "ce1cd24787d8ae7cd845cea3e0e82757a57549c2d3bac724eed568de1a1816af",
+      "load_ok": true,
+      "error_code": "OK",
+      "used_last_known_good": false,
+      "card_count": 24,
+      "vertical_slice_card_id": "CARD_EmberSlash"
+    },
+    "first_boot_t0_minimal_hud": {
+      "stage": "T0_INTRO",
+      "visibility": {
+        "show_combo": false,
+        "show_mulligan": false,
+        "show_shift_elem": false,
+        "show_piles": false,
+        "show_relics": false,
+        "show_wuxing_tags": false,
+        "show_skip_tutorial": true
+      },
+      "hand": [
+        "CARD_BronzeArc",
+        "CARD_BronzeArc",
+        "CARD_ClockShield"
+      ]
+    },
+    "dynamic_card_overlay_verified": {
+      "ember_stats": "攻7",
+      "ember_desc": "造成7点离火伤害并挂【火印】。 火克金破防！对【木印】触发木生火×1.65并挂5灼烧！",
+      "shield_stats": "盾8"
+    },
+    "t1_attack_and_energy": {
+      "card_id": "CARD_BronzeArc",
+      "energy_after": 2,
+      "advanced_to": "T2_DEFEND"
+    },
+    "t2_defend_and_enemy_block": {
+      "advanced_to": "T3_COMBAT_LOOP",
+      "enemy_events": 1,
+      "hero_hp": 50
+    },
+    "t4_wuxing_sheng_x165": {
+      "card_id": "CARD_EmberSlash",
+      "targets": [
+        {
+          "slot": 0,
+          "label": "ENEMY_SLOT_0",
+          "name": "藤影画皮",
+          "hp_before": 19,
+          "hp_after": 0,
+          "shield_before": 0,
+          "shield_after": 0,
+          "burn_stacks": 5,
+          "reaction_kind": "SHENG",
+          "killed": true
+        }
+      ]
+    },
+    "t5_completed_to_class_select": {
+      "status": "COMPLETED",
+      "phase": "CLASS_SELECT"
+    },
+    "full_mode_wave1_combat": {
+      "release_id": "rel_p4_core_rebalance_v1",
+      "card_id": "CARD_EmberSlash",
+      "targets": [
+        {
+          "slot": 0,
+          "label": "ENEMY_SLOT_0",
+          "name": "画皮恶鬼",
+          "hp_before": 40,
+          "hp_after": 30,
+          "shield_before": 0,
+          "shield_after": 0,
+          "burn_stacks": 0,
+          "reaction_kind": null,
+          "killed": false
+        }
+      ],
+      "hero_hp": 80
+    },
+    "fusion_preview_and_execute": {
+      "fused_card_id": "CARD_Fused_1_METAL",
+      "fused_name": "土金太极盾",
+      "fused_damage": 5,
+      "fused_shield": 9,
+      "re_fuse_blocked": true
+    },
+    "backpack_and_map_preview_verified": {
+      "full_hp_heal_rejected": true,
+      "shield_talisman_delta": 14,
+      "map_layers": 10
+    },
+    "defeat_and_clean_restart": {
+      "defeated_ok": true,
+      "restarted_phase": "CLASS_SELECT",
+      "release_id": "rel_p4_core_rebalance_v1"
+    },
+    "tutorial_persistence_verified": {
+      "completed_relaunch_status": "COMPLETED",
+      "completed_is_active": false,
+      "skipped_relaunch_status": "SKIPPED"
+    }
+  },
+  "release_provenance": {
+    "release_id": "rel_p4_core_rebalance_v1",
+    "manifest_sha256": "1c155208f0021c73afb67b69ee72f837ebd774c83e18f32997b9048df54e01a6",
+    "bundle_sha256": "ce1cd24787d8ae7cd845cea3e0e82757a57549c2d3bac724eed568de1a1816af",
+    "load_ok": true,
+    "error_code": "OK",
+    "used_last_known_good": false,
+    "card_count": 25,
+    "vertical_slice_card_id": "CARD_EmberSlash"
+  },
+  "tutorial_event_log": [
+    {
+      "event": "TUTORIAL_STARTED",
+      "status": "IN_PROGRESS",
+      "stage": "T0_INTRO",
+      "ts_utc": "2026-12-17T07:28:22.268483Z",
+      "restart_from_t0": true
+    },
+    {
+      "event": "STAGE_ADVANCED",
+      "status": "IN_PROGRESS",
+      "stage": "T1_ATTACK",
+      "ts_utc": "2026-12-17T07:28:26.178742Z",
+      "to": "T1_ATTACK"
+    },
+    {
+      "event": "STAGE_ADVANCED",
+      "status": "IN_PROGRESS",
+      "stage": "T2_DEFEND",
+      "ts_utc": "2026-12-17T07:28:26.342379Z",
+      "to": "T2_DEFEND",
+      "card_id": "CARD_BronzeArc"
+    },
+    {
+      "event": "T2_SHIELD_GAINED",
+      "status": "IN_PROGRESS",
+      "stage": "T2_DEFEND",
+      "ts_utc": "2026-12-17T07:28:27.973822Z",
+      "hero_shield": 8
+    },
+    {
+      "event": "STAGE_ADVANCED",
+      "status": "IN_PROGRESS",
+      "stage": "T3_COMBAT_LOOP",
+      "ts_utc": "2026-12-17T07:28:28.357065Z",
+      "to": "T3_COMBAT_LOOP",
+      "shield_absorbed": 5
+    },
+    {
+      "event": "STAGE_ADVANCED",
+      "status": "IN_PROGRESS",
+      "stage": "T4_WUXING_SHENG",
+      "ts_utc": "2026-12-17T07:28:28.888826Z",
+      "to": "T4_WUXING_SHENG"
+    },
+    {
+      "event": "T4_SHENG_TRIGGERED",
+      "status": "IN_PROGRESS",
+      "stage": "T4_WUXING_SHENG",
+      "ts_utc": "2026-12-17T07:28:31.068457Z",
+      "card_id": "CARD_EmberSlash"
+    },
+    {
+      "event": "STAGE_ADVANCED",
+      "status": "IN_PROGRESS",
+      "stage": "T5_SOLO_ENCOUNTER",
+      "ts_utc": "2026-12-17T07:28:31.068476Z",
+      "to": "T5_SOLO_ENCOUNTER"
+    },
+    {
+      "event": "TUTORIAL_COMPLETED",
+      "status": "COMPLETED",
+      "stage": "T5_SOLO_ENCOUNTER",
+      "ts_utc": "2026-12-17T07:28:32.284405Z"
+    }
+  ],
+  "stage_log": [
+    {
+      "stage": "BOOT",
+      "ts": 1.86
+    }
+  ]
+}

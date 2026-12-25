@@ -1,0 +1,51 @@
+{
+  "status": "PASSED",
+  "note": "All 4 Phase 4C UE 5.9 GUI PIE milestones verified on real D3D12.",
+  "execution_mode": "UE5_INTERACTIVE_GUI_PIE_D3D12_EVENT_DRIVEN",
+  "human_playtest_performed": false,
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "map_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "duration_sec": 12.51,
+  "captured_shots": {
+    "01_p4c_mirror_demon_live_combat": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4c\\screenshots\\01_p4c_mirror_demon_live_combat.png",
+    "02_p4c_boss_phase2_enrage": "D:\\Workspace\\AegisForge\\artifacts\\phase4\\phase4c\\screenshots\\02_p4c_boss_phase2_enrage.png"
+  },
+  "milestones": {
+    "release_p4c_loaded": {
+      "release_id": "rel_p4c_mirror_demon_v1",
+      "manifest_sha256": "7266d0a97ef761aaa338278948042e6e0a937a9b81c1d7cb55bcbd555801bcd7",
+      "bundle_sha256": "9ac1b09a7db76421d031734cccb5685d1ed8e91e220b5b7216dd5d33b8c513b5",
+      "load_ok": true,
+      "error_code": "OK",
+      "used_last_known_good": false,
+      "card_count": 24,
+      "vertical_slice_card_id": "CARD_EmberSlash"
+    },
+    "ue5_mirror_demon_assets_loaded": {
+      "texture": "/Game/RiftTable/Textures/T_CHAR_MirrorDemon",
+      "material": "/Game/RiftTable/Materials/MI_CHAR_MirrorDemon"
+    },
+    "wave2_mirror_demon_ward_and_metal_shatter": {
+      "enemy_name": "镜妖·青铜照妖镜",
+      "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_MirrorDemon",
+      "mirror_hp_after": 62,
+      "zero_reflect_on_metal": true
+    },
+    "wave5_boss_phase2_enrage_triggered": {
+      "boss_name": "黑山老妖 [BOSS]",
+      "boss_hp": 203,
+      "boss_shield": 30,
+      "living_enemies_after_phase2": 2
+    }
+  },
+  "release_provenance": {
+    "release_id": "rel_p4c_mirror_demon_v1",
+    "manifest_sha256": "7266d0a97ef761aaa338278948042e6e0a937a9b81c1d7cb55bcbd555801bcd7",
+    "bundle_sha256": "9ac1b09a7db76421d031734cccb5685d1ed8e91e220b5b7216dd5d33b8c513b5",
+    "load_ok": true,
+    "error_code": "OK",
+    "used_last_known_good": false,
+    "card_count": 24,
+    "vertical_slice_card_id": "CARD_EmberSlash"
+  }
+}

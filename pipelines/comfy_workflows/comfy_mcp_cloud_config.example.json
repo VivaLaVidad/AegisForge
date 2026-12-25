@@ -1,0 +1,27 @@
+{
+  "reference": "https://github.com/Comfy-Org/comfy-mcp",
+  "cli_routing": "comfy-cli --where cloud",
+  "local_vram_policy": "NEVER run >6GB local diffusion models on RTX 3060 6GB alongside UE 5.9 PIE; route generation to Comfy Cloud.",
+  "forbidden_unofficial_servers": [
+    "artokun/comfyui-mcp"
+  ],
+  "mcpServers": {
+    "comfy-official-cloud": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@comfy-org/comfy-mcp",
+        "--where",
+        "cloud"
+      ],
+      "env": {
+        "COMFY_CLOUD_API_KEY": "${COMFY_CLOUD_API_KEY}",
+        "COMFY_WORKFLOW_DIR": "./pipelines/comfy_workflows"
+      }
+    }
+  },
+  "versioned_workflows": [
+    "pipelines/comfy_workflows/song_ink_card_art_v1.api.json",
+    "pipelines/comfy_workflows/wuxing_ui_icon_v1.api.json"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "status": "PASSED",
+  "note": "Phase 12 unaltered real-game Deep Mountain Vertical Slice & Boss Phase 2 verified.",
+  "game_id": "wuxing_card_game",
+  "execution_mode": "UE5_D3D12_GUI_PIE_UNALTERED_REAL_GAME",
+  "human_playtest_performed": false,
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "map_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "duration_sec": 11.59,
+  "performance": {
+    "samples": 90,
+    "avg_fps": 22.6,
+    "min_fps": 8.0,
+    "avg_frame_ms": 44.3
+  },
+  "captured_shots": {
+    "01_after_deep_mountain": "D:\\Workspace\\AegisForge\\artifacts\\phase12\\after\\01_after_deep_mountain.png",
+    "03_after_roguelike_reward_growth": "D:\\Workspace\\AegisForge\\artifacts\\phase12\\after\\03_after_roguelike_reward_growth.png",
+    "02_after_boss_phase2": "D:\\Workspace\\AegisForge\\artifacts\\phase12\\after\\02_after_boss_phase2.png"
+  },
+  "bgm_track_final": "BGM_BossPhase2",
+  "audio_events_count": 5,
+  "audio_events_sample": [
+    {
+      "sfx": "SFX_ShieldBreak",
+      "t": 6.112
+    },
+    {
+      "sfx": "SFX_Elem_Fire",
+      "t": 6.112
+    },
+    {
+      "sfx": "BGM_BossPhase2",
+      "t": 6.112
+    },
+    {
+      "sfx": "SFX_FireExplosion",
+      "t": 6.112
+    },
+    {
+      "sfx": "SFX_AnvilForge",
+      "t": 6.112
+    }
+  ],
+  "anim_state_telemetry": {
+    "hero": [
+      2
+    ],
+    "treedemon": [],
+    "boss": [
+      3,
+      2
+    ]
+  },
+  "milestones": {
+    "deep_mountain_combat": {
+      "bgm": "BGM_EliteCombat",
+      "midframe_loaded": true,
+      "hero_frames": [
+        1
+      ],
+      "treedemon_frames": [
+        0,
+        2
+      ]
+    },
+    "roguelike_reward_loop": {
+      "phase_after_kill": "HEX_CHOICE",
+      "reward_choices_count": 0,
+      "deck_size_before": 8
+    },
+    "boss_phase2": {
+      "boss_enraged": true,
+      "blood_moon_active": true,
+      "bgm": "BGM_BossPhase2",
+      "boss_frames": [
+        3,
+        2
+      ],
+      "hero_frames": [
+        2
+      ]
+    }
+  }
+}

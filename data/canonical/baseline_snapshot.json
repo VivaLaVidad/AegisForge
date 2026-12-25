@@ -1,0 +1,53 @@
+{
+  "schema_version": "liaozhai-m1-baseline-v1",
+  "frozen_at": "2026-12-16T14:31:18.229230+00:00",
+  "git_base_commit": "cc5d465",
+  "source_paths": {
+    "card_catalog.json": "ue5_rift_echoes\\RawAssets\\card_catalog.json",
+    "liaozhai_bestiary.json": "data\\liaozhai_bestiary.json",
+    "liaozhai_events.json": "data\\liaozhai_events.json"
+  },
+  "file_sha256": {
+    "card_catalog.json": "b4e2f9ddb302c945361260df9d4e133a9eef9b0e10381209a131defbeba191b8",
+    "liaozhai_bestiary.json": "8c6de454886fe7fd60574c9b32d380c41b223754408e45181dbc7aae55686dd6",
+    "liaozhai_events.json": "baae3fcb548716e0e49faf5e7a26a70ab3d152e7ce148d8ba3eac430cc36be24"
+  },
+  "counts": {
+    "cards": 24,
+    "waves": 5,
+    "enemy_instances": 10,
+    "unique_enemy_names": 10,
+    "events": 4,
+    "event_options_total": 12
+  },
+  "unique_enemy_names": [
+    "千年树妖姥姥 [精英]",
+    "寒江判官 [精英]",
+    "幽冥树妖王 [精英]",
+    "画皮恶鬼",
+    "画皮鬼将",
+    "赤面画皮卒",
+    "阴司纸人童",
+    "青面陆判官",
+    "黄符尸变僵尸",
+    "黑山老妖 [BOSS]"
+  ],
+  "pre_m1_legacy_auditor_500run_seed2026": {
+    "win_rate": null,
+    "avg_waves_cleared": 4.97,
+    "health_score": null,
+    "curve_score": null
+  },
+  "verified_copy_drift_card_ids": [
+    "CARD_EmberSlash",
+    "CARD_LavaBurst",
+    "CARD_BronzeArc",
+    "CARD_Superconduct",
+    "CARD_FrostJar",
+    "CARD_ClockShield",
+    "CARD_AnvilTemper"
+  ],
+  "verified_accurate_x2_card_ids": [
+    "CARD_EarthQuake"
+  ]
+}

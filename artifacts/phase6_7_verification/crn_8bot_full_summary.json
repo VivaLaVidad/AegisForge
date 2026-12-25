@@ -1,0 +1,393 @@
+{
+  "positive_patch": {
+    "patch": "CARD_ClockShield.shield 7->8",
+    "verdict": {
+      "passed": true,
+      "status": "CRN_GATE_PASSED",
+      "reasons": [],
+      "eval_tier": "full_crn",
+      "seed_set_hash": "9aefc3fbc1dd87d676748901dc84d5dd0ae66fe875fbe093fe376b78b5ccc35c"
+    },
+    "eval_tier": "full_crn",
+    "n_seeds": 10,
+    "total_runs": 160,
+    "elapsed_sec": 23.649,
+    "seed_set_hash": "9aefc3fbc1dd87d676748901dc84d5dd0ae66fe875fbe093fe376b78b5ccc35c",
+    "paired_deltas": {
+      "random_bot": {
+        "before_clear_rate": 0.5,
+        "after_clear_rate": 0.3,
+        "paired_delta_clear_rate": -0.2,
+        "paired_delta_ci95": [
+          -0.592,
+          0.192
+        ],
+        "before_avg_hp_end": 54.1,
+        "after_avg_hp_end": 26.6,
+        "paired_delta_hp": -27.5,
+        "paired_delta_hp_ci95": [
+          -59.024,
+          4.024
+        ]
+      },
+      "basic_bot": {
+        "before_clear_rate": 1.0,
+        "after_clear_rate": 1.0,
+        "paired_delta_clear_rate": 0.0,
+        "paired_delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "before_avg_hp_end": 119.3,
+        "after_avg_hp_end": 117.9,
+        "paired_delta_hp": -1.4,
+        "paired_delta_hp_ci95": [
+          -4.31,
+          1.51
+        ]
+      },
+      "aggressive_bot": {
+        "before_clear_rate": 1.0,
+        "after_clear_rate": 1.0,
+        "paired_delta_clear_rate": 0.0,
+        "paired_delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "before_avg_hp_end": 121.2,
+        "after_avg_hp_end": 119.9,
+        "paired_delta_hp": -1.3,
+        "paired_delta_hp_ci95": [
+          -13.7784,
+          11.1784
+        ]
+      },
+      "defensive_bot": {
+        "before_clear_rate": 0.9,
+        "after_clear_rate": 0.8,
+        "paired_delta_clear_rate": -0.1,
+        "paired_delta_ci95": [
+          -0.296,
+          0.096
+        ],
+        "before_avg_hp_end": 115.1,
+        "after_avg_hp_end": 97.1,
+        "paired_delta_hp": -18.0,
+        "paired_delta_hp_ci95": [
+          -47.2743,
+          11.2743
+        ]
+      },
+      "economy_bot": {
+        "before_clear_rate": 1.0,
+        "after_clear_rate": 1.0,
+        "paired_delta_clear_rate": 0.0,
+        "paired_delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "before_avg_hp_end": 121.5,
+        "after_avg_hp_end": 120.3,
+        "paired_delta_hp": -1.2,
+        "paired_delta_hp_ci95": [
+          -2.9963,
+          0.5963
+        ]
+      },
+      "element_specialist_bot": {
+        "before_clear_rate": 1.0,
+        "after_clear_rate": 1.0,
+        "paired_delta_clear_rate": 0.0,
+        "paired_delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "before_avg_hp_end": 119.4,
+        "after_avg_hp_end": 121.5,
+        "paired_delta_hp": 2.1,
+        "paired_delta_hp_ci95": [
+          -2.4681,
+          6.6681
+        ]
+      },
+      "hybrid_build_bot": {
+        "before_clear_rate": 1.0,
+        "after_clear_rate": 1.0,
+        "paired_delta_clear_rate": 0.0,
+        "paired_delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "before_avg_hp_end": 120.2,
+        "after_avg_hp_end": 120.0,
+        "paired_delta_hp": -0.2,
+        "paired_delta_hp_ci95": [
+          -0.4613,
+          0.0613
+        ]
+      },
+      "expert_bot": {
+        "before_clear_rate": 1.0,
+        "after_clear_rate": 1.0,
+        "paired_delta_clear_rate": 0.0,
+        "paired_delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "before_avg_hp_end": 119.9,
+        "after_avg_hp_end": 121.2,
+        "paired_delta_hp": 1.3,
+        "paired_delta_hp_ci95": [
+          -0.9068,
+          3.5068
+        ]
+      }
+    },
+    "policies_before": {
+      "random_bot": {
+        "clear": 0.5,
+        "ci95": [
+          0.2366,
+          0.7634
+        ],
+        "battle": 0.875,
+        "turns": 14.1,
+        "hp": 54.1
+      },
+      "basic_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 10.6,
+        "hp": 119.3
+      },
+      "aggressive_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 14.8,
+        "hp": 121.2
+      },
+      "defensive_bot": {
+        "clear": 0.9,
+        "ci95": [
+          0.5958,
+          0.9821
+        ],
+        "battle": 0.9778,
+        "turns": 12.8,
+        "hp": 115.1
+      },
+      "economy_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 9.0,
+        "hp": 121.5
+      },
+      "element_specialist_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 9.1,
+        "hp": 119.4
+      },
+      "hybrid_build_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 8.8,
+        "hp": 120.2
+      },
+      "expert_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 9.0,
+        "hp": 119.9
+      }
+    },
+    "policies_after": {
+      "random_bot": {
+        "clear": 0.3,
+        "ci95": [
+          0.1078,
+          0.6032
+        ],
+        "battle": 0.825,
+        "turns": 13.9,
+        "hp": 26.6
+      },
+      "basic_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 10.8,
+        "hp": 117.9
+      },
+      "aggressive_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 14.8,
+        "hp": 119.9
+      },
+      "defensive_bot": {
+        "clear": 0.8,
+        "ci95": [
+          0.4902,
+          0.9433
+        ],
+        "battle": 0.9524,
+        "turns": 13.7,
+        "hp": 97.1
+      },
+      "economy_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 8.2,
+        "hp": 120.3
+      },
+      "element_specialist_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 8.9,
+        "hp": 121.5
+      },
+      "hybrid_build_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 8.6,
+        "hp": 120.0
+      },
+      "expert_bot": {
+        "clear": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ],
+        "battle": 1.0,
+        "turns": 8.9,
+        "hp": 121.2
+      }
+    }
+  },
+  "negative_control": {
+    "patch": "All enemies atk*3 & hp*2",
+    "verdict": {
+      "passed": false,
+      "status": "CRN_REGRESSION_BLOCKED",
+      "reasons": [
+        "MEAN_POLICY_CLEAR_RATE_COLLAPSE: mean_delta=-0.4583",
+        "BATTLE_WIN_RATE_COLLAPSE(random_bot): 0.8889 -> 0.2500 (delta=-0.6389)"
+      ],
+      "eval_tier": "fast_gate",
+      "seed_set_hash": "2893799fb2fc662ec802f0e5dfad5d80e887a78d5d504376d65d0636d03baf81"
+    },
+    "n_seeds": 6,
+    "total_runs": 48,
+    "elapsed_sec": 1.047,
+    "paired_deltas": {
+      "random_bot": {
+        "before_clear_rate": 0.5,
+        "after_clear_rate": 0.0,
+        "paired_delta_clear_rate": -0.5,
+        "paired_delta_ci95": [
+          -0.9383,
+          -0.0617
+        ],
+        "before_avg_hp_end": 63.5,
+        "after_avg_hp_end": 0.0,
+        "paired_delta_hp": -63.5,
+        "paired_delta_hp_ci95": [
+          -120.3542,
+          -6.6458
+        ]
+      },
+      "basic_bot": {
+        "before_clear_rate": 1.0,
+        "after_clear_rate": 0.5,
+        "paired_delta_clear_rate": -0.5,
+        "paired_delta_ci95": [
+          -0.9383,
+          -0.0617
+        ],
+        "before_avg_hp_end": 122.0,
+        "after_avg_hp_end": 58.67,
+        "paired_delta_hp": -63.3333,
+        "paired_delta_hp_ci95": [
+          -119.2929,
+          -7.3738
+        ]
+      },
+      "defensive_bot": {
+        "before_clear_rate": 1.0,
+        "after_clear_rate": 0.3333,
+        "paired_delta_clear_rate": -0.6667,
+        "paired_delta_ci95": [
+          -1.0799,
+          -0.2535
+        ],
+        "before_avg_hp_end": 127.17,
+        "after_avg_hp_end": 42.17,
+        "paired_delta_hp": -85.0,
+        "paired_delta_hp_ci95": [
+          -148.6068,
+          -21.3932
+        ]
+      },
+      "expert_bot": {
+        "before_clear_rate": 1.0,
+        "after_clear_rate": 0.8333,
+        "paired_delta_clear_rate": -0.1667,
+        "paired_delta_ci95": [
+          -0.4933,
+          0.16
+        ],
+        "before_avg_hp_end": 119.17,
+        "after_avg_hp_end": 89.17,
+        "paired_delta_hp": -30.0,
+        "paired_delta_hp_ci95": [
+          -79.2077,
+          19.2077
+        ]
+      }
+    }
+  }
+}

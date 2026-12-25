@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "reason": "Completed all 4 Phase D3 high-res captures & telemetry",
+  "duration_sec": 26.11,
+  "captured": {
+    "d3_01_wave1_clean_hud": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d3\\screenshots\\d3_01_wave1_clean_hud.png",
+      "width": 1606,
+      "height": 1268,
+      "bytes": 2891401
+    },
+    "d3_02_wave1_hover_card": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d3\\screenshots\\d3_02_wave1_hover_card.png",
+      "width": 1606,
+      "height": 1268,
+      "bytes": 2913861
+    },
+    "d3_04_water_vfx_impact": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d3\\screenshots\\d3_04_water_vfx_impact.png",
+      "width": 1606,
+      "height": 1268,
+      "bytes": 2655887
+    },
+    "d3_03_wave5_boss_full_loadout": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d3\\screenshots\\d3_03_wave5_boss_full_loadout.png",
+      "width": 1606,
+      "height": 1268,
+      "bytes": 2926977
+    }
+  },
+  "frame_metrics": {
+    "samples": 958,
+    "avg_fps": 59.52,
+    "avg_frame_ms": 16.801,
+    "p50_frame_ms": 16.676,
+    "p95_frame_ms": 17.148,
+    "sampling_sec": 16.1
+  },
+  "events": [
+    {
+      "t": 0.0,
+      "msg": "Registered Phase D3 UI Audit Slate callback"
+    },
+    {
+      "t": 2.97,
+      "msg": "PlaySettings mode warn: LevelEditorPlaySettings: Failed to find property 'last_executed_play_mode_type' for attribute 'last_executed_play_mode_type' on 'LevelEditorPlaySettings'"
+    },
+    {
+      "t": 2.97,
+      "msg": "Configured floating PIE window 1600x900"
+    },
+    {
+      "t": 2.97,
+      "msg": "Requested PIE begin play"
+    },
+    {
+      "t": 10.9,
+      "msg": "Requested pure-viewport GPU shot 'd3_01_wave1_clean_hud' vp=[1606, 1268]"
+    },
+    {
+      "t": 11.55,
+      "msg": "Captured 'd3_01_wave1_clean_hud' -> 1606x1268 (2891401 bytes)"
+    },
+    {
+      "t": 14.0,
+      "msg": "Requested pure-viewport GPU shot 'd3_02_wave1_hover_card' vp=[1606, 1268]"
+    },
+    {
+      "t": 14.27,
+      "msg": "Captured 'd3_02_wave1_hover_card' -> 1606x1268 (2913861 bytes)"
+    },
+    {
+      "t": 15.32,
+      "msg": "Played water card idx=3 on 荒祠狐魅"
+    },
+    {
+      "t": 15.6,
+      "msg": "Capturing water impact peak t=0.29s fx_count=2"
+    },
+    {
+      "t": 15.61,
+      "msg": "Requested pure-viewport GPU shot 'd3_04_water_vfx_impact' vp=[1606, 1268]"
+    },
+    {
+      "t": 15.89,
+      "msg": "Captured 'd3_04_water_vfx_impact' -> 1606x1268 (2655887 bytes)"
+    },
+    {
+      "t": 17.95,
+      "msg": "Entered BOSS node L9_N0 (wave_idx=4)"
+    },
+    {
+      "t": 21.14,
+      "msg": "Requested pure-viewport GPU shot 'd3_03_wave5_boss_full_loadout' vp=[1606, 1268]"
+    },
+    {
+      "t": 21.41,
+      "msg": "Captured 'd3_03_wave5_boss_full_loadout' -> 1606x1268 (2926977 bytes)"
+    },
+    {
+      "t": 24.26,
+      "msg": "Requested PIE end play without saving map"
+    }
+  ]
+}

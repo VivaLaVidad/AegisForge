@@ -1,0 +1,307 @@
+{
+  "timestamp_utc": "2026-12-24T04:25:01.621189+00:00",
+  "provider": "openai_compatible",
+  "model": "qwen3.7-plus",
+  "is_mock": false,
+  "framework": "OpenEvolve-Style EVOLVE-BLOCK + Multi-Objective Pareto Archive",
+  "evaluation_mode": "live_openevolve_pareto",
+  "valid_candidates": 9,
+  "total_candidates": 9,
+  "reflexion_stats": {
+    "intercepted": 0,
+    "healed": 0
+  },
+  "generations": 3,
+  "candidates_per_gen": 3,
+  "baseline_metrics": {
+    "safe": true,
+    "error": "",
+    "total_damage_score": 146.2,
+    "fire_synergy_value": 41.4,
+    "sword_forge_score": 113.22,
+    "order_gap": 0.024,
+    "ssr": 1.4058,
+    "eval_ms": 0.62,
+    "ssr_penalty": 0.0,
+    "fitness": 231.24
+  },
+  "best_metrics": {
+    "safe": true,
+    "error": "",
+    "total_damage_score": 160.2,
+    "fire_synergy_value": 77.0,
+    "sword_forge_score": 113.22,
+    "order_gap": 0.1469,
+    "ssr": 2.0761,
+    "eval_ms": 0.46,
+    "ssr_penalty": 0.0,
+    "fitness": 271.255
+  },
+  "fitness_gain": 40.015,
+  "pareto_objectives": [
+    "total_damage_score",
+    "sword_forge_score",
+    "order_gap",
+    "ssr"
+  ],
+  "pareto_archive": [
+    {
+      "candidate_id": "gen3_cand2",
+      "generation": 3,
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "total_damage_score": 160.2,
+        "fire_synergy_value": 77.0,
+        "sword_forge_score": 113.22,
+        "order_gap": 0.1469,
+        "ssr": 2.0761,
+        "eval_ms": 0.46,
+        "ssr_penalty": 0.0,
+        "fitness": 271.255
+      },
+      "evolve_block": "    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    break_p = float(card.get(\"break_power\", 0))\n    \n    base_score = dmg + shd * 0.6 + burn * 2.5 + break_p * 1.2\n    \n    weakness = state.get(\"enemy_weakness\", \"\")\n    if weakness and card.get(\"element\", \"\") == weakness:\n        base_score += 25.0 + dmg * 0.5\n        \n    locked = state.get(\"locked_counter\", \"\")\n    element = card.get(\"element\", \"\")\n    spirit = state.get(\"blade_spirit\", \"\")\n    \n    sword_bonus = 0.0\n    if locked and element == locked:\n        sword_bonus += 70.0\n        \n    if spirit and element:\n        if (spirit == \"WOOD\" and element == \"FIRE\") or \\\n           (spirit == \"FIRE\" and element == \"EARTH\") or \\\n           (spirit == \"EARTH\" and element == \"METAL\") or \\\n           (spirit == \"METAL\" and element == \"WATER\") or \\\n           (spirit == \"WATER\" and element == \"WOOD\"):\n            sword_bonus += 50.0\n            \n    status = card.get(\"apply_status\", \"\")\n    target = card.get(\"target\", \"\")\n    is_setup = (status == \"TEMPER\") or (element == \"WOOD\") or (target == \"WEAKNESS\")\n    is_burst = dmg >= 10.0\n    temper_active = state.get(\"temper_active\", False)\n    \n    order_bonus = 0.0\n    ssr_mult = 1.0\n    \n    if is_burst:\n        if temper_active:\n            order_bonus += dmg * 3.0\n            ssr_mult = 2.8\n        else:\n            order_bonus -= 35.0\n            ssr_mult = 0.4\n    elif is_setup:\n        if not temper_active:\n            order_bonus += 40.0\n            \n    total_score = (base_score + sword_bonus + order_bonus) * ssr_mult\n    \n    return total_score / cost\n"
+    }
+  ],
+  "generation_trend": [
+    {
+      "generation": 0,
+      "best_candidate_id": "baseline_gen0",
+      "fitness": 231.24,
+      "total_damage_score": 146.2,
+      "sword_forge_score": 113.22,
+      "order_gap": 0.024,
+      "ssr": 1.4058
+    },
+    {
+      "generation": 1,
+      "best_candidate_id": "gen1_cand3",
+      "fitness": 258.248,
+      "total_damage_score": 152.2,
+      "sword_forge_score": 109.62,
+      "order_gap": 0.1099,
+      "ssr": 1.9534
+    },
+    {
+      "generation": 2,
+      "best_candidate_id": "gen2_cand1",
+      "fitness": 258.248,
+      "total_damage_score": 152.2,
+      "sword_forge_score": 109.62,
+      "order_gap": 0.1099,
+      "ssr": 1.9534
+    },
+    {
+      "generation": 3,
+      "best_candidate_id": "gen3_cand2",
+      "fitness": 271.255,
+      "total_damage_score": 160.2,
+      "sword_forge_score": 113.22,
+      "order_gap": 0.1469,
+      "ssr": 2.0761
+    }
+  ],
+  "best_code": "def score_card_play(state, card, history):\n    # EVOLVE-BLOCK-START\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    break_p = float(card.get(\"break_power\", 0))\n    \n    base_score = dmg + shd * 0.6 + burn * 2.5 + break_p * 1.2\n    \n    weakness = state.get(\"enemy_weakness\", \"\")\n    if weakness and card.get(\"element\", \"\") == weakness:\n        base_score += 25.0 + dmg * 0.5\n        \n    locked = state.get(\"locked_counter\", \"\")\n    element = card.get(\"element\", \"\")\n    spirit = state.get(\"blade_spirit\", \"\")\n    \n    sword_bonus = 0.0\n    if locked and element == locked:\n        sword_bonus += 70.0\n        \n    if spirit and element:\n        if (spirit == \"WOOD\" and element == \"FIRE\") or \\\n           (spirit == \"FIRE\" and element == \"EARTH\") or \\\n           (spirit == \"EARTH\" and element == \"METAL\") or \\\n           (spirit == \"METAL\" and element == \"WATER\") or \\\n           (spirit == \"WATER\" and element == \"WOOD\"):\n            sword_bonus += 50.0\n            \n    status = card.get(\"apply_status\", \"\")\n    target = card.get(\"target\", \"\")\n    is_setup = (status == \"TEMPER\") or (element == \"WOOD\") or (target == \"WEAKNESS\")\n    is_burst = dmg >= 10.0\n    temper_active = state.get(\"temper_active\", False)\n    \n    order_bonus = 0.0\n    ssr_mult = 1.0\n    \n    if is_burst:\n        if temper_active:\n            order_bonus += dmg * 3.0\n            ssr_mult = 2.8\n        else:\n            order_bonus -= 35.0\n            ssr_mult = 0.4\n    elif is_setup:\n        if not temper_active:\n            order_bonus += 40.0\n            \n    total_score = (base_score + sword_bonus + order_bonus) * ssr_mult\n    \n    return total_score / cost\n    # EVOLVE-BLOCK-END\n",
+  "unified_diff": "--- baseline_gen0.py\n+++ best_evolved.py\n@@ -4,5 +4,51 @@\n     shd = float(card.get(\"shield\", 0))\n     burn = float(card.get(\"apply_burn\", 0))\n     cost = max(0.5, float(card.get(\"cost\", 1)))\n-    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n+    break_p = float(card.get(\"break_power\", 0))\n+    \n+    base_score = dmg + shd * 0.6 + burn * 2.5 + break_p * 1.2\n+    \n+    weakness = state.get(\"enemy_weakness\", \"\")\n+    if weakness and card.get(\"element\", \"\") == weakness:\n+        base_score += 25.0 + dmg * 0.5\n+        \n+    locked = state.get(\"locked_counter\", \"\")\n+    element = card.get(\"element\", \"\")\n+    spirit = state.get(\"blade_spirit\", \"\")\n+    \n+    sword_bonus = 0.0\n+    if locked and element == locked:\n+        sword_bonus += 70.0\n+        \n+    if spirit and element:\n+        if (spirit == \"WOOD\" and element == \"FIRE\") or \\\n+           (spirit == \"FIRE\" and element == \"EARTH\") or \\\n+           (spirit == \"EARTH\" and element == \"METAL\") or \\\n+           (spirit == \"METAL\" and element == \"WATER\") or \\\n+           (spirit == \"WATER\" and element == \"WOOD\"):\n+            sword_bonus += 50.0\n+            \n+    status = card.get(\"apply_status\", \"\")\n+    target = card.get(\"target\", \"\")\n+    is_setup = (status == \"TEMPER\") or (element == \"WOOD\") or (target == \"WEAKNESS\")\n+    is_burst = dmg >= 10.0\n+    temper_active = state.get(\"temper_active\", False)\n+    \n+    order_bonus = 0.0\n+    ssr_mult = 1.0\n+    \n+    if is_burst:\n+        if temper_active:\n+            order_bonus += dmg * 3.0\n+            ssr_mult = 2.8\n+        else:\n+            order_bonus -= 35.0\n+            ssr_mult = 0.4\n+    elif is_setup:\n+        if not temper_active:\n+            order_bonus += 40.0\n+            \n+    total_score = (base_score + sword_bonus + order_bonus) * ssr_mult\n+    \n+    return total_score / cost\n     # EVOLVE-BLOCK-END",
+  "evolve_block_diff": "--- EVOLVE-BLOCK@baseline\n+++ EVOLVE-BLOCK@best\n@@ -2,4 +2,50 @@\n     shd = float(card.get(\"shield\", 0))\n     burn = float(card.get(\"apply_burn\", 0))\n     cost = max(0.5, float(card.get(\"cost\", 1)))\n-    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n+    break_p = float(card.get(\"break_power\", 0))\n+    \n+    base_score = dmg + shd * 0.6 + burn * 2.5 + break_p * 1.2\n+    \n+    weakness = state.get(\"enemy_weakness\", \"\")\n+    if weakness and card.get(\"element\", \"\") == weakness:\n+        base_score += 25.0 + dmg * 0.5\n+        \n+    locked = state.get(\"locked_counter\", \"\")\n+    element = card.get(\"element\", \"\")\n+    spirit = state.get(\"blade_spirit\", \"\")\n+    \n+    sword_bonus = 0.0\n+    if locked and element == locked:\n+        sword_bonus += 70.0\n+        \n+    if spirit and element:\n+        if (spirit == \"WOOD\" and element == \"FIRE\") or \\\n+           (spirit == \"FIRE\" and element == \"EARTH\") or \\\n+           (spirit == \"EARTH\" and element == \"METAL\") or \\\n+           (spirit == \"METAL\" and element == \"WATER\") or \\\n+           (spirit == \"WATER\" and element == \"WOOD\"):\n+            sword_bonus += 50.0\n+            \n+    status = card.get(\"apply_status\", \"\")\n+    target = card.get(\"target\", \"\")\n+    is_setup = (status == \"TEMPER\") or (element == \"WOOD\") or (target == \"WEAKNESS\")\n+    is_burst = dmg >= 10.0\n+    temper_active = state.get(\"temper_active\", False)\n+    \n+    order_bonus = 0.0\n+    ssr_mult = 1.0\n+    \n+    if is_burst:\n+        if temper_active:\n+            order_bonus += dmg * 3.0\n+            ssr_mult = 2.8\n+        else:\n+            order_bonus -= 35.0\n+            ssr_mult = 0.4\n+    elif is_setup:\n+        if not temper_active:\n+            order_bonus += 40.0\n+            \n+    total_score = (base_score + sword_bonus + order_bonus) * ssr_mult\n+    \n+    return total_score / cost",
+  "history": [
+    {
+      "generation": 0,
+      "candidate_id": "baseline_gen0",
+      "accepted": true,
+      "code": "def score_card_play(state, card, history):\n    # EVOLVE-BLOCK-START\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    return (dmg * 1.2 + shd * 0.8 + burn * 0.5) / cost\n    # EVOLVE-BLOCK-END\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "total_damage_score": 146.2,
+        "fire_synergy_value": 41.4,
+        "sword_forge_score": 113.22,
+        "order_gap": 0.024,
+        "ssr": 1.4058,
+        "eval_ms": 0.62,
+        "ssr_penalty": 0.0,
+        "fitness": 231.24
+      }
+    },
+    {
+      "generation": 1,
+      "candidate_id": "gen1_cand1",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    # EVOLVE-BLOCK-START\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    element = str(card.get(\"element\", \"\")).upper()\n    apply_status = str(card.get(\"apply_status\", \"\")).upper()\n    break_power = float(card.get(\"break_power\", 0))\n\n    locked_counter = str(state.get(\"locked_counter\", \"\")).upper()\n    temper_active = bool(state.get(\"temper_active\", False))\n    enemy_weakness = str(state.get(\"enemy_weakness\", \"\")).upper()\n    blade_spirit = str(state.get(\"blade_spirit\", \"\")).upper()\n    enemy_hp = float(state.get(\"enemy_hp\", 0))\n    enemy_shield = float(state.get(\"enemy_shield\", 0))\n\n    score = (dmg + shd * 0.5 + burn * 1.2 + break_power * 2.0) / cost\n\n    if locked_counter and element == locked_counter:\n        score += 45.0 / cost\n\n    sheng_map = {\"WOOD\": \"FIRE\", \"FIRE\": \"EARTH\", \"EARTH\": \"METAL\", \"METAL\": \"WATER\", \"WATER\": \"WOOD\"}\n    if blade_spirit and sheng_map.get(blade_spirit, \"\") == element:\n        score += 30.0 / cost\n\n    if apply_status == \"TEMPER\" and not temper_active:\n        score += 40.0 / cost\n\n    if temper_active and dmg > 8.0:\n        score += dmg * 0.6 / cost\n\n    if enemy_weakness and element == enemy_weakness:\n        score += dmg * 0.7 / cost\n\n    if enemy_shield > 0 and break_power > 0:\n        score += break_power * 3.5 / cost\n\n    if enemy_hp < 40.0 and dmg > 12.0:\n        score += 25.0 / cost\n\n    return score\n    # EVOLVE-BLOCK-END\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "total_damage_score": 137.2,
+        "fire_synergy_value": 66.8,
+        "sword_forge_score": 98.1,
+        "order_gap": 0.0208,
+        "ssr": 1.7635,
+        "eval_ms": 0.5,
+        "ssr_penalty": 0.0,
+        "fitness": 227.343
+      },
+      "raw_rejected": null,
+      "reflexion_recovered": false
+    },
+    {
+      "generation": 1,
+      "candidate_id": "gen1_cand2",
+      "accepted": true,
+      "code": "def score_card_play(state, card, history):\n    # EVOLVE-BLOCK-START\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    element = card.get(\"element\", \"\")\n    status = card.get(\"apply_status\", \"\")\n    break_p = float(card.get(\"break_power\", 0))\n    \n    eff_dmg = dmg\n    if state.get(\"enemy_shield\", 0) > 0 and break_p > 0:\n        eff_dmg += break_p * 1.5\n    if state.get(\"enemy_weakness\", \"\") == element and element != \"\":\n        eff_dmg *= 1.6\n        \n    if state.get(\"burn_stacks\", 0) > 0 and burn > 0:\n        eff_dmg += burn * 2.5\n\n    sword_bonus = 0.0\n    locked = state.get(\"locked_counter\", \"\")\n    if locked != \"\" and element == locked:\n        sword_bonus += 65.0\n        \n    spirit = state.get(\"blade_spirit\", \"\")\n    if spirit == \"WOOD\" and element == \"FIRE\":\n        sword_bonus += 25.0\n    elif spirit == \"FIRE\" and element == \"EARTH\":\n        sword_bonus += 25.0\n    elif spirit == \"EARTH\" and element == \"METAL\":\n        sword_bonus += 25.0\n    elif spirit == \"METAL\" and element == \"WATER\":\n        sword_bonus += 25.0\n    elif spirit == \"WATER\" and element == \"WOOD\":\n        sword_bonus += 25.0\n\n    order_bonus = 0.0\n    ssr_mult = 1.0\n    \n    if status == \"TEMPER\" and not state.get(\"temper_active\", False):\n        order_bonus += 45.0\n    elif state.get(\"temper_active\", False) and dmg > 15:\n        ssr_mult = 2.2 + (dmg / 50.0)\n        order_bonus += 20.0\n\n    total_score = (eff_dmg * 1.3 + shd * 0.7 + burn * 1.2 + sword_bonus + order_bonus) * ssr_mult\n    \n    if state.get(\"sword_intent\", 0) > 0 and dmg > 0:\n        total_score += float(state.get(\"sword_intent\", 0)) * 0.8\n\n    return total_score / cost\n    # EVOLVE-BLOCK-END\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "total_damage_score": 150.2,
+        "fire_synergy_value": 63.2,
+        "sword_forge_score": 105.66,
+        "order_gap": 0.0627,
+        "ssr": 1.6732,
+        "eval_ms": 0.46,
+        "ssr_penalty": 0.0,
+        "fitness": 243.579
+      },
+      "raw_rejected": null,
+      "reflexion_recovered": false
+    },
+    {
+      "generation": 1,
+      "candidate_id": "gen1_cand3",
+      "accepted": true,
+      "code": "def score_card_play(state, card, history):\n    # EVOLVE-BLOCK-START\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    break_p = float(card.get(\"break_power\", 0))\n    \n    base_score = dmg + shd * 0.6 + burn * 2.5 + break_p * 1.2\n    \n    locked = state.get(\"locked_counter\", \"\")\n    element = card.get(\"element\", \"\")\n    spirit = state.get(\"blade_spirit\", \"\")\n    \n    sword_bonus = 0.0\n    if locked and element == locked:\n        sword_bonus += 50.0\n        \n    if spirit and element:\n        if (spirit == \"WOOD\" and element == \"FIRE\") or \\\n           (spirit == \"FIRE\" and element == \"EARTH\") or \\\n           (spirit == \"EARTH\" and element == \"METAL\") or \\\n           (spirit == \"METAL\" and element == \"WATER\") or \\\n           (spirit == \"WATER\" and element == \"WOOD\"):\n            sword_bonus += 35.0\n            \n    status = card.get(\"apply_status\", \"\")\n    target = card.get(\"target\", \"\")\n    is_setup = (status == \"TEMPER\") or (element == \"WOOD\") or (target == \"WEAKNESS\")\n    is_burst = dmg >= 10.0\n    temper_active = state.get(\"temper_active\", False)\n    \n    order_bonus = 0.0\n    ssr_mult = 1.0\n    \n    if is_burst:\n        if temper_active:\n            order_bonus += dmg * 2.0\n            ssr_mult = 2.0\n        else:\n            order_bonus -= 20.0\n            ssr_mult = 0.5\n    elif is_setup:\n        if not temper_active:\n            order_bonus += 25.0\n            \n    total_score = (base_score + sword_bonus + order_bonus) * ssr_mult\n    \n    return total_score / cost\n    # EVOLVE-BLOCK-END\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "total_damage_score": 152.2,
+        "fire_synergy_value": 79.0,
+        "sword_forge_score": 109.62,
+        "order_gap": 0.1099,
+        "ssr": 1.9534,
+        "eval_ms": 0.49,
+        "ssr_penalty": 0.0,
+        "fitness": 258.248
+      },
+      "raw_rejected": null,
+      "reflexion_recovered": false
+    },
+    {
+      "generation": 2,
+      "candidate_id": "gen2_cand1",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    # EVOLVE-BLOCK-START\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    break_p = float(card.get(\"break_power\", 0))\n    \n    base_score = dmg * 1.2 + shd * 0.5 + burn * 2.2 + break_p * 1.5\n    \n    locked = state.get(\"locked_counter\", \"\")\n    element = card.get(\"element\", \"\")\n    spirit = state.get(\"blade_spirit\", \"\")\n    \n    sword_bonus = 0.0\n    if locked and element == locked:\n        sword_bonus += 85.0\n        \n    is_synergy = False\n    if spirit and element:\n        if (spirit == \"WOOD\" and element == \"FIRE\") or \\\n           (spirit == \"FIRE\" and element == \"EARTH\") or \\\n           (spirit == \"EARTH\" and element == \"METAL\") or \\\n           (spirit == \"METAL\" and element == \"WATER\") or \\\n           (spirit == \"WATER\" and element == \"WOOD\"):\n            sword_bonus += 50.0\n            is_synergy = True\n            \n    status = card.get(\"apply_status\", \"\")\n    target = card.get(\"target\", \"\")\n    is_setup = (status == \"TEMPER\") or (element == \"WOOD\") or (target == \"WEAKNESS\")\n    is_burst = dmg >= 12.0\n    temper_active = state.get(\"temper_active\", False)\n    \n    order_bonus = 0.0\n    ssr_mult = 1.0\n    \n    if is_burst:\n        if temper_active:\n            order_bonus += 45.0\n            ssr_mult = 2.2\n        else:\n            order_bonus -= 40.0\n            ssr_mult = 0.4\n    elif is_setup:\n        if not temper_active:\n            order_bonus += 35.0\n            ssr_mult = 1.1\n        else:\n            order_bonus -= 20.0\n            ssr_mult = 0.7\n            \n    if is_synergy and is_burst:\n        if temper_active:\n            ssr_mult = 2.8\n        else:\n            ssr_mult = 1.2\n\n    total_score = (base_score + sword_bonus + order_bonus) * ssr_mult\n    \n    return total_score / cost\n    # EVOLVE-BLOCK-END\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "total_damage_score": 152.2,
+        "fire_synergy_value": 79.0,
+        "sword_forge_score": 109.62,
+        "order_gap": 0.1099,
+        "ssr": 1.9534,
+        "eval_ms": 0.46,
+        "ssr_penalty": 0.0,
+        "fitness": 258.248
+      },
+      "raw_rejected": null,
+      "reflexion_recovered": false
+    },
+    {
+      "generation": 2,
+      "candidate_id": "gen2_cand2",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    # EVOLVE-BLOCK-START\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    break_p = float(card.get(\"break_power\", 0))\n    \n    base_score = dmg + shd * 0.5 + burn * 3.0 + break_p * 1.5\n    \n    locked = state.get(\"locked_counter\", \"\")\n    element = card.get(\"element\", \"\")\n    spirit = state.get(\"blade_spirit\", \"\")\n    \n    sword_bonus = 0.0\n    if locked and element == locked:\n        sword_bonus += 60.0\n        \n    if spirit and element:\n        if (spirit == \"WOOD\" and element == \"FIRE\") or \\\n           (spirit == \"FIRE\" and element == \"EARTH\") or \\\n           (spirit == \"EARTH\" and element == \"METAL\") or \\\n           (spirit == \"METAL\" and element == \"WATER\") or \\\n           (spirit == \"WATER\" and element == \"WOOD\"):\n            sword_bonus += 45.0\n            \n    status = card.get(\"apply_status\", \"\")\n    target = card.get(\"target\", \"\")\n    is_setup = (status == \"TEMPER\") or (element == \"WOOD\") or (target == \"WEAKNESS\")\n    is_burst = dmg >= 10.0\n    temper_active = state.get(\"temper_active\", False)\n    \n    order_bonus = 0.0\n    ssr_mult = 1.0\n    \n    if is_burst:\n        if temper_active:\n            order_bonus += 30.0\n            ssr_mult = 2.5\n            if sword_bonus > 0.0:\n                ssr_mult = 4.0\n        else:\n            order_bonus -= 40.0\n            ssr_mult = 0.2\n    elif is_setup:\n        if not temper_active:\n            order_bonus += 35.0\n            ssr_mult = 0.8\n        else:\n            order_bonus -= 10.0\n            ssr_mult = 0.6\n            \n    total_score = (base_score + sword_bonus + order_bonus) * ssr_mult\n    \n    return total_score / cost\n    # EVOLVE-BLOCK-END\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "total_damage_score": 152.2,
+        "fire_synergy_value": 79.0,
+        "sword_forge_score": 109.62,
+        "order_gap": 0.1099,
+        "ssr": 1.9534,
+        "eval_ms": 0.5,
+        "ssr_penalty": 0.0,
+        "fitness": 258.248
+      },
+      "raw_rejected": null,
+      "reflexion_recovered": false
+    },
+    {
+      "generation": 2,
+      "candidate_id": "gen2_cand3",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    # EVOLVE-BLOCK-START\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    bp = float(card.get(\"break_power\", 0))\n    \n    base_dmg_score = dmg + shd * 0.65 + burn * 3.2 + bp * 1.8\n    \n    locked = state.get(\"locked_counter\", \"\")\n    element = card.get(\"element\", \"\")\n    spirit = state.get(\"blade_spirit\", \"\")\n    temper = state.get(\"temper_active\", False)\n    status = card.get(\"apply_status\", \"\")\n    target = card.get(\"target\", \"\")\n    \n    sword_score = 0.0\n    if locked and element == locked:\n        sword_score += 85.0 + dmg * 1.5\n        \n    is_synergy = False\n    if (spirit == \"WOOD\" and element == \"FIRE\") or \\\n       (spirit == \"FIRE\" and element == \"EARTH\") or \\\n       (spirit == \"EARTH\" and element == \"METAL\") or \\\n       (spirit == \"METAL\" and element == \"WATER\") or \\\n       (spirit == \"WATER\" and element == \"WOOD\"):\n        is_synergy = True\n        sword_score += 50.0\n        \n    order_score = 0.0\n    is_setup = (status == \"TEMPER\") or (target == \"WEAKNESS\")\n    is_burst = dmg >= 12.0\n    \n    if is_setup:\n        if status == \"TEMPER\" and not temper:\n            order_score += 55.0\n        elif target == \"WEAKNESS\" and temper:\n            order_score += 35.0\n        elif status == \"TEMPER\" and temper:\n            order_score -= 45.0\n    elif is_burst:\n        if temper:\n            order_score += 45.0\n        else:\n            order_score -= 30.0\n            \n    ssr_mult = 1.0\n    if is_burst:\n        if temper:\n            ssr_mult = 2.8\n            if is_synergy:\n                ssr_mult = 3.5\n        else:\n            ssr_mult = 0.4\n            \n    if locked and element == locked and is_burst:\n        if ssr_mult < 2.2:\n            ssr_mult = 2.2\n            \n    total_score = (base_dmg_score + sword_score + order_score) * ssr_mult\n    \n    return total_score / cost\n    # EVOLVE-BLOCK-END\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "total_damage_score": 139.2,
+        "fire_synergy_value": 67.0,
+        "sword_forge_score": 102.06,
+        "order_gap": 0.0329,
+        "ssr": 1.7679,
+        "eval_ms": 0.46,
+        "ssr_penalty": 0.0,
+        "fitness": 231.874
+      },
+      "raw_rejected": null,
+      "reflexion_recovered": false
+    },
+    {
+      "generation": 3,
+      "candidate_id": "gen3_cand1",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    # EVOLVE-BLOCK-START\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    break_p = float(card.get(\"break_power\", 0))\n    \n    enemy_shield = float(state.get(\"enemy_shield\", 0))\n    burn_stacks = float(state.get(\"burn_stacks\", 0))\n    \n    base_score = dmg + shd * 0.4 + burn * 2.5\n    if enemy_shield > 0:\n        base_score += break_p * 4.0\n    else:\n        base_score += break_p * 0.5\n        \n    if burn_stacks > 0 and burn > 0:\n        base_score += burn * 4.0\n\n    locked = state.get(\"locked_counter\", \"\")\n    element = card.get(\"element\", \"\")\n    spirit = state.get(\"blade_spirit\", \"\")\n    \n    sword_bonus = 0.0\n    if locked and element == locked:\n        sword_bonus += 65.0\n        \n    if spirit and element:\n        if (spirit == \"WOOD\" and element == \"FIRE\") or \\\n           (spirit == \"FIRE\" and element == \"EARTH\") or \\\n           (spirit == \"EARTH\" and element == \"METAL\") or \\\n           (spirit == \"METAL\" and element == \"WATER\") or \\\n           (spirit == \"WATER\" and element == \"WOOD\"):\n            sword_bonus += 40.0\n            \n    status = card.get(\"apply_status\", \"\")\n    target = card.get(\"target\", \"\")\n    \n    is_setup = (status == \"TEMPER\") or (target == \"WEAKNESS\")\n    is_burst = dmg >= 10.0\n    \n    temper_active = state.get(\"temper_active\", False)\n    \n    order_bonus = 0.0\n    ssr_mult = 1.0\n    \n    if is_burst:\n        if temper_active:\n            order_bonus += dmg * 2.5\n            ssr_mult = 2.5\n            if sword_bonus > 0:\n                ssr_mult = 3.2\n        else:\n            order_bonus -= 40.0\n            ssr_mult = 0.3\n    elif is_setup:\n        if not temper_active:\n            order_bonus += 45.0\n            ssr_mult = 1.1\n        else:\n            order_bonus -= 15.0\n            \n    total_score = max(0.0, base_score + sword_bonus + order_bonus) * ssr_mult\n    \n    return total_score / cost\n    # EVOLVE-BLOCK-END\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "total_damage_score": 139.2,
+        "fire_synergy_value": 67.0,
+        "sword_forge_score": 102.06,
+        "order_gap": 0.0329,
+        "ssr": 1.7679,
+        "eval_ms": 0.48,
+        "ssr_penalty": 0.0,
+        "fitness": 231.874
+      },
+      "raw_rejected": null,
+      "reflexion_recovered": false
+    },
+    {
+      "generation": 3,
+      "candidate_id": "gen3_cand2",
+      "accepted": true,
+      "code": "def score_card_play(state, card, history):\n    # EVOLVE-BLOCK-START\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    break_p = float(card.get(\"break_power\", 0))\n    \n    base_score = dmg + shd * 0.6 + burn * 2.5 + break_p * 1.2\n    \n    weakness = state.get(\"enemy_weakness\", \"\")\n    if weakness and card.get(\"element\", \"\") == weakness:\n        base_score += 25.0 + dmg * 0.5\n        \n    locked = state.get(\"locked_counter\", \"\")\n    element = card.get(\"element\", \"\")\n    spirit = state.get(\"blade_spirit\", \"\")\n    \n    sword_bonus = 0.0\n    if locked and element == locked:\n        sword_bonus += 70.0\n        \n    if spirit and element:\n        if (spirit == \"WOOD\" and element == \"FIRE\") or \\\n           (spirit == \"FIRE\" and element == \"EARTH\") or \\\n           (spirit == \"EARTH\" and element == \"METAL\") or \\\n           (spirit == \"METAL\" and element == \"WATER\") or \\\n           (spirit == \"WATER\" and element == \"WOOD\"):\n            sword_bonus += 50.0\n            \n    status = card.get(\"apply_status\", \"\")\n    target = card.get(\"target\", \"\")\n    is_setup = (status == \"TEMPER\") or (element == \"WOOD\") or (target == \"WEAKNESS\")\n    is_burst = dmg >= 10.0\n    temper_active = state.get(\"temper_active\", False)\n    \n    order_bonus = 0.0\n    ssr_mult = 1.0\n    \n    if is_burst:\n        if temper_active:\n            order_bonus += dmg * 3.0\n            ssr_mult = 2.8\n        else:\n            order_bonus -= 35.0\n            ssr_mult = 0.4\n    elif is_setup:\n        if not temper_active:\n            order_bonus += 40.0\n            \n    total_score = (base_score + sword_bonus + order_bonus) * ssr_mult\n    \n    return total_score / cost\n    # EVOLVE-BLOCK-END\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "total_damage_score": 160.2,
+        "fire_synergy_value": 77.0,
+        "sword_forge_score": 113.22,
+        "order_gap": 0.1469,
+        "ssr": 2.0761,
+        "eval_ms": 0.46,
+        "ssr_penalty": 0.0,
+        "fitness": 271.255
+      },
+      "raw_rejected": null,
+      "reflexion_recovered": false
+    },
+    {
+      "generation": 3,
+      "candidate_id": "gen3_cand3",
+      "accepted": false,
+      "code": "def score_card_play(state, card, history):\n    # EVOLVE-BLOCK-START\n    dmg = float(card.get(\"damage\", 0))\n    shd = float(card.get(\"shield\", 0))\n    burn = float(card.get(\"apply_burn\", 0))\n    cost = max(0.5, float(card.get(\"cost\", 1)))\n    break_p = float(card.get(\"break_power\", 0))\n    \n    # 1) 总伤害效率：提升破甲与燃烧的权重\n    base_score = dmg + shd * 0.5 + burn * 3.2 + break_p * 2.0\n    \n    locked = state.get(\"locked_counter\", \"\")\n    element = card.get(\"element\", \"\")\n    spirit = state.get(\"blade_spirit\", \"\")\n    \n    # 2) 剑胚四相与锁槽净化连携分\n    sword_bonus = 0.0\n    if locked and element == locked:\n        sword_bonus += 80.0\n        \n    if spirit and element:\n        if (spirit == \"WOOD\" and element == \"FIRE\") or \\\n           (spirit == \"FIRE\" and element == \"EARTH\") or \\\n           (spirit == \"EARTH\" and element == \"METAL\") or \\\n           (spirit == \"METAL\" and element == \"WATER\") or \\\n           (spirit == \"WATER\" and element == \"WOOD\"):\n            sword_bonus += 50.0\n            \n    status = card.get(\"apply_status\", \"\")\n    target = card.get(\"target\", \"\")\n    \n    is_setup = (status == \"TEMPER\") or (element == \"WOOD\") or (target == \"WEAKNESS\")\n    is_burst = dmg >= 10.0\n    temper_active = state.get(\"temper_active\", False)\n    \n    # 3) 出牌顺序敏感度 & 4) 单回合爆发峰值比 (ssr)\n    order_bonus = 0.0\n    ssr_mult = 1.0\n    \n    if is_burst:\n        if temper_active:\n            order_bonus += 55.0\n            ssr_mult = 2.6\n            if sword_bonus >= 50.0:\n                ssr_mult = 3.2\n        else:\n            order_bonus -= 70.0\n            ssr_mult = 0.1\n    elif is_setup:\n        if not temper_active:\n            order_bonus += 35.0\n            \n    total_score = base_score + sword_bonus + order_bonus\n    if total_score < 0.0:\n        total_score = 0.0\n        \n    final_score = total_score * ssr_mult\n    return final_score / cost\n    # EVOLVE-BLOCK-END\n",
+      "metrics": {
+        "safe": true,
+        "error": "",
+        "total_damage_score": 152.2,
+        "fire_synergy_value": 79.0,
+        "sword_forge_score": 109.62,
+        "order_gap": 0.1099,
+        "ssr": 1.9534,
+        "eval_ms": 0.45,
+        "ssr_penalty": 0.0,
+        "fitness": 258.248
+      },
+      "raw_rejected": null,
+      "reflexion_recovered": false
+    }
+  ]
+}

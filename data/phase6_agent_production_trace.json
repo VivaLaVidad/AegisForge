@@ -1,0 +1,165 @@
+{
+  "run_at_utc": "2026-12-17T13:23:24.166825+00:00",
+  "workflow": "phase6_monster_production_agent",
+  "target_game": "nightwatch_action_roguelite",
+  "produced_release_id": "nw_rel_v2_shadow_yaksha",
+  "manifest_sha256": "626bedf169c55791168bd30eaebb2b85ba2f58088f10c96c345b999b8e739a84",
+  "design_brief": {
+    "requirement": "为《夜巡司：百鬼档案》设计第4种实时动作妖魔：高机动突刺型刺客，考验玩家利用石柱掩体与闪避无敌帧反制",
+    "enemy_id": "NW_ENM_ShadowYaksha",
+    "name_zh": "影刃夜叉",
+    "archetype": "ASSASSIN_DASHER",
+    "combat_role": "中场高机动伏击妖魔，蓄力红线预警后向玩家直线突刺斩击；若撞击巷道石柱会短暂眩晕1.2秒，提供玩家反击窗口。",
+    "counterplay": "观察突刺预警线 -> 空格无敌帧侧闪或引诱其撞击石柱触发破防硬直 -> 三段连击收割。"
+  },
+  "steps": [
+    {
+      "node": "GameDesignNode",
+      "tool_duration_ms": 0.0,
+      "failures": 0,
+      "retries": 0,
+      "output_summary": "Designed NW_ENM_ShadowYaksha (ASSASSIN_DASHER)"
+    },
+    {
+      "node": "ContentSchemaNode",
+      "tool_duration_ms": 0.35,
+      "failures": 0,
+      "retries": 0,
+      "output_summary": "Drafted ShadowYaksha structured JSON + inherited 3 v1 enemies & 3-clue quest"
+    },
+    {
+      "node": "ValidatorGateNode",
+      "tool_duration_ms": 0.01,
+      "failures": 1,
+      "retries": 1,
+      "intercepted_errors": [
+        "DASH_COOLDOWN_TOO_FAST:0.6"
+      ],
+      "remediated_dash_cooldown": 3.2,
+      "output_summary": "Validated 4/4 enemies PASS after 1 auto-remediation"
+    },
+    {
+      "node": "AssetQANode",
+      "tool_duration_ms": 3737.05,
+      "failures": 0,
+      "retries": 0,
+      "output_summary": "HeroSheet(8 frames passed=True), YakshaSheet(4 frames passed=True), AlleyGround(1024 POT), SFX(8 WAVs)"
+    },
+    {
+      "node": "ReleaseSealNode",
+      "tool_duration_ms": 2.1,
+      "failures": 0,
+      "retries": 0,
+      "output_summary": "Sealed immutable Release nw_rel_v2_shadow_yaksha (sha256=626bedf169c55791...)"
+    }
+  ],
+  "total_tool_pipeline_ms": 3739.54,
+  "aigc_generation_note": "Nano Banana image generation latency is external to this Python post-processing timer (~15-25s per image asset); total_tool_pipeline_ms measures ONLY schema/validation/matte-QA/SFX/seal.",
+  "human_baseline_note": "No human artist/designer stopwatch baseline was recorded in this session; therefore NO percentage speedup claim is made.",
+  "assets": {
+    "hero_sheet": {
+      "sheet_id": "NW_HeroSheet_4x2",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/nw_hero_spritesheet_final_1797513596254.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_HeroSheet.png",
+      "cols": 4,
+      "rows": 2,
+      "frame_count": 8,
+      "width": 2048,
+      "height": 1024,
+      "is_power_of_two": true,
+      "total_fg_ratio": 0.2775,
+      "frame_fg_ratios": [
+        0.2554,
+        0.2605,
+        0.239,
+        0.2837,
+        0.2564,
+        0.3157,
+        0.3421,
+        0.2672
+      ],
+      "empty_frames": [],
+      "sha256": "b3bbf547f61a542d9f813d810e3e74bad079f5ec8d4ea7f49115f3ae63ecafc6",
+      "processing_ms": 2074.51,
+      "passed": true
+    },
+    "yaksha_sheet": {
+      "sheet_id": "NW_ShadowYakshaSheet_4x1",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/nw_shadow_yaksha_spritesheet_1797513453270.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_ShadowYakshaSheet.png",
+      "cols": 4,
+      "rows": 1,
+      "frame_count": 4,
+      "width": 2048,
+      "height": 512,
+      "is_power_of_two": true,
+      "total_fg_ratio": 0.1412,
+      "frame_fg_ratios": [
+        0.1298,
+        0.1454,
+        0.1654,
+        0.1244
+      ],
+      "empty_frames": [],
+      "sha256": "d7c9cc1bd82487cd3717549d2113480a861c2e0cc3beda2b3788b31090312354",
+      "processing_ms": 1095.64,
+      "passed": true
+    },
+    "alley_ground": {
+      "asset_id": "T_NW_AlleyGround",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/nw_alley_ground_tile_1797513452073.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_AlleyGround.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "sha256": "3d77a2f43a6d5709f29c7f6a1c262c0c2074bcd25e53d7396c5619cab44c3f47",
+      "processing_ms": 286.02,
+      "passed": true
+    },
+    "sfx": [
+      {
+        "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_Slash.wav",
+        "duration_sec": 0.22,
+        "bytes": 19448
+      },
+      {
+        "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_Hit.wav",
+        "duration_sec": 0.18,
+        "bytes": 15920
+      },
+      {
+        "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_Dodge.wav",
+        "duration_sec": 0.24,
+        "bytes": 21212
+      },
+      {
+        "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_LanternSkill.wav",
+        "duration_sec": 0.55,
+        "bytes": 48554
+      },
+      {
+        "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_ClueInspect.wav",
+        "duration_sec": 0.52,
+        "bytes": 45908
+      },
+      {
+        "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_EnemyAttack.wav",
+        "duration_sec": 0.3,
+        "bytes": 26504
+      },
+      {
+        "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_BossPhase2.wav",
+        "duration_sec": 0.95,
+        "bytes": 83834
+      },
+      {
+        "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_Victory.wav",
+        "duration_sec": 0.95,
+        "bytes": 83834
+      }
+    ]
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "captured_at_utc": "2026-12-25T03:04:56.041988+00:00",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "python": "3.12.7",
+  "branch": "feat/95plus-unified-balance-loop",
+  "head": "8e0e0442e28725773ae5ec563b5f4191e8b22caf",
+  "origin_main": "8e0e0442e28725773ae5ec563b5f4191e8b22caf",
+  "diff_stat": "apps/forge_harness/__init__.py                     |  65 +++-\n apps/forge_harness/hitl_gates.py                   | 411 +++++++++++++++++++--\n apps/forge_harness/isolation.py                    | 116 +++++-\n apps/forge_harness/model_router.py                 | 143 ++++++-\n .../visual_regression_gate_last_run.json           |   2 +-\n artifacts/phase15/content_agent_ledger.json        |   2 +-\n artifacts/phase_d7/repo_release_audit.json         |   6 +-\n artifacts/phase_d7/repo_release_audit.md           |   2 +-\n 8 files changed, 684 insertions(+), 63 deletions(-)",
+  "tracked_modified": [
+    {
+      "status": "M",
+      "path": "pps/forge_harness/__init__.py",
+      "sha256": null,
+      "size": null
+    },
+    {
+      "status": "M",
+      "path": "apps/forge_harness/hitl_gates.py",
+      "sha256": "FBD80A5C0B6D90B5EAE3A154179252BA888E9B87B106F7965E94F45057B7864E",
+      "size": 20210
+    },
+    {
+      "status": "M",
+      "path": "apps/forge_harness/isolation.py",
+      "sha256": "BD08BE34A621BC37C8A9DB7C26303046BF1D95A2E682B0D492B48E3E0C53BD02",
+      "size": 14810
+    },
+    {
+      "status": "M",
+      "path": "apps/forge_harness/model_router.py",
+      "sha256": "F4FAE78E926C9E65337FCCD4CF1966F2181E0C3E20464F9CADB4CA7591FFDF2A",
+      "size": 15720
+    },
+    {
+      "status": "M",
+      "path": "artifacts/phase14/visual_baseline/visual_regression_gate_last_run.json",
+      "sha256": "C78472B6F897101AB4E83F79A9E7128B12E3EC41336EF5781F0B3CD93C48630B",
+      "size": 841
+    },
+    {
+      "status": "M",
+      "path": "artifacts/phase15/content_agent_ledger.json",
+      "sha256": "91CFC68E2D21CEC4703BEECB97A3B504A36D9EFCAAEF468B3D877BAB0970BB31",
+      "size": 529
+    },
+    {
+      "status": "M",
+      "path": "artifacts/phase_d7/repo_release_audit.json",
+      "sha256": "F432259A54C726FBBC35089AE29748E2CADD856A7A31980A461C81E5527FA2DA",
+      "size": 2295
+    },
+    {
+      "status": "M",
+      "path": "artifacts/phase_d7/repo_release_audit.md",
+      "sha256": "3495B3E9D46471643856CF71C2B4B59F1C579164559EE334A14D948FD3231445",
+      "size": 1612
+    }
+  ],
+  "untracked": [
+    "apps/forge_harness/state_store.py",
+    "apps/forge_harness/unified_balance_loop.py",
+    "artifacts/phase_d9_unified_loop/",
+    "docs/red_team_audit/",
+    "docs/reliability_remediation/",
+    "docs/upgrade_95plus/",
+    "scripts/run_unified_balance_loop.py",
+    "tests/test_95plus_unified_balance_loop.py",
+    "tests/test_phase2_budget_governance.py",
+    "tests/test_reliability_remediation_p0_p1.py"
+  ],
+  "historical_reports": [
+    {
+      "path": "docs/reliability_remediation/BUDGET_GOVERNANCE_REPORT.md",
+      "sha256": "3FA9992975D69EA001F02FBA105F905D37C7E179BCADA1F2FB7F28486A9A14A1",
+      "size": 5727,
+      "mtime_utc": "2026-12-25T02:39:53.199773+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/PHASE_0_BASELINE.md",
+      "sha256": "B51C078964E50C832BFA05BE45268FA2AF5EA4BAAD5A75BE5DBE450E3149E244",
+      "size": 25763,
+      "mtime_utc": "2026-12-25T01:56:08.602829+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/PHASE_1_CRASH_RECOVERY_MATRIX.md",
+      "sha256": "B51582113107500EDB053B500D34B2D6A2CDA18C69DC60AF652727189F5A6B6F",
+      "size": 4861,
+      "mtime_utc": "2026-12-25T02:10:38.792682+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/PHASE_1_GIT_AND_ASSET_INTEGRITY.md",
+      "sha256": "1C94F7DA98F3F33974227511AAC466280F1DE5C4B0B3A49F6F105E2DF9167B73",
+      "size": 4575,
+      "mtime_utc": "2026-12-25T02:10:39.355923+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/PHASE_1_IMPLEMENTATION_REPORT.md",
+      "sha256": "4B53E0A70E0D3080748AC8FD8851534A36A1C80BA35DE34EADE9E6719B671299",
+      "size": 6783,
+      "mtime_utc": "2026-12-25T02:10:38.210841+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/PHASE_1_KNOWN_LIMITATIONS.md",
+      "sha256": "BE1B619EE740998BB49D9378A3767B209E6ACC5F5C5BAD379123CEE037A4DF11",
+      "size": 3834,
+      "mtime_utc": "2026-12-25T02:10:39.653363+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/PHASE_1_STATE_MACHINE_SPEC.md",
+      "sha256": "FAF7746B02540E9E90A0E0BE9D930C87DEA08D8EAD14B765B54496733B5790FE",
+      "size": 7733,
+      "mtime_utc": "2026-12-25T02:10:38.492850+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/PHASE_1_TEST_EVIDENCE.md",
+      "sha256": "8898B88D2FB8B94079D252EAF7B364719C828F4FF40F69C4641494FC79332EEB",
+      "size": 7430,
+      "mtime_utc": "2026-12-25T02:10:39.070495+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/PHASE_2_GIT_AND_ASSET_INTEGRITY.md",
+      "sha256": "0D576EF5DDCFA6754AF3555A3BEEB5A27CA254ADFFFFC0D84F44105141399E5C",
+      "size": 5829,
+      "mtime_utc": "2026-12-25T02:39:53.733232+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/PHASE_2_IMPLEMENTATION_REPORT.md",
+      "sha256": "7E0F379D30993C7D516C21776723D5907C696970386BB0790BE21EF5CA019425",
+      "size": 8381,
+      "mtime_utc": "2026-12-25T02:39:52.952567+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/PHASE_2_KNOWN_LIMITATIONS.md",
+      "sha256": "1513CB6E0C3B9EF862C56CD1F8B541ADB3839922EE8B5E9855FC92BA23992956",
+      "size": 2647,
+      "mtime_utc": "2026-12-25T02:39:54.017716+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/PHASE_2_TEST_EVIDENCE.md",
+      "sha256": "1394333C35A8DEE0EC6EAB7B683AE8ACA581791824B87FA63710494160178408",
+      "size": 6119,
+      "mtime_utc": "2026-12-25T02:39:53.477172+00:00"
+    },
+    {
+      "path": "docs/reliability_remediation/REMEDIATION_PLAN.md",
+      "sha256": "F6C98C9BF00CDD2BDC93E40066822A2B9D73C90B6C4599F148CCCF486FFEAD6D",
+      "size": 23217,
+      "mtime_utc": "2026-12-25T01:56:08.889501+00:00"
+    }
+  ],
+  "red_team_audit_docs": [
+    {
+      "path": "docs/red_team_audit/RED_TEAM_FINAL_AUDIT.md",
+      "sha256": "05352B9210FB6015DABC40046C195F56F10D24A4C853E3B618D23BEE26F2EA15",
+      "size": 19306
+    },
+    {
+      "path": "docs/red_team_audit/RELEASE_READINESS_DECISION.md",
+      "sha256": "667FE39999B23313049075DBC1A076DD33B39D8A534EEFE69D487275194AA459",
+      "size": 6754
+    },
+    {
+      "path": "docs/red_team_audit/RESUME_CLAIM_VERIFICATION.md",
+      "sha256": "2C9DFA4962D1C0530B84CE66AC0150F31ECE882F27B79356C9B8A59947994C16",
+      "size": 8119
+    },
+    {
+      "path": "docs/red_team_audit/TEST_COVERAGE_TRUTH_AUDIT.md",
+      "sha256": "15EFBF41A923B221363D978DE31E80B815C5E64CE0D26D846932A3490B780F01",
+      "size": 8342
+    },
+    {
+      "path": "docs/red_team_audit/UE5_RUNTIME_TRUTH_AUDIT.md",
+      "sha256": "335FE2759278E5841AED9615E709278C08E19FED810B9A16B27E309E2E6FAD0A",
+      "size": 4962
+    },
+    {
+      "path": "docs/red_team_audit/UNIFIED_LOOP_CALLCHAIN_AUDIT.md",
+      "sha256": "5CA15D16FBCF9C27C73534C5F03B721DC6A480FBC3701BAF75C32DF07B3333E4",
+      "size": 10588
+    }
+  ],
+  "historical_logs": [
+    {
+      "path": "artifacts/logs/phase1_red_phase_before_fix.log",
+      "sha256": "7B5744336B82D4A0904997F3FF264091D0C50401A167F6FC8DE173E8CBAADD42",
+      "size": 28910
+    },
+    {
+      "path": "artifacts/logs/phase1_green_targeted_tests.log",
+      "sha256": "E8D8AE7BC62B8DA96DF2416E790B8A562EB005828661B565BCDD8DE7FA23C182",
+      "size": 13692
+    },
+    {
+      "path": "artifacts/logs/phase2_red_phase_before_fix.log",
+      "sha256": "55EDD5D1791582FCAEFE85190E0BAF586B5D30491BB21D2D91711229F287B36F",
+      "size": 20782
+    },
+    {
+      "path": "artifacts/logs/phase2_green_targeted_tests.log",
+      "sha256": "F71F7DEF558CE83B71714B67598C6AFF8AE529814E4D2C9D07A7092681AADABB",
+      "size": 17040
+    }
+  ],
+  "ue5_cmd_candidates_found": [
+    "D:\\Epic Games\\UE_5.9\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe"
+  ],
+  "resume_final_exists": true,
+  "drifted_protected_count": 0
+}

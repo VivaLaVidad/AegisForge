@@ -1,25 +1,24 @@
-# AegisForge V3.0 进度存档（2026-12-13 15:22）
+# AegisForge 封版里程碑进度（v1.0.0-portfolio）
 
-## 一、已完成里程碑（Week 1 + Week 2 + Week 3 + Week 4 全部实机验收）
+> 早期 Week 1–4（2026-12-13）开发存档已归档至 [`docs/archive/PROGRESS_V3_WEEK4_20261213.md`](docs/archive/PROGRESS_V3_WEEK4_20261213.md)。
 
-- **全量自动化测试**：**`160 passed in 28.17s`（0 failed）**
-- **UE 5.9 实机烘焙 3D 铜炉箱庭关卡已落盘**：
-  - 关卡文件：`ue5_rift_echoes/Content/AegisForge/Maps/L_CopperForge_5x7.umap`（`101.9 KB`）
-  - 资产总量：29 个真实 UE 5.9 `.umap`/`.uasset`（35 块青石棋盘地砖 + 3 面胡桃木围墙 + 5 个多部件雕刻机关 `PROP_ElectroPillar_NW / PROP_FrostJar_NE / PROP_QuenchAnvil_Center / PROP_SpikePlate_N / PROP_FirePit_SW` + 6 个微缩棋子单位 `指挥官 / 阿枢 / 灰鸦 / 邪教徒 / 2只发条猎犬` + 6 盏三层暖金/冷青/火盆光源 + 俯视微缩相机 `CAM_Isometric_Diorama`）
-  - 已写入 `DefaultEngine.ini` 的 `EditorStartupMap` & `GameDefaultMap`：打开 UE 5.9 即直达 3D 铜炉箱庭！
-- **实机双端实时联动已打通**：
-  - 后端 `:8080` 提供 `GET /play` 5×7“战—审—锻”可玩战棋控制台 + 右侧 Telemetry HUD
-  - 点击战棋指令或言灵锻炉“同步至 UE 5.9 视口”，通过 `:30010/remote/object/call` 实时移动 UE 5.9 3D 视口内角色、并在场景中央生成黄金遗物台座（`RELIC_FORGED_*`）
-- **Ryzen 7 6800H 零显存双轨语音框架 & 一键启动脚本已落地**：
-  - `apps/forge_backend/voice_asr_vad/dual_track_cpu_voice.py`（`0 MiB VRAM`、4 线程硬上限、Quiet-to-Shout 单字 RMS 门控、0.35s 慢轨冷却、`System32\onnxruntime.dll` 防劫持）
-  - `scripts/download_cpu_voice_models.ps1`（国内镜像一键拉模型至 `D:\DevCaches\ONNX_Models\sherpa_voice`）
-  - `scripts/launch_aegisforge_live.ps1`（一键同时启动 FastAPI `:8080`、打开 `/play` 控制台与启动 UE 5.9 编辑器！）
-- **硬件健康复测**：`RAM Free 6.2 GB` | `VRAM Free 5,878 / 6,144 MiB` | `D:\ Free 104.24 GB` | `C:\ Free 8.6 GB`
+## 一、已验收核心成果（严格对齐单一真相源）
 
----
+- **全量自动化回归**：**`387 passed, 0 failed`**（通过 `scripts/run_guarded_cmd.py` 托管执行）
+- **确定性 Agent Harness 与安全红队（`apps/forge_harness/`）**：
+  - Git Worktree 事务隔离 + `.aegisforge.lock` 互斥锁 + Read-before-Write SHA-256 快照 + UE 5.9 `GameThreadSerialQueue` + 3 道 HITL 硬审批门禁
+  - 10 类设计越权安全红队测试集 **`10/10 (100.0%)`** 拦截（`artifacts/phase_d7/security_redteam_report.json`）
+  - 三级模型路由（70/25/5）+ `$0.50` 单任务硬熔断：基于 24 次真实云端 Token Profile 的 100 步成本消融模拟估算降本 **`89.9%`**（`artifacts/phase_d7/model_routing_ablation.json`）
+- **分层 `AegisForge-GameBench v1.0`（40 题 × 14 维，严格拆层）**：
+  - **Real Cloud LLM Layer**（`qwen3.7-plus`, `is_mock=false`, 8 题 × 3 轮 = 24 次真调用）：`Attempt-1 Pass@1 = 45.8%` → `Reflexion Pass@3 = 87.5%` → 严格 **`pass^3 = 75.0% (6/8)`**，非法逃逸 **`0/24 (0.0%)`**，真实单任务均耗 `¥0.00776` (`$0.00107`)
+  - **Deterministic Harness & QA Layer**：**`32/32 (100.0%)`**（含 `60/60` UE 5.9 AssetRegistry 资产校验、`57/57` 零 LLM 程序化贴图质检、`12/12` 合成视觉故障 SSIM 检出）
+- **UE 5.9 可玩垂直切片与 400 局 CRN 平衡**：
+  - 实装「剑胚四相（4 槽 × 5 剑魄）」、黑山老妖锁槽、10 层《兰若降妖堪舆图》与统一卡牌渲染器；RTX 3060 6GB 下 `1600×903` PIE 12.75s 短时采样稳态 **`59.57 FPS`**（`P95 17.42 ms`）、峰值显存 **`1,008 MB`**（净增 `826 MB`）、`REAL_RUNTIME_ERROR = 0`
+  - 400 局（8 策略 × 50 共享种子）CRN 仿真技能梯度 `random 2% → basic 28% → expert 84%`，`H_norm = 0.8785`，`OrderGap = 0.2207`，`Expert CBR = 0.381`
+- **可观测与排障沉淀**：Brain Monitor 6 视图实时看板（Playwright 4 视图复验全绿，支持 OpenTelemetry / Langfuse 导出 `141` Spans）+ **10 起真实工程故障复盘（`failure_cases/FC-001`..`FC-010`）** + 商业版权合规审计表（`docs/ASSET_COPYRIGHT_COMPLIANCE.md`）。
 
-## 二、Week 5 最终封神收口待办
-1. **50+ 用例工业级双轨 Eval Harness**（覆盖越狱、LPCI 记忆投毒、并发冲突、故障降级、Action-Grounded 言行一致 + 跨家族裁判校准 `Cohen's κ > 0.6`）。
-2. **静态 vs 动态约束解码 P95 TTFT 压测 + 百万 DAU 80/20 成本账本**。
-3. **1 次真实 `Qwen3-4B` QLoRA SFT + DPO 微调对照表**（租几小时 AutoDL 单卡并导回本机 RTX 3060 6GB 离线运行）。
-4. **3 分钟四幕黄金实机 Demo 录屏 + 两版高薪定制简历**（引擎工具链版 & 智能 NPC 平台版）。
+## 二、当前透明边界（待真实人工完成，绝不造假）
+
+1. **`HUMAN_PLAYTESTED = NOT_VERIFIED`**：当前真人试玩样本 `n = 0`（`docs/playtest/playtest_sessions.json`）；完成 `>= 3` 名外部真实玩家试玩并录入后，执行 `python scripts/finalize_after_playtest.py` 即可自动翻绿。
+2. **90 秒实机分屏演示视频**：请参考 `docs/interview_kit/DEMO_90S_AND_12MIN_RUNBOOK.md` 完成实机录屏。
+3. **Win64 独立 Shipping `.exe`**：零 C++ 模式下 `PythonScriptPlugin` 为 `UncookedOnly`，当前通过 `dist/Launch_WuXing_Demo.bat` 提供 16:9 实机启动交付（详见 `artifacts/phase_d4/packaging_audit.md`）。

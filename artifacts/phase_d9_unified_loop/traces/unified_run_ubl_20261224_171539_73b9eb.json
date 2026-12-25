@@ -1,0 +1,156 @@
+{
+  "schema_version": "aegisforge-unified-trace-v1",
+  "recorded_at_utc": "2026-12-24T17:15:39.620787Z",
+  "hitl_metrics": {
+    "total_gate_requests": 2,
+    "approved_decisions": 2,
+    "rework_decisions": 0,
+    "rework_rate": 0.0
+  },
+  "hitl_audit_tail": [
+    {
+      "event": "REQUESTED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_2_BRANCH_MERGE",
+      "at_utc": "2026-12-24T17:15:39.378100+00:00",
+      "summary": "Balance patch UBL-PATCH-01 (card:CARD_ClockShield)"
+    },
+    {
+      "event": "APPROVED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_2_BRANCH_MERGE",
+      "reviewer": "cli-human-reviewer",
+      "notes": "Approved GATE_2_BRANCH_MERGE in verified demo run",
+      "at_utc": "2026-12-24T17:15:39.379097+00:00"
+    },
+    {
+      "event": "REQUESTED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_3_RELEASE_PUBLISH",
+      "at_utc": "2026-12-24T17:15:39.379097+00:00",
+      "summary": "Balance patch UBL-PATCH-01 (card:CARD_ClockShield)"
+    },
+    {
+      "event": "APPROVED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_3_RELEASE_PUBLISH",
+      "reviewer": "cli-human-reviewer",
+      "notes": "Approved GATE_3_RELEASE_PUBLISH in verified demo run",
+      "at_utc": "2026-12-24T17:15:39.380099+00:00"
+    },
+    {
+      "event": "EXECUTION_STARTED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_3_RELEASE_PUBLISH",
+      "execution_id": "ubl_20261224_171539_73b9eb",
+      "at_utc": "2026-12-24T17:15:39.380099+00:00"
+    },
+    {
+      "event": "EXECUTION_COMPLETED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_3_RELEASE_PUBLISH",
+      "artifact_ref": "rel_cand_ubl_20261224_171539_73b9eb",
+      "at_utc": "2026-12-24T17:15:39.620787+00:00"
+    }
+  ],
+  "result": {
+    "run_id": "ubl_20261224_171539_73b9eb",
+    "request_id": "req_unified_demo_v1",
+    "status": "PUBLISHED_VERIFIED",
+    "provider_mode": "fake_deterministic",
+    "model_name": "fake-deterministic-balance-v1",
+    "idempotent_replay": false,
+    "recovered_stale_lock": false,
+    "attempts": 1,
+    "cost_usd": 0.000182,
+    "validated_patch": {
+      "patch_id": "UBL-PATCH-01",
+      "base_release_id": "rel_sandbox_baseline_v0",
+      "target_entity": "card:CARD_ClockShield",
+      "target_parameter": "shield",
+      "old_value": 7,
+      "proposed_value": 8,
+      "reason": "Paired CRN telemetry indicates slightly elevated mid-wave damage; +1 shield stabilizes Earth survival without enabling passive stall.",
+      "evidence": {
+        "source": "paired_crn_baseline",
+        "target_archetype": "EARTH_SHIELD"
+      },
+      "expected_effect": "Modest +1 shield mitigation on 1-cost Earth defense card.",
+      "regression_risk": "Low; well inside ALLOWED_CARD_PARAMS and Tier-2 power budget drift bounds.",
+      "validation_status": "VALIDATED",
+      "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+      "rejection_detail": ""
+    },
+    "rejection_codes": [],
+    "crn_before": {
+      "seeds": 24,
+      "base_seed": 2026950,
+      "win_rate": 0.0,
+      "avg_end_hp_ratio": 0.0,
+      "avg_turns": 7.08,
+      "total_damage_dealt": 2451,
+      "elapsed_ms": 4.87
+    },
+    "crn_after": {
+      "seeds": 24,
+      "base_seed": 2026950,
+      "win_rate": 0.0,
+      "avg_end_hp_ratio": 0.0,
+      "avg_turns": 7.12,
+      "total_damage_dealt": 2393,
+      "elapsed_ms": 4.74
+    },
+    "candidate_release_id": "rel_cand_ubl_20261224_171539_73b9eb",
+    "candidate_manifest_sha256": "d8578f9e269ee8d86e067d0beb29c4fddb3d70137d8e570db3e320522fc435bf",
+    "candidate_bundle_sha256": "3506d44e27d3d13e6e92410f6e8cf1bd961158343a40c30704ecffe34b00693a",
+    "ue5_loader_verified": true,
+    "ue5_loader_error": null,
+    "rollback_verified": false,
+    "trace_path": null,
+    "error_detail": "",
+    "steps": [
+      {
+        "step": "lock_acquire",
+        "ok": true,
+        "recovered_stale_lock": false,
+        "recovered_stale_info": null
+      },
+      {
+        "step": "read_before_write_snapshot",
+        "ok": true,
+        "base_release_id": "rel_sandbox_baseline_v0",
+        "snapshots_captured": 3
+      },
+      {
+        "step": "validate_attempt_1",
+        "ok": true,
+        "patch_id": "UBL-PATCH-01",
+        "target": "card:CARD_ClockShield.shield=8"
+      },
+      {
+        "step": "paired_crn_kernel_eval",
+        "ok": true,
+        "win_rate_delta": 0.0,
+        "hp_ratio_delta": 0.0
+      },
+      {
+        "step": "hitl_GATE_2_BRANCH_MERGE",
+        "ok": true,
+        "decision": "APPROVED"
+      },
+      {
+        "step": "hitl_GATE_3_RELEASE_PUBLISH",
+        "ok": true,
+        "decision": "APPROVED"
+      },
+      {
+        "step": "ue5_runtime_loader_verify",
+        "ok": true,
+        "active_release_id": "rel_cand_ubl_20261224_171539_73b9eb",
+        "card_count": 24,
+        "manifest_sha256": "d8578f9e269ee8d86e067d0beb29c4fddb3d70137d8e570db3e320522fc435bf",
+        "load_total_ms": 19.894099998055026
+      }
+    ]
+  }
+}

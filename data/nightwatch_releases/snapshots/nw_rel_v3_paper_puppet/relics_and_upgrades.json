@@ -1,0 +1,41 @@
+{
+  "relics": [
+    {
+      "id": "REL_BRONZE_BELL",
+      "name_zh": "镇魂铜铃",
+      "desc": "闪避翻滚时在原地留下残影钟波，对周围妖魔造成 16 点范围伤害。"
+    },
+    {
+      "id": "REL_FIRE_POUCH",
+      "name_zh": "离火符囊",
+      "desc": "近战第 3 段连击附带离火灼烧（每秒 6 点，持续 3 秒）。"
+    },
+    {
+      "id": "REL_IRON_MIRROR",
+      "name_zh": "玄铁护心镜",
+      "desc": "每 12 秒自动凝聚 1 层护心盾，抵挡一次妖魔攻击。"
+    }
+  ],
+  "upgrades": [
+    {
+      "id": "UPG_EDGE",
+      "name_zh": "淬刃",
+      "atk_bonus": 5,
+      "desc": "攻击力 +5"
+    },
+    {
+      "id": "UPG_VITAL",
+      "name_zh": "固元",
+      "max_hp_bonus": 20,
+      "heal": 25,
+      "desc": "生命上限 +20 并回复 25 生命"
+    },
+    {
+      "id": "UPG_STRIDE",
+      "name_zh": "疾步",
+      "speed_bonus": 28.0,
+      "dodge_cd_reduction": 0.18,
+      "desc": "移速 +28，闪避冷却 -0.18s"
+    }
+  ]
+}

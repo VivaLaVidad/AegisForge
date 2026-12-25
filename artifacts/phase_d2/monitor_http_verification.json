@@ -1,0 +1,20 @@
+{
+  "/monitor": {
+    "status": 200,
+    "bytes": 32407
+  },
+  "/api/telemetry/fun-metrics": {
+    "status": 200,
+    "order_gap": 0.215,
+    "policies": 8
+  },
+  "/api/telemetry/dashboard-summary": {
+    "status": 200,
+    "order_gap": 0.215
+  },
+  "/api/telemetry/evolution": {
+    "status": 200,
+    "is_mock": false,
+    "model": "qwen3.7-plus"
+  }
+}

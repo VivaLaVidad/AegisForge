@@ -1,0 +1,221 @@
+{
+  "title": "聊斋志异 · 五行妖魔录 (Pu Songling Bestiary DataTable)",
+  "source": "清·蒲松龄《聊斋志异》原著篇章改编",
+  "waves": [
+    {
+      "wave_num": 1,
+      "title": "第 1 / 5 波  ·  荒郊初试剑 (《画皮》· 基础教学)",
+      "lore_quote": "一厉鬼，面翠色，齿如锯，铺人皮于榻上，执彩笔而绘之。",
+      "unlock_hint": "【第1关教学】先体会【火克/生木】×2暴击与【太极护盾】防御！",
+      "enemies": [
+        {
+          "slot": 0,
+          "name": "画皮恶鬼",
+          "story": "《画皮》",
+          "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_PaintedSkin",
+          "mat": "/Game/RiftTable/Materials/MI_LiaozhaiGhostGreen",
+          "hp": 34,
+          "shield": 0,
+          "atk": 7,
+          "element": "WOOD",
+          "weakness": "METAL",
+          "initial_statuses": ["WOOD"],
+          "stagger": 2,
+          "xp": 35,
+          "ore": 2,
+          "skin_skill": {"id": "SKIN_PAINTED", "name": "画皮·偷盾绘血", "desc": "偷取敌方全部护盾+18木伤"},
+          "base_pos": [190.0, -85.0, 1.0]
+        },
+        {
+          "slot": 1,
+          "name": "阴司纸人童",
+          "story": "《宅妖》",
+          "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_Jiangshi",
+          "mat": "/Game/RiftTable/Materials/MI_LiaozhaiPaperPale",
+          "hp": 22,
+          "shield": 0,
+          "atk": 5,
+          "element": "METAL",
+          "weakness": "FIRE",
+          "stagger": 2,
+          "xp": 30,
+          "ore": 1,
+          "skin_skill": {"id": "SKIN_JIANGSHI", "name": "黄符·镇尸铁壁", "desc": "自身+22护盾并全体14土伤"},
+          "base_pos": [370.0, 95.0, 1.0]
+        }
+      ]
+    },
+    {
+      "wave_num": 2,
+      "title": "第 2 / 5 波  ·  阴司十王殿 (解锁:神兵打铁 · 弱点破防)",
+      "lore_quote": "绿袍大袖，长髯拂胸，青面赤须，执生死簿与朱砂判官笔。",
+      "unlock_hint": "【新解锁：稳健打铁 [U]】消耗矿石升阶龙泉汉剑，+2 解锁飞剑出鞘！击破弱点可眩晕妖魔！",
+      "enemies": [
+        {
+          "slot": 0,
+          "name": "青面陆判官",
+          "story": "《陆判》",
+          "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_JudgeLu",
+          "mat": "/Game/RiftTable/Materials/MI_EnemyFrostTint",
+          "hp": 56,
+          "shield": 10,
+          "atk": 11,
+          "element": "WATER",
+          "weakness": "EARTH",
+          "stagger": 2,
+          "xp": 45,
+          "ore": 2,
+          "skin_skill": {"id": "SKIN_JUDGELU", "name": "陆判·生死簿勾魂", "desc": "朱砂勾名直接削减目标32%生命!"},
+          "base_pos": [190.0, -85.0, 1.0]
+        },
+        {
+          "slot": 1,
+          "name": "黄符尸变僵尸",
+          "story": "《尸变》",
+          "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_Jiangshi",
+          "mat": "/Game/RiftTable/Materials/MI_AncientBronze",
+          "hp": 52,
+          "shield": 16,
+          "atk": 10,
+          "element": "EARTH",
+          "weakness": "WOOD",
+          "stagger": 2,
+          "xp": 45,
+          "ore": 2,
+          "skin_skill": {"id": "SKIN_JIANGSHI", "name": "黄符·镇尸铁壁", "desc": "自身+22护盾并全体14土伤"},
+          "base_pos": [370.0, 95.0, 1.0]
+        }
+      ]
+    },
+    {
+      "wave_num": 3,
+      "title": "第 3 / 5 波  ·  兰若古槐林 (解锁:画皮夺舍 · 八卦三才阵)",
+      "lore_quote": "兰若古刹荒冢间，千年老槐盘根成精，驱鬼火以摄行客魂魄。",
+      "unlock_hint": "【新解锁：画皮夺舍 [Q] & 八卦阵】斩妖剥皮偷取大招，连续按木→火→土→金→水出牌引爆三才雷阵！",
+      "enemies": [
+        {
+          "slot": 0,
+          "name": "千年树妖姥姥 [精英]",
+          "story": "《聂小倩》",
+          "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_TreeDemon",
+          "mat": "/Game/RiftTable/Materials/MI_JadeWood",
+          "hp": 124,
+          "shield": 22,
+          "atk": 18,
+          "element": "WOOD",
+          "weakness": "METAL",
+          "stagger": 4,
+          "elite": true,
+          "xp": 70,
+          "ore": 3,
+          "skin_skill": {"id": "SKIN_TREE", "name": "树妖·万藤汲魂", "desc": "吸取全场18生命并全额回血!"},
+          "base_pos": [190.0, -85.0, 1.0]
+        },
+        {
+          "slot": 1,
+          "name": "赤面画皮卒",
+          "story": "《画皮》",
+          "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_PaintedSkin",
+          "mat": "/Game/RiftTable/Materials/MI_EnemyCrimson",
+          "hp": 58,
+          "shield": 14,
+          "atk": 13,
+          "element": "FIRE",
+          "weakness": "WATER",
+          "stagger": 2,
+          "xp": 45,
+          "ore": 2,
+          "skin_skill": {"id": "SKIN_PAINTED", "name": "画皮·偷盾绘血", "desc": "偷取敌方全部护盾+18木伤"},
+          "base_pos": [370.0, 95.0, 1.0]
+        }
+      ]
+    },
+    {
+      "wave_num": 4,
+      "title": "第 4 / 5 波  ·  幽冥鬼市 (解锁:引雷渡劫 · 熔炼 · 铁砧大招)",
+      "lore_quote": "孤灯照鬼市，树妖吐幽火，判官提笔点魂而来。",
+      "unlock_hint": "【新解锁：引雷渡劫 [T] · 双卡熔炼 [C] · 铁砧大招 [E]】高风险赌剑连跳+2，双卡合神卡迎战双精英！",
+      "enemies": [
+        {
+          "slot": 0,
+          "name": "幽冥树妖王 [精英]",
+          "story": "《聂小倩》",
+          "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_TreeDemon",
+          "mat": "/Game/RiftTable/Materials/MI_EnemyBurnTint",
+          "hp": 134,
+          "shield": 26,
+          "atk": 19,
+          "element": "FIRE",
+          "weakness": "WATER",
+          "stagger": 3,
+          "elite": true,
+          "xp": 65,
+          "ore": 3,
+          "skin_skill": {"id": "SKIN_TREE", "name": "树妖·万藤汲魂", "desc": "吸取全场18生命并全额回血!"},
+          "base_pos": [190.0, -85.0, 1.0]
+        },
+        {
+          "slot": 1,
+          "name": "寒江判官 [精英]",
+          "story": "《陆判》",
+          "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_JudgeLu",
+          "mat": "/Game/RiftTable/Materials/MI_EnemyFrostTint",
+          "hp": 122,
+          "shield": 24,
+          "atk": 19,
+          "element": "WATER",
+          "weakness": "EARTH",
+          "stagger": 3,
+          "elite": true,
+          "xp": 65,
+          "ore": 3,
+          "skin_skill": {"id": "SKIN_JUDGELU", "name": "陆判·生死簿勾魂", "desc": "朱砂勾名直接削减目标32%生命!"},
+          "base_pos": [370.0, 95.0, 1.0]
+        }
+      ]
+    },
+    {
+      "wave_num": 5,
+      "title": "第 5 / 5 波  ·  幽冥黑山殿 [终局 BOSS · 全神技觉醒]",
+      "lore_quote": "黑山老妖盘踞幽冥，百鬼迎亲，四面招魂黑幡蔽日而来！",
+      "unlock_hint": "【终局全解锁：言灵造牌 [F]】黑山老妖会识破你的常用五行并切换弱点，半血狂暴！全火力斩妖！",
+      "enemies": [
+        {
+          "slot": 2,
+          "name": "黑山老妖 [BOSS]",
+          "story": "《聂小倩》",
+          "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_BlackMountainBoss",
+          "mat": "/Game/RiftTable/Materials/MI_EnemyBossMolten",
+          "hp": 265,
+          "shield": 40,
+          "atk": 24,
+          "element": "EARTH",
+          "weakness": "WOOD",
+          "stagger": 4,
+          "elite": true,
+          "xp": 120,
+          "ore": 5,
+          "skin_skill": {"id": "SKIN_BOSS", "name": "黑山·幽冥万魂锤", "desc": "全屏45幽冥毁灭打击!"},
+          "base_pos": [210.0, -75.0, 1.0]
+        },
+        {
+          "slot": 1,
+          "name": "画皮鬼将",
+          "story": "《画皮》",
+          "sprite_mi": "/Game/RiftTable/Materials/MI_CHAR_PaintedSkin",
+          "mat": "/Game/RiftTable/Materials/MI_LiaozhaiGhostGreen",
+          "hp": 70,
+          "shield": 16,
+          "atk": 14,
+          "element": "METAL",
+          "weakness": "FIRE",
+          "stagger": 3,
+          "xp": 50,
+          "ore": 2,
+          "skin_skill": {"id": "SKIN_PAINTED", "name": "画皮·偷盾绘血", "desc": "偷取敌方全部护盾+18木伤"},
+          "base_pos": [370.0, 95.0, 1.0]
+        }
+      ]
+    }
+  ]
+}

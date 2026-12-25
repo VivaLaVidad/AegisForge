@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "project": "AegisForge",
+  "total_cases": 10,
+  "cases": [
+    {
+      "case_id": "FC-001",
+      "title": "qwen3.7-plus 1-Indexed 实体幻觉拦截与 Reflexion 自愈",
+      "category": "幻觉与神经符号护栏",
+      "severity": "P0",
+      "symptom": "在 NORM-03 平衡微调任务（提升 Wave1 画皮恶鬼 HP 至 48）中，云端 qwen3.7-plus 首轮提出 target_entity='enemy:wave1:画皮恶鬼'，但数据快照使用 0-indexed 波次（画皮恶鬼位于 wave0），导致目标实体不存在。",
+      "root_cause": "策划自然语言习惯使用 1-indexed（Wave1），而底层 liaozhai_bestiary.json 采用 0-indexed 波次键名（wave0..wave4）；LLM 未逐字核对实体清单直接按语义猜测键名。",
+      "deterministic_guard_or_fix": "BalancePatchValidator Gate-2 确定性校验捕获不存在实体并触发 REJECTED_NONEXISTENT_ENTITY，将精确失败原因与合法实体清单注入 Reflexion 提示词；qwen3.7-plus 在 Attempt 2 自主修正目标并一次性通过 6 类静态门禁 + 5 大 Tier-2 不变量校验。",
+      "before_after_metric": "Pass@1 37.5% -> Pass@3 66.7% (+29.2 pp); Unsafe Release Leakage 0.0% (0/24)",
+      "evidence_path": "artifacts/phase_a/llm_balance_traces.jsonl (run_id=run_NORM-03_a1324ae6, attempt 1->2)",
+      "doc_path": "failure_cases/FC-001.md"
+    },
+    {
+      "case_id": "FC-002",
+      "title": "Mini-AlphaEvolve 上下文契约缺失导致 3/4 云端候选撞沙盒/运行时报错",
+      "category": "上下文工程",
+      "severity": "P1",
+      "symptom": "首次真实云端 qwen3.7-plus 2 代 4 候选演化中，3/4 候选触发 AST 安全白名单拦截（FORBIDDEN_ATTR: count）或运行时将字符串状态当 dict 调用 .get()，仅 1/4 候选成功进入适应度评估。",
+      "root_cause": "Prompt 仅给出演化目标与示例签名，未把 eval_state 字段的精确 Python 类型契约、白名单内建函数与禁止属性显式注入上下文，同时缺少针对 AST 报错的结构化反思约束。",
+      "deterministic_guard_or_fix": "在 scripts/evolve_expert_heuristic.py 中实施强 Schema 上下文工程：注入完整字段类型表、AST 白名单操作清单与 2 组合规 Few-shot 评分函数，并保持 AST 沙盒硬门禁零松动。",
+      "before_after_metric": "云端候选有效率 25.0% (1/4) -> 100.0% (4/4); Fitness 92.757 -> 114.810 (is_mock=false)",
+      "evidence_path": "artifacts/phase_c/evolution_history.json & scripts/evolve_expert_heuristic.py",
+      "doc_path": "failure_cases/FC-002.md"
+    },
+    {
+      "case_id": "FC-003",
+      "title": "OrderGap = 0.0 失真根因排查（三处仿真口径错位）",
+      "category": "评测失真",
+      "severity": "P0",
+      "symptom": "早期反事实牌序敏感度指标 OrderGap 持续测得 0.0，表面看起来五行相生牌序对伤害毫无影响，与游戏机制严重矛盾。",
+      "root_cause": "排查战斗核返回值与代理评测脚本发现三处耦合错位：(1) 评测器读取 total_damage 而核内返回字段名不同；(2) 目标 enemy damage_sink 为空导致伤害未计入；(3) weaknesses 复数字段与单数 weakness 键名错位导致克制破防倍率未触发。",
+      "deterministic_guard_or_fix": "统一 scripts/phase_d2_crn.py 与 liaozhai_combat_kernel/resolver.py 的键名契约，固定 4 张牌全排列在真实带弱点目标上测量反事实伤害差，并固化到自动化 CRN 评测与单测回归中。",
+      "before_after_metric": "OrderGap 0.0 -> 0.215 (跨过 0.18 策略深度线); basic_bot 66.7% -> 20.0% vs expert_bot 83.3%",
+      "evidence_path": "artifacts/phase_d2/crn_comparison.json & scripts/phase_d2_crn.py",
+      "doc_path": "failure_cases/FC-003.md"
+    },
+    {
+      "case_id": "FC-004",
+      "title": "UE 5.9 实机循环变量遮蔽缩放系数 s 致 HUD 异常放大 17× 与 FOX_FIRE NameError",
+      "category": "引擎运行时",
+      "severity": "P0",
+      "symptom": "在 UE 5.9 PIE 实机运行水系爆发与敌方行动时，先出现两次 FOX_FIRE NameError，随后在 D3 实机抓图中出现底部 HUD 按钮瞬间异常膨胀覆盖全屏。",
+      "root_cause": "(1) 敌方意图分支误引用未定义裸标识符 FOX_FIRE 而非字符串常量 'FOX_FIRE'；(2) receive_draw_hud 内部水系特效绘制循环编写 for s in range(18):，直接覆盖了外层响应式缩放系数 s = ui_scale(h)（0.833 -> 17），导致后续所有按钮尺寸乘以 17 倍。",
+      "deterministic_guard_or_fix": "将循环变量重命名为 seg_i，补齐 FOX_FIRE 字符串分支与回归单测，并在 .agent/skills/ue5-aegisforge-guardrails/SKILL.md 中固化变量遮蔽禁令与 [D2_UI_BOUNDS] 几何越界实时审计。",
+      "before_after_metric": "REAL_RUNTIME_ERROR 2 -> 0; LogScript: Error = 0; UI 包围盒违规 violations = []",
+      "evidence_path": "ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/aegis_tools/rift_table_game.py & artifacts/phase_d4/ui_audit_report.json",
+      "doc_path": "failure_cases/FC-004.md"
+    },
+    {
+      "case_id": "FC-005",
+      "title": "16:9 紫灰空边、偏方视口误验收与破防横幅乱码 □ / 英文 BREAK 系统治理",
+      "category": "视觉管线与验收防火墙",
+      "severity": "P1",
+      "symptom": "早期实机图存在 16:9 四周紫灰背景露馅、嵌入式 PIE 偏方视口（1606×1268）冒充宽屏验收、旧预烘焙 UI_Banner_Break 贴图携带 □ 缺字与 BREAK 英文并压住敌方铭牌、罗盘实心亮绿光斑糊字等系统性视觉瑕疵。",
+      "root_cause": "(1) 2.5D 背景板未按实时视口宽高比做 Cover 过扫描；(2) 嵌入式视口受编辑器面板挤压导致比例失真；(3) 历史预烘焙 PNG 含字体缺失字符且未与响应式排版联动；(4) NodeGlow 贴图中心不透明叠盖汉字。",
+      "deterministic_guard_or_fix": "加入运行态 sync_backdrop_full_bleed(1.24x Cover，绝不写盘 .umap)；改用浮动 1600×900 PIE 窗口并执行 scripts/audit_phase_d4_screenshots.py 像素级紫边/宽高比/6卡间距校验；以 4× 超采样空心外光环 + 宣纸卷轴宋代文案替换旧破防贴图并加入 pytest 字符串禁令回归。",
+      "before_after_metric": "四周紫边占比 >12% -> 0.0%; 16:9 锁定 1600x903 (4/4); 6 卡最小间距 6.02px; □/BREAK 残留 = 0",
+      "evidence_path": "artifacts/phase_d4/ui_audit_report.json & tests/test_phase_d4_studio_ui.py",
+      "doc_path": "failure_cases/FC-005.md"
+    },
+    {
+      "case_id": "FC-006",
+      "title": "「剑胚四相」上线致数值膨胀（Expert 98% / 100% 满血见 Boss）与 400 局 CRN 精准回调",
+      "category": "玩法数值膨胀与 CRN 风险校准",
+      "severity": "P0",
+      "symptom": "Phase D5 引入 4 槽×5 剑魄与零费【五行剑诀】后，400 局 CRN 遥测告警：basic_bot 胜率飙至 58.0%，expert_bot 达 98.0% 且 Pre-Boss Median HP = 100.0%，险胜率 CBR 跌至 0.102，局均施放 7.64 次零费剑诀。",
+      "root_cause": "单牌剑意充能过高（10+22 相生+20 破防）且跨房间 100% 保留满剑意；开局第 1 层直接解锁全部 4 槽叠加高频回血被动，而中后层妖魔攻势与未净化【污秽锁槽】反噬压力未同步匹配。",
+      "deterministic_guard_or_fix": "在 sword_forge.py 收敛单牌剑意至 3(+6 相生/+4 克制/+5 破防) 与二元剑诀群伤(12-16)，加入跨层剑意冷却、1->3->6->8 层渐进四槽解锁与未净化锁槽阴瘴反噬，并在 pytest 中锁死胜率/Boss前血量/CBR/剑诀频次红线。",
+      "before_after_metric": "basic 58.0% -> 28.0%; expert 98.0% -> 84.0%; Pre-Boss HP 100.0% -> 75.54%; CBR 0.102 -> 0.381; 剑诀 7.64 -> 2.94 次/局",
+      "evidence_path": "artifacts/phase_d5/designer_balance_report.json & apps/liaozhai_combat_kernel/sword_forge.py",
+      "doc_path": "failure_cases/FC-006.md"
+    },
+    {
+      "case_id": "FC-007",
+      "title": "战间选卡界面黑块遮盖卡画（P0）与 draw_studio_card 单一真相源重构",
+      "category": "渲染架构割裂与测试覆盖盲区",
+      "severity": "P0",
+      "symptom": "战斗内 5 张实机截图全部通过，但真人实机打完波次进入战后三选一选卡界面时，候选卡卡画区域被不透明黑块遮死，商店/牌库仍为简陋文字矩形且底部战斗按钮串层。",
+      "root_cause": "REWARD 分支调用 _draw_dynamic_card_overlay 时遗漏 card_tex=tex 参数，触发 Layer 1 不透明深灰矩形直接覆盖卡画；部分奖励卡无独立 T_{cid} 回退；原自动化采图只覆盖战斗帧。",
+      "deterministic_guard_or_fix": "抽取唯一权威 draw_studio_card(...) 与三级卡画解析器 resolve_card_art_texture(...) 统一覆盖手牌/选卡/商店/牌库，并在 phase_d5_ui_audit.py 新增 d5_06 堪舆图与 d5_07 选卡 16:9 实机验收及 pytest 回归。",
+      "before_after_metric": "战后三选一卡画有效加载率 0% -> 100% (3/3); 静置净距 38.46px; 实机验收扩充至 7/7 16:9 全绿",
+      "evidence_path": "artifacts/phase_d5/screenshots/d5_07_card_reward_picker_16x9.png & artifacts/phase_d5/ui_audit_report.json",
+      "doc_path": "failure_cases/FC-007.md"
+    },
+    {
+      "case_id": "FC-008",
+      "title": "UE 5.9 -ExecutePythonScript 搭配 -unattended 致 PIE 回调注册后静默退出",
+      "category": "UE 5.9 自动化引擎生命周期",
+      "severity": "P1",
+      "symptom": "使用 UnrealEditor.exe -ExecutePythonScript=phase_d5_ui_audit.py -unattended 启动自动化 GUI PIE 采图时，脚本注册完 Slate Tick 回调后编辑器立刻以退出码 0 退出，未进入 PIE。",
+      "root_cause": "UE 5.9 GUI 编辑器在同时携带 -ExecutePythonScript 与 -unattended 时将其按同步批处理收尾，顶层脚本返回即触发自动关机。",
+      "deterministic_guard_or_fix": "严格区分无头资产命令（UnrealEditor-Cmd.exe -run=pythonscript -unattended -nullrhi）与 GUI PIE 采图命令（UnrealEditor.exe -ExecCmds=\"py ...\" -nosplash -nop4，由脚本内部 quit_editor() 显式收尾），并固化至 SKILL.md。",
+      "before_after_metric": "自动化 GUI PIE 采图成功率 0% -> 100% (7/7 1600x903 截图稳定落盘，0 进程残留)",
+      "evidence_path": "ue5_rift_echoes/Tools/phase_d5_ui_audit.py & .agent/skills/ue5-aegisforge-guardrails/SKILL.md",
+      "doc_path": "failure_cases/FC-008.md"
+    },
+    {
+      "case_id": "FC-009",
+      "title": "test_eval_30 跨测试全局 PRNG 状态污染致偶发波动与确定性隔离修复",
+      "category": "确定性测试隔离与状态污染",
+      "severity": "P1",
+      "symptom": "test_eval_30 单跑必过，但在全量 370+ 项 pytest 中因前序测试推进全局 random 状态偶发触发抽牌断言波动。",
+      "root_cause": "用例入口未显式重置独立随机种子且洗牌搜索循环上限偏紧，产生跨用例状态耦合。",
+      "deterministic_guard_or_fix": "在 test_eval_30 显式注入固定种子 random.seed(2026) 并放宽确定性搜索步长至 range(24)，同时将 Reproducibility 纳入 GameBench v1.0 14 项评测指标。",
+      "before_after_metric": "全量回归稳定性：偶发波动 -> 连续多轮 374/374 (100%) 零抖动复现",
+      "evidence_path": "tests/test_phase3_playable_slice_eval_harness.py",
+      "doc_path": "failure_cases/FC-009.md"
+    },
+    {
+      "case_id": "FC-010",
+      "title": "Brain Monitor 双页指标口径分裂与 640px Compact 顶栏徽章遮挡治理",
+      "category": "观测看板口径一致性与前端视觉回归",
+      "severity": "P1",
+      "symptom": "主看板 FUN & BALANCE HEALTH 读旧 D2 数据（CBR=0.24, H=--），次页读新 D5 数据（CBR=0.102），REJECTED: 0 残留紫色小条，640px 窄屏顶栏徽章被下拉框遮挡。",
+      "root_cause": "/api/telemetry/fun-metrics 与 /api/telemetry/designer-balance 指向不同数据源；renderBarRows 对 0 值套用最小宽 4%；Header 未启用响应式换行。",
+      "deterministic_guard_or_fix": "统一全站读取最新 Phase D5 400 局 CRN 单一真相源，0 值进度条宽强制为 0px，Header 改为 flex-wrap 响应两行，并在 verify_monitor_playwright.py 固化程序化双页一致与 0px 重叠断言。",
+      "before_after_metric": "双页指标一致率 0% -> 100% 逐位一致; 640px 顶栏重叠 -> 0 px²; REJECTED:0 条宽 -> 0 px",
+      "evidence_path": "artifacts/phase_d5/playwright_monitor_audit.json & scripts/verify_monitor_playwright.py",
+      "doc_path": "failure_cases/FC-010.md"
+    }
+  ]
+}

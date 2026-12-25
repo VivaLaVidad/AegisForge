@@ -1,0 +1,40 @@
+{
+  "release_id": "rel_p4c_mirror_demon_v1",
+  "schema_version": "liaozhai-game-data-v1",
+  "content_version": "2.1.0-phase4c-mirror-demon-pack",
+  "created_at": "2026-12-17T11:34:09.792984Z",
+  "source_version": "phase4c-agent-pack-v1",
+  "parent_release_id": "rel_p4_core_rebalance_v1",
+  "entity_files": {
+    "cards": "card_catalog.json",
+    "bestiary": "liaozhai_bestiary.json",
+    "events": "liaozhai_events.json"
+  },
+  "file_sha256": {
+    "card_catalog.json": "2d72ce85c4c7c1cfb2556cc6594596b58ca994308dff66ec37e677c6874bd643",
+    "liaozhai_bestiary.json": "ed8b7fc81195ca3f69d635310f5d4384679d96ef79be6f3d38ad669ac111ca4e",
+    "liaozhai_events.json": "8a223ff7c892f0c072631eef758fbbc670fb85b865095c908395167d077b2128"
+  },
+  "bundle_sha256": "9ac1b09a7db76421d031734cccb5685d1ed8e91e220b5b7216dd5d33b8c513b5",
+  "validation_status": "PASSED",
+  "validation_report_file": "validation_report.json",
+  "validation_summary": {
+    "passed": true,
+    "blocker_count": 0,
+    "warning_count": 1,
+    "copy_drift_count": 0,
+    "strict_copy_as_blocker": false
+  },
+  "release_status": "PUBLISHED",
+  "approved_by": "phase4c-human-approval-gate",
+  "approved_at": "2026-12-17T11:34:09.851301Z",
+  "approval_reason": "Approved Mirror Demon tactical enemy pack & Nano Banana AIGC asset QA",
+  "published_at": "2026-12-17T11:34:09.864436Z",
+  "change_summary": "Phase 4C Agent Content Pack: add Liaozhai Mirror Demon (镜妖·青铜照妖镜) with MIRROR_WARD & original Nano Banana HD-2.5D standee.",
+  "entity_counts": {
+    "cards": 24,
+    "waves": 5,
+    "enemies": 10,
+    "events": 4
+  }
+}

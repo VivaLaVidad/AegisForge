@@ -1,0 +1,44 @@
+{
+  "status": "IMPORTED_AND_COMPILED",
+  "textures": {
+    "T_FOX_AnimAtlas_4x4": "/Game/RiftTable/Textures/Phase13/T_FOX_AnimAtlas_4x4",
+    "T_FOX_Portrait": "/Game/RiftTable/Textures/Phase13/T_FOX_Portrait",
+    "T_FOX_SpiritTail": "/Game/RiftTable/Textures/Phase13/T_FOX_SpiritTail",
+    "T_VFX_FoxFire_4x2": "/Game/RiftTable/Textures/Phase13/T_VFX_FoxFire_4x2",
+    "T_VFX_FoxImpactRing": "/Game/RiftTable/Textures/Phase13/T_VFX_FoxImpactRing",
+    "T_CHAR_InkShadow": "/Game/RiftTable/Textures/Phase13/T_CHAR_InkShadow",
+    "T_BG_DeepMountainMist_P11": "/Game/RiftTable/Textures/Phase13/T_BG_DeepMountainMist_P11",
+    "T_CHAR_Hero": "/Game/RiftTable/Textures/T_CHAR_Hero",
+    "T_CHAR_PaintedSkin": "/Game/RiftTable/Textures/T_CHAR_PaintedSkin",
+    "T_CHAR_Jiangshi": "/Game/RiftTable/Textures/T_CHAR_Jiangshi",
+    "T_CHAR_JudgeLu": "/Game/RiftTable/Textures/T_CHAR_JudgeLu",
+    "T_CHAR_TreeDemon": "/Game/RiftTable/Textures/T_CHAR_TreeDemon",
+    "T_CHAR_MirrorDemon": "/Game/RiftTable/Textures/T_CHAR_MirrorDemon",
+    "T_CHAR_BlackMountainBoss": "/Game/RiftTable/Textures/T_CHAR_BlackMountainBoss"
+  },
+  "audio": {
+    "AMB_P13_RuinedFoxShrine": "/Game/RiftTable/Audio/Phase13/AMB_P13_RuinedFoxShrine",
+    "SFX_P13_Fox_IdleRustle": "/Game/RiftTable/Audio/Phase13/SFX_P13_Fox_IdleRustle",
+    "SFX_P13_Fox_SkillCharge": "/Game/RiftTable/Audio/Phase13/SFX_P13_Fox_SkillCharge",
+    "SFX_P13_FoxFire_Spawn": "/Game/RiftTable/Audio/Phase13/SFX_P13_FoxFire_Spawn",
+    "SFX_P13_FoxFire_Flight": "/Game/RiftTable/Audio/Phase13/SFX_P13_FoxFire_Flight",
+    "SFX_P13_FoxFire_Impact": "/Game/RiftTable/Audio/Phase13/SFX_P13_FoxFire_Impact",
+    "SFX_P13_Fox_HitReact": "/Game/RiftTable/Audio/Phase13/SFX_P13_Fox_HitReact",
+    "SFX_P13_Fox_Death": "/Game/RiftTable/Audio/Phase13/SFX_P13_Fox_Death"
+  },
+  "materials": {
+    "MI_P13_FoxSpirit_Anim": "/Game/RiftTable/Materials/MI_P13_FoxSpirit_Anim",
+    "MI_P13_FoxSpirit_Tail": "/Game/RiftTable/Materials/MI_P13_FoxSpirit_Tail",
+    "MI_P13_FoxFire_VFX": "/Game/RiftTable/Materials/MI_P13_FoxFire_VFX",
+    "MI_P13_FoxImpactRing": "/Game/RiftTable/Materials/MI_P13_FoxImpactRing",
+    "MI_P13_InkShadow": "/Game/RiftTable/Materials/MI_P13_InkShadow",
+    "MI_P13_BG_DeepMountainMist": "/Game/RiftTable/Materials/MI_P13_BG_DeepMountainMist",
+    "MI_P13_Hero_Gongbi": "/Game/RiftTable/Materials/MI_P13_Hero_Gongbi",
+    "MI_P13_PaintedSkin_Gongbi": "/Game/RiftTable/Materials/MI_P13_PaintedSkin_Gongbi",
+    "MI_P13_Jiangshi_Gongbi": "/Game/RiftTable/Materials/MI_P13_Jiangshi_Gongbi",
+    "MI_P13_JudgeLu_Gongbi": "/Game/RiftTable/Materials/MI_P13_JudgeLu_Gongbi",
+    "MI_P13_TreeDemon_Gongbi": "/Game/RiftTable/Materials/MI_P13_TreeDemon_Gongbi",
+    "MI_P13_MirrorDemon_Gongbi": "/Game/RiftTable/Materials/MI_P13_MirrorDemon_Gongbi",
+    "MI_P13_Boss_Gongbi": "/Game/RiftTable/Materials/MI_P13_Boss_Gongbi"
+  }
+}

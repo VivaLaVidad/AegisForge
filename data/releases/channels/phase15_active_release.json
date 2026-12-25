@@ -1,0 +1,12 @@
+{
+  "active_release_id": "rel_p15_product_quality_candidate_v1",
+  "content_version": "3.1.0-phase15-product-quality",
+  "schema_version": "liaozhai-game-data-v1",
+  "bundle_sha256": "730349a3212a637194792aad4e733a029c40157c45321b5811934fc5a8ec975c",
+  "manifest_sha256": "534398c1a75da3bfc1a251fd7652869700d02c2ca8aeac62c524c5c86973eddc",
+  "switched_at": "2026-12-18T13:02:53.059994Z",
+  "switched_by": "phase15-balance-agent",
+  "previous_release_id": "rel_m1_copy_aligned_v1",
+  "switch_reason": "Publish Phase 15 candidate to isolated phase15 channel (default active_release.json untouched).",
+  "switch_type": "PUBLISH"
+}

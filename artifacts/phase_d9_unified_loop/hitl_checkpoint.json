@@ -1,0 +1,153 @@
+{
+  "state": {
+    "req_unified_demo_v1::GATE_2_BRANCH_MERGE": {
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_2_BRANCH_MERGE",
+      "status": "APPROVED",
+      "summary": "Balance patch UBL-PATCH-01 (card:CARD_ClockShield)",
+      "payload": {
+        "patch": {
+          "patch_id": "UBL-PATCH-01",
+          "base_release_id": "rel_sandbox_baseline_v0",
+          "target_entity": "card:CARD_ClockShield",
+          "target_parameter": "shield",
+          "old_value": 7,
+          "proposed_value": 8,
+          "reason": "Paired CRN telemetry indicates slightly elevated mid-wave damage; +1 shield stabilizes Earth survival without enabling passive stall.",
+          "evidence": {
+            "source": "paired_crn_baseline",
+            "target_archetype": "EARTH_SHIELD"
+          },
+          "expected_effect": "Modest +1 shield mitigation on 1-cost Earth defense card.",
+          "regression_risk": "Low; well inside ALLOWED_CARD_PARAMS and Tier-2 power budget drift bounds.",
+          "validation_status": "VALIDATED",
+          "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+          "rejection_detail": ""
+        },
+        "crn_before": {
+          "seeds": 24,
+          "base_seed": 2026950,
+          "win_rate": 0.0,
+          "avg_end_hp_ratio": 0.0,
+          "avg_turns": 7.08,
+          "total_damage_dealt": 2451,
+          "elapsed_ms": 4.87
+        },
+        "crn_after": {
+          "seeds": 24,
+          "base_seed": 2026950,
+          "win_rate": 0.0,
+          "avg_end_hp_ratio": 0.0,
+          "avg_turns": 7.12,
+          "total_damage_dealt": 2393,
+          "elapsed_ms": 4.74
+        }
+      },
+      "rework_count": 0,
+      "requested_at_utc": "2026-12-24T17:15:39.378100+00:00",
+      "reviewer": "cli-human-reviewer",
+      "decision_notes": "Approved GATE_2_BRANCH_MERGE in verified demo run",
+      "decided_at_utc": "2026-12-24T17:15:39.379097+00:00"
+    },
+    "req_unified_demo_v1::GATE_3_RELEASE_PUBLISH": {
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_3_RELEASE_PUBLISH",
+      "status": "EXECUTED",
+      "summary": "Balance patch UBL-PATCH-01 (card:CARD_ClockShield)",
+      "payload": {
+        "patch": {
+          "patch_id": "UBL-PATCH-01",
+          "base_release_id": "rel_sandbox_baseline_v0",
+          "target_entity": "card:CARD_ClockShield",
+          "target_parameter": "shield",
+          "old_value": 7,
+          "proposed_value": 8,
+          "reason": "Paired CRN telemetry indicates slightly elevated mid-wave damage; +1 shield stabilizes Earth survival without enabling passive stall.",
+          "evidence": {
+            "source": "paired_crn_baseline",
+            "target_archetype": "EARTH_SHIELD"
+          },
+          "expected_effect": "Modest +1 shield mitigation on 1-cost Earth defense card.",
+          "regression_risk": "Low; well inside ALLOWED_CARD_PARAMS and Tier-2 power budget drift bounds.",
+          "validation_status": "VALIDATED",
+          "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+          "rejection_detail": ""
+        },
+        "crn_before": {
+          "seeds": 24,
+          "base_seed": 2026950,
+          "win_rate": 0.0,
+          "avg_end_hp_ratio": 0.0,
+          "avg_turns": 7.08,
+          "total_damage_dealt": 2451,
+          "elapsed_ms": 4.87
+        },
+        "crn_after": {
+          "seeds": 24,
+          "base_seed": 2026950,
+          "win_rate": 0.0,
+          "avg_end_hp_ratio": 0.0,
+          "avg_turns": 7.12,
+          "total_damage_dealt": 2393,
+          "elapsed_ms": 4.74
+        }
+      },
+      "rework_count": 0,
+      "requested_at_utc": "2026-12-24T17:15:39.379097+00:00",
+      "reviewer": "cli-human-reviewer",
+      "decision_notes": "Approved GATE_3_RELEASE_PUBLISH in verified demo run",
+      "decided_at_utc": "2026-12-24T17:15:39.380099+00:00",
+      "execution_status": "COMPLETED",
+      "execution_id": "ubl_20261224_171539_73b9eb",
+      "execution_started_at_utc": "2026-12-24T17:15:39.380099+00:00",
+      "artifact_ref": "rel_cand_ubl_20261224_171539_73b9eb",
+      "execution_completed_at_utc": "2026-12-24T17:15:39.620787+00:00"
+    }
+  },
+  "audit_log": [
+    {
+      "event": "REQUESTED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_2_BRANCH_MERGE",
+      "at_utc": "2026-12-24T17:15:39.378100+00:00",
+      "summary": "Balance patch UBL-PATCH-01 (card:CARD_ClockShield)"
+    },
+    {
+      "event": "APPROVED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_2_BRANCH_MERGE",
+      "reviewer": "cli-human-reviewer",
+      "notes": "Approved GATE_2_BRANCH_MERGE in verified demo run",
+      "at_utc": "2026-12-24T17:15:39.379097+00:00"
+    },
+    {
+      "event": "REQUESTED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_3_RELEASE_PUBLISH",
+      "at_utc": "2026-12-24T17:15:39.379097+00:00",
+      "summary": "Balance patch UBL-PATCH-01 (card:CARD_ClockShield)"
+    },
+    {
+      "event": "APPROVED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_3_RELEASE_PUBLISH",
+      "reviewer": "cli-human-reviewer",
+      "notes": "Approved GATE_3_RELEASE_PUBLISH in verified demo run",
+      "at_utc": "2026-12-24T17:15:39.380099+00:00"
+    },
+    {
+      "event": "EXECUTION_STARTED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_3_RELEASE_PUBLISH",
+      "execution_id": "ubl_20261224_171539_73b9eb",
+      "at_utc": "2026-12-24T17:15:39.380099+00:00"
+    },
+    {
+      "event": "EXECUTION_COMPLETED",
+      "task_id": "req_unified_demo_v1",
+      "gate": "GATE_3_RELEASE_PUBLISH",
+      "artifact_ref": "rel_cand_ubl_20261224_171539_73b9eb",
+      "at_utc": "2026-12-24T17:15:39.620787+00:00"
+    }
+  ]
+}

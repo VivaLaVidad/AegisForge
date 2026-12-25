@@ -1,0 +1,1132 @@
+{
+  "cards_and_releases": {
+    "active_release": "rel_m1_copy_aligned_v1",
+    "all_snapshots": {
+      "rel_m1_baseline_v0": {
+        "card_count": 24,
+        "by_element": {
+          "FIRE": 4,
+          "METAL": 5,
+          "WATER": 4,
+          "EARTH": 3,
+          "WOOD": 4,
+          "PACT_GOLD": 4
+        }
+      },
+      "rel_m1_copy_aligned_v1": {
+        "card_count": 24,
+        "by_element": {
+          "FIRE": 4,
+          "METAL": 5,
+          "WATER": 4,
+          "EARTH": 3,
+          "WOOD": 4,
+          "PACT_GOLD": 4
+        }
+      },
+      "rel_p4_core_rebalance_v1": {
+        "card_count": 24,
+        "by_element": {
+          "FIRE": 4,
+          "METAL": 5,
+          "WATER": 4,
+          "EARTH": 3,
+          "WOOD": 4,
+          "PACT_GOLD": 4
+        }
+      },
+      "rel_p4c_mirror_demon_v1": {
+        "card_count": 24,
+        "by_element": {
+          "FIRE": 4,
+          "METAL": 5,
+          "WATER": 4,
+          "EARTH": 3,
+          "WOOD": 4,
+          "PACT_GOLD": 4
+        }
+      },
+      "rel_p9_premium_v1": {
+        "card_count": 24,
+        "by_element": {
+          "FIRE": 4,
+          "METAL": 5,
+          "WATER": 4,
+          "EARTH": 3,
+          "WOOD": 4,
+          "PACT_GOLD": 4
+        }
+      }
+    },
+    "cards_by_element": {
+      "FIRE": [
+        {
+          "card_id": "CARD_EmberSlash",
+          "name_zh": "离火焚天斩",
+          "cost": 1,
+          "damage": 14,
+          "hits": 1,
+          "shield": 0,
+          "draw": 0,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "MARK_FIRE",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "造成14点离火伤害并挂【火印】。\n火克金破防！对【木印】触发木生火×1.65！"
+        },
+        {
+          "card_id": "CARD_LavaBurst",
+          "name_zh": "赤霄天火阵",
+          "cost": 2,
+          "damage": 14,
+          "hits": 1,
+          "shield": 0,
+          "draw": 0,
+          "target": "ALL_ENEMIES",
+          "apply_status": "MARK_FIRE",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "全体14点火伤并挂【火印】。\n引爆全场【木印】触发木生烈火×1.65！"
+        },
+        {
+          "card_id": "CARD_HellfireBrand",
+          "name_zh": "业火焚心印",
+          "cost": 1,
+          "damage": 6,
+          "hits": 1,
+          "shield": 0,
+          "draw": 0,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "MARK_FIRE",
+          "apply_burn": 6,
+          "retain": false,
+          "desc_zh": "造成6点火伤并施加6层【灼烧】(回合末掉血)。\n配合【火上浇油】瞬间引爆高额持续伤！"
+        },
+        {
+          "card_id": "CARD_IgniteDouble",
+          "name_zh": "火上浇油诀",
+          "cost": 2,
+          "damage": 6,
+          "hits": 1,
+          "shield": 0,
+          "draw": 0,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "DOUBLE_BURN",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "将目标身上的【灼烧】层数直接翻倍\n并立刻提前引爆结算一次全部灼烧伤害！"
+        }
+      ],
+      "METAL": [
+        {
+          "card_id": "CARD_BronzeArc",
+          "name_zh": "庚金裂空剑",
+          "cost": 1,
+          "damage": 11,
+          "hits": 1,
+          "shield": 0,
+          "draw": 0,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "CHAIN_6",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "11点庚金剑伤+6点剑气连锁+挂【金印】。\n金克木破防！对【土印】土生金碎盾×1.65！"
+        },
+        {
+          "card_id": "CARD_Superconduct",
+          "name_zh": "太白破军剑",
+          "cost": 2,
+          "damage": 19,
+          "hits": 1,
+          "shield": 0,
+          "draw": 1,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "SHATTER_SHIELD",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "造成19点金伤、抽1牌并粉碎护盾。\n对【土印】触发土生锐金×1.65暴击！"
+        },
+        {
+          "card_id": "CARD_BaguaMirror",
+          "name_zh": "八门金锁镜",
+          "cost": 2,
+          "damage": 0,
+          "hits": 1,
+          "shield": 18,
+          "draw": 0,
+          "target": "SELF",
+          "apply_status": "THORNS_12",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "获得18点护盾，本回合每当受到敌方攻击\n自动反震12点金行真伤！"
+        },
+        {
+          "card_id": "CARD_SwiftBlade",
+          "name_zh": "青萍疾刺",
+          "cost": 0,
+          "damage": 6,
+          "hits": 1,
+          "shield": 0,
+          "draw": 1,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "MARK_METAL",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "0费！疾刺造成6点金伤、挂【金印】并抽1牌。\n极速叠高连击倍率与八卦链！"
+        },
+        {
+          "card_id": "CARD_SwordDance",
+          "name_zh": "万剑归元舞",
+          "cost": 2,
+          "damage": 6,
+          "hits": 3,
+          "shield": 0,
+          "draw": 0,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "MARK_METAL",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "连续斩出3道龙泉剑气，每段造成6点金伤！\n配合连击倍率与暴击收益翻倍！"
+        }
+      ],
+      "WATER": [
+        {
+          "card_id": "CARD_FrostJar",
+          "name_zh": "玄水寒渊诀",
+          "cost": 1,
+          "damage": 8,
+          "hits": 1,
+          "shield": 6,
+          "draw": 0,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "MARK_WATER",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "8点玄水伤害+6护盾+挂【水印】。\n水克火破防！对【金印】金生水减攻×1.65！"
+        },
+        {
+          "card_id": "CARD_GlacierWall",
+          "name_zh": "玄冥沧澜阵",
+          "cost": 1,
+          "damage": 6,
+          "hits": 1,
+          "shield": 14,
+          "draw": 0,
+          "target": "ALL_ENEMIES",
+          "apply_status": "MARK_WATER_ALL",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "+14厚重水盾，全体6水伤并挂【水印】。\n克制火系敌军，为【水生木】铺垫！"
+        },
+        {
+          "card_id": "CARD_FlowingWater",
+          "name_zh": "行云流水步",
+          "cost": 1,
+          "damage": 0,
+          "hits": 1,
+          "shield": 5,
+          "draw": 2,
+          "target": "SELF",
+          "apply_status": "FLOW_DRAW",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "获得5护盾并抽2张牌。\n若本回合已打出至少3张牌，立刻返还+1能量！"
+        },
+        {
+          "card_id": "CARD_SoulHarvest",
+          "name_zh": "幽冥摄魂斩",
+          "cost": 1,
+          "damage": 10,
+          "hits": 1,
+          "shield": 0,
+          "draw": 0,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "KILL_MAXHP",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "造成10点玄水伤害。\n若以此牌击杀妖魔，永久+6生命上限并回12血！"
+        }
+      ],
+      "EARTH": [
+        {
+          "card_id": "CARD_ClockShield",
+          "name_zh": "厚土金钟罩",
+          "cost": 1,
+          "damage": 10,
+          "hits": 1,
+          "shield": 12,
+          "draw": 0,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "MARK_EARTH",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "10点厚土镇压+12护盾+挂【土印】。\n土克水破防！对【火印】火生土×1.65并+8盾！"
+        },
+        {
+          "card_id": "CARD_ShieldSlam",
+          "name_zh": "太极震岳掌",
+          "cost": 1,
+          "damage": 6,
+          "hits": 1,
+          "shield": 0,
+          "draw": 0,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "SHIELD_SLAM",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "造成等同于【当前护盾值】的巨额土伤(保底6)！\n叠高护盾后一掌秒杀妖魔！"
+        },
+        {
+          "card_id": "CARD_EarthQuake",
+          "name_zh": "山岳镇邪印",
+          "cost": 2,
+          "damage": 11,
+          "hits": 1,
+          "shield": 10,
+          "draw": 0,
+          "target": "ALL_ENEMIES",
+          "apply_status": "MARK_EARTH",
+          "apply_burn": 0,
+          "retain": true,
+          "desc_zh": "【保留】全体11土伤+10护盾+破防值×2！\n专门留到敌方蓄力重击时破防打断！"
+        }
+      ],
+      "WOOD": [
+        {
+          "card_id": "CARD_AnvilTemper",
+          "name_zh": "青木生息诀",
+          "cost": 1,
+          "damage": 9,
+          "hits": 1,
+          "shield": 0,
+          "draw": 1,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "TEMPER",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "9点青木伤+抽1牌+下击×1.5+挂【木印】。\n木克土破防！对【水印】水生木×1.65回6血并抽1牌！"
+        },
+        {
+          "card_id": "CARD_Overclock",
+          "name_zh": "万木回春阵",
+          "cost": 0,
+          "damage": 0,
+          "hits": 1,
+          "shield": 0,
+          "draw": 2,
+          "target": "SELF",
+          "apply_status": "SELF_BURN_3",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "0费！立刻+1能量并抽2张牌。\n代价：燃木耗血3点。"
+        },
+        {
+          "card_id": "CARD_JadeRetain",
+          "name_zh": "青冥守心诀",
+          "cost": 1,
+          "damage": 0,
+          "hits": 1,
+          "shield": 11,
+          "draw": 1,
+          "target": "SELF",
+          "apply_status": "NONE",
+          "apply_burn": 0,
+          "retain": true,
+          "desc_zh": "【保留】回合结束可留在手中。\n获得11点护盾并抽1张牌！"
+        },
+        {
+          "card_id": "CARD_BloodPactSlash",
+          "name_zh": "血祭画皮刃",
+          "cost": 1,
+          "damage": 18,
+          "hits": 1,
+          "shield": 0,
+          "draw": 1,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "MARK_WOOD",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "自损6点生命，造成18点高额木伤+挂【木印】\n并抽1牌！血量越低越显锋芒！"
+        }
+      ],
+      "PACT_GOLD": [
+        {
+          "card_id": "CARD_PactForge_Storm",
+          "name_zh": "言灵·五行天雷",
+          "cost": 1,
+          "damage": 22,
+          "hits": 1,
+          "shield": 8,
+          "draw": 1,
+          "target": "ALL_ENEMIES",
+          "apply_status": "MARK_WATER_ALL",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "【太极言灵】全体22伤+全体水印\n+8盾+抽1牌。反噬：自损4生命。"
+        },
+        {
+          "card_id": "CARD_PactForge_Phoenix",
+          "name_zh": "言灵·朱雀涅槃",
+          "cost": 1,
+          "damage": 28,
+          "hits": 1,
+          "shield": 0,
+          "draw": 1,
+          "target": "SINGLE_ENEMY",
+          "apply_status": "MARK_FIRE",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "【太极言灵】单体28朱雀烈焰暴击\n回1能量抽1牌。反噬：自损5生命。"
+        },
+        {
+          "card_id": "CARD_PactForge_Aegis",
+          "name_zh": "言灵·八卦反震",
+          "cost": 1,
+          "damage": 12,
+          "hits": 1,
+          "shield": 16,
+          "draw": 1,
+          "target": "ALL_ENEMIES",
+          "apply_status": "TEMPER",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "【太极言灵】+16八卦盾+全体12伤\n下击×1.4倍！反噬：自损3生命。"
+        },
+        {
+          "card_id": "CARD_WuXingShift",
+          "name_zh": "五行易象符",
+          "cost": 0,
+          "damage": 0,
+          "hits": 1,
+          "shield": 4,
+          "draw": 1,
+          "target": "SELF",
+          "apply_status": "SHIFT_WEAK",
+          "apply_burn": 0,
+          "retain": false,
+          "desc_zh": "0费！抽1牌、+4护盾、八卦阵自动推进1格，\n且下张攻击牌必定视为克制目标弱点！"
+        }
+      ]
+    },
+    "wave_count": 5,
+    "waves": [
+      {
+        "wave_num": 1,
+        "title": "第 1 / 5 波  ·  荒郊初试剑 (《画皮》· 基础教学)",
+        "enemies": [
+          {
+            "name": "画皮恶鬼",
+            "hp": 34,
+            "shield": 0,
+            "atk": 7,
+            "element": "WOOD",
+            "weakness": "METAL",
+            "stagger": 2,
+            "elite": false,
+            "xp": 35,
+            "ore": 2
+          },
+          {
+            "name": "阴司纸人童",
+            "hp": 22,
+            "shield": 0,
+            "atk": 5,
+            "element": "METAL",
+            "weakness": "FIRE",
+            "stagger": 2,
+            "elite": false,
+            "xp": 30,
+            "ore": 1
+          }
+        ]
+      },
+      {
+        "wave_num": 2,
+        "title": "第 2 / 5 波  ·  阴司十王殿 (解锁:神兵打铁 · 弱点破防)",
+        "enemies": [
+          {
+            "name": "青面陆判官",
+            "hp": 56,
+            "shield": 10,
+            "atk": 11,
+            "element": "WATER",
+            "weakness": "EARTH",
+            "stagger": 2,
+            "elite": false,
+            "xp": 45,
+            "ore": 2
+          },
+          {
+            "name": "黄符尸变僵尸",
+            "hp": 52,
+            "shield": 16,
+            "atk": 10,
+            "element": "EARTH",
+            "weakness": "WOOD",
+            "stagger": 2,
+            "elite": false,
+            "xp": 45,
+            "ore": 2
+          }
+        ]
+      },
+      {
+        "wave_num": 3,
+        "title": "第 3 / 5 波  ·  兰若古槐林 (解锁:画皮夺舍 · 八卦三才阵)",
+        "enemies": [
+          {
+            "name": "千年树妖姥姥 [精英]",
+            "hp": 124,
+            "shield": 22,
+            "atk": 18,
+            "element": "WOOD",
+            "weakness": "METAL",
+            "stagger": 4,
+            "elite": true,
+            "xp": 70,
+            "ore": 3
+          },
+          {
+            "name": "赤面画皮卒",
+            "hp": 58,
+            "shield": 14,
+            "atk": 13,
+            "element": "FIRE",
+            "weakness": "WATER",
+            "stagger": 2,
+            "elite": false,
+            "xp": 45,
+            "ore": 2
+          }
+        ]
+      },
+      {
+        "wave_num": 4,
+        "title": "第 4 / 5 波  ·  幽冥鬼市 (解锁:引雷渡劫 · 熔炼 · 铁砧大招)",
+        "enemies": [
+          {
+            "name": "幽冥树妖王 [精英]",
+            "hp": 134,
+            "shield": 26,
+            "atk": 19,
+            "element": "FIRE",
+            "weakness": "WATER",
+            "stagger": 3,
+            "elite": true,
+            "xp": 65,
+            "ore": 3
+          },
+          {
+            "name": "寒江判官 [精英]",
+            "hp": 122,
+            "shield": 24,
+            "atk": 19,
+            "element": "WATER",
+            "weakness": "EARTH",
+            "stagger": 3,
+            "elite": true,
+            "xp": 65,
+            "ore": 3
+          }
+        ]
+      },
+      {
+        "wave_num": 5,
+        "title": "第 5 / 5 波  ·  幽冥黑山殿 [终局 BOSS · 全神技觉醒]",
+        "enemies": [
+          {
+            "name": "黑山老妖 [BOSS]",
+            "hp": 265,
+            "shield": 40,
+            "atk": 24,
+            "element": "EARTH",
+            "weakness": "WOOD",
+            "stagger": 4,
+            "elite": true,
+            "xp": 120,
+            "ore": 5
+          },
+          {
+            "name": "画皮鬼将",
+            "hp": 70,
+            "shield": 16,
+            "atk": 14,
+            "element": "METAL",
+            "weakness": "FIRE",
+            "stagger": 3,
+            "elite": false,
+            "xp": 50,
+            "ore": 2
+          }
+        ]
+      }
+    ],
+    "events_count": 4,
+    "events_raw": {
+      "schema_version": "liaozhai-events-v1.0",
+      "source": "清·蒲松龄《聊斋志异》奇遇事件数据表",
+      "events": [
+        {
+          "id": "EVT_XIAOQIAN",
+          "title": "兰若奇遇 · 《聂小倩》夜访孤寺",
+          "lore": "月色如霜，白衣女子轻叩禅门：「树妖姥姥今夜将驱百鬼夺君魂魄，小女子愿以幽兰灵力相助。」",
+          "options": [
+            {
+              "label": "护送小倩离寺 · 结契【灵侍 · 聂小倩】",
+              "effect_desc": "收服聂小倩助战：每回合结束自动【幽兰摄魂】全体9伤 + 下回合额外+1能量！",
+              "action": "RECRUIT_XIAOQIAN",
+              "tint": "JADE"
+            },
+            {
+              "label": "寻访兰若旧藏 · 夺取秘银矿藏",
+              "effect_desc": "立即获得 +4 锻造矿石 + 遗物【白玉骨灰坛】(每回合自动+10护盾)",
+              "action": "XIAOQIAN_TREASURE",
+              "tint": "GOLD"
+            },
+            {
+              "label": "借幽冥鬼火淬剑 · 舍血铸锋",
+              "effect_desc": "失去 12 点生命，神兵直接 +1 锻阶且所有攻击牌永久 +5 伤害！",
+              "action": "BLOOD_TEMPER",
+              "tint": "CRIMSON"
+            }
+          ]
+        },
+        {
+          "id": "EVT_YINGNING",
+          "title": "荒园奇遇 · 《婴宁》拈花一笑",
+          "lore": "破败古园梅树下，青衣少女拈花浅笑，举手间万藤生辉，竟是千年灵狐化形。",
+          "options": [
+            {
+              "label": "邀婴宁同行 · 结契【灵侍 · 婴宁】",
+              "effect_desc": "收服婴宁助战：每回合结束自动【曼陀罗花雨】全体10木伤并挂【木】印(轻松木生火×2)！",
+              "action": "RECRUIT_YINGNING",
+              "tint": "JADE"
+            },
+            {
+              "label": "采食百年仙灵芝 · 脱胎换骨",
+              "effect_desc": "生命上限永久 +15，且英雄立即恢复至 100% 满生命！",
+              "action": "FULL_HEAL_MAXHP",
+              "tint": "GOLD"
+            },
+            {
+              "label": "讨教狐仙灵符 · 触发海克斯强化",
+              "effect_desc": "立刻开启一次【海克斯棱彩三选一】，大幅质变当前流派！",
+              "action": "TRIGGER_HEX",
+              "tint": "PURPLE"
+            }
+          ]
+        },
+        {
+          "id": "EVT_LAOSHAN",
+          "title": "仙山奇遇 · 《崂山道士》月夜穿墙",
+          "lore": "老道士剪纸为月，笑问来客：「世人求速成之术，却不知大道在于顺应五行。你欲求何法？」",
+          "options": [
+            {
+              "label": "诚心修习穿墙术 · 获【穿墙玄符】",
+              "effect_desc": "获得传说遗物【穿墙玄符】：每回合首张出牌不消耗能量，且能量上限+1！",
+              "action": "RELIC_WALLWALK",
+              "tint": "GOLD"
+            },
+            {
+              "label": "求赐天雷符箓 · 铁砧超频充能",
+              "effect_desc": "立即获得 +3 矿石，每场战斗开局铁砧大招直接满格 3/3！",
+              "action": "RELIC_THUNDER_SEAL",
+              "tint": "PURPLE"
+            },
+            {
+              "label": "静心吐纳养元 · 稳健回春",
+              "effect_desc": "恢复 35 点生命值，且永久强化所有攻击牌 +4 基础伤害！",
+              "action": "REST_AND_EDGE",
+              "tint": "JADE"
+            }
+          ]
+        },
+        {
+          "id": "EVT_LUPAN_HEART",
+          "title": "十殿奇遇 · 《陆判》阴司换心",
+          "lore": "青面陆判官手执朱砂笔，朗声大笑：「尔虽凡胎，胆气过人！可敢让本官为你换一颗七窍玲珑心？」",
+          "options": [
+            {
+              "label": "坦然换心 · 获【七窍玲珑心】",
+              "effect_desc": "失去 14 生命，获得传说遗物【七窍玲珑心】：每回合多抽+1牌且全伤害+6！",
+              "action": "RELIC_LINGLONG_HEART",
+              "tint": "CRIMSON"
+            },
+            {
+              "label": "请朱砂笔点化龙泉 · 神兵跃升",
+              "effect_desc": "神兵立即免费升阶 +1，并立刻触发 AI 现场锻造 1 张五行神卡入牌库！",
+              "action": "JUDGE_FORGE_BLESS",
+              "tint": "GOLD"
+            },
+            {
+              "label": "谢绝换心 · 讨要阴司还魂丹",
+              "effect_desc": "生命上限永久 +20，恢复 40 生命值并获得 +2 矿石！",
+              "action": "SOUL_PILL",
+              "tint": "JADE"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "runtime_loop": {
+    "total_lines": 6204,
+    "phases_assigned": {
+      "PLAYER_TURN": 4,
+      "DEFEAT": 1,
+      "CLASS_SELECT": 1,
+      "SHOP": 1,
+      "REST": 1,
+      "ACT_MAP": 5,
+      "DECK_PICK": 3,
+      "HEX_CHOICE": 1,
+      "VICTORY": 1,
+      "REWARD": 1,
+      "MAP_CHOICE": 1,
+      "EVENT_CHOICE": 1,
+      "END_RESOLVE": 1,
+      "ENEMY_TURN": 2
+    },
+    "key_method_lines": {
+      "_load_liaozhai_events": 126,
+      "get_tutorial_target_card_idx": 989,
+      "_emit_combat_event": 1117,
+      "start_tutorial": 1131,
+      "skip_tutorial_to_full_mode": 1137,
+      "retry_tutorial_stage": 1143,
+      "_load_tutorial_stage_encounter": 1148,
+      "_enter_defeat": 1253,
+      "start_new_run": 1316,
+      "select_archetype": 1520,
+      "handle_shop_action": 1586,
+      "handle_rest_choice": 1650,
+      "_has_hex": 1687,
+      "tribulation_forge_weapon": 1780,
+      "bagua_mulligan_hand": 1908,
+      "_sync_bagua_orbs": 1933,
+      "_advance_bagua_chain": 1960,
+      "_step_bagua_barrage": 2005,
+      "_trigger_hex_choice": 2031,
+      "_pick_hex_augment": 2058,
+      "_roll_enemy_intents": 2346,
+      "trigger_live_aigc_card_forge": 2561,
+      "use_bag_item": 2614,
+      "preview_dual_card_fusion": 2651,
+      "unleash_forge_ultimate": 2752,
+      "_play_card": 2783,
+      "_damage_enemy": 3253,
+      "_on_wave_cleared": 3400,
+      "_pick_reward": 3476,
+      "_open_liaozhai_event": 3507,
+      "_pick_event_option": 3529,
+      "end_player_turn": 3633,
+      "_step_enemy_turn": 3743
+    },
+    "loop_trace": {
+      "boot_phase": "CLASS_SELECT",
+      "map_layers_count": 10,
+      "after_class_select": {
+        "phase": "PLAYER_TURN",
+        "hero_hp": 80,
+        "gold": 65,
+        "deck_size": 8,
+        "hand_size": 5,
+        "wave_idx": 0,
+        "current_layer": 0,
+        "enemies": [
+          "画皮恶鬼",
+          "阴司纸人童"
+        ]
+      },
+      "after_wave0_clear": {
+        "phase": "HEX_CHOICE",
+        "gold": 65,
+        "forge_ore": 5,
+        "reward_choices": [],
+        "hex_choices": [
+          "HEX_AI_GENIUS",
+          "HEX_GOLDEN_START",
+          "HEX_MANA_FLOW"
+        ],
+        "current_layer": 0
+      },
+      "after_post_combat_pick": {
+        "phase": "REWARD",
+        "current_layer": 0,
+        "wave_idx": 0,
+        "selectable_map_nodes": []
+      },
+      "node_probe": {},
+      "boss_wave_init": [
+        {
+          "name": "黑山老妖 [BOSS]",
+          "hp": 415,
+          "shield": 40,
+          "atk": 36,
+          "element": "EARTH",
+          "weakness": "WOOD"
+        },
+        {
+          "name": "画皮鬼将",
+          "hp": 134,
+          "shield": 18,
+          "atk": 22,
+          "element": "METAL",
+          "weakness": "FIRE"
+        }
+      ]
+    }
+  },
+  "balance_simulation": {
+    "release_profile": "default (rel_m1_copy_aligned_v1)",
+    "total_simulated_runs": 216,
+    "by_archetype": {
+      "SWORD_金火剑修": {
+        "overall_win_rate": 0.9861,
+        "by_policy": {
+          "random_bot": {
+            "runs": 12,
+            "win_rate": 0.9167,
+            "avg_turns": 12.83,
+            "avg_final_hp": 109.5,
+            "avg_wuxing_reactions": 9.5,
+            "avg_cards_played": 30.5,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "greedy_attack_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 11.42,
+            "avg_final_hp": 125.33,
+            "avg_wuxing_reactions": 11.58,
+            "avg_cards_played": 43.8,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "greedy_defense_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 13.67,
+            "avg_final_hp": 125.83,
+            "avg_wuxing_reactions": 6.5,
+            "avg_cards_played": 45.2,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "resource_aware_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 10.33,
+            "avg_final_hp": 127.0,
+            "avg_wuxing_reactions": 10.08,
+            "avg_cards_played": 39.7,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "enemy_intent_aware_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 9.83,
+            "avg_final_hp": 118.08,
+            "avg_wuxing_reactions": 9.42,
+            "avg_cards_played": 33.6,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "element_strategy_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 7.5,
+            "avg_final_hp": 120.0,
+            "avg_wuxing_reactions": 9.67,
+            "avg_cards_played": 26.9,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          }
+        }
+      },
+      "TALISMAN_土水符师": {
+        "overall_win_rate": 1.0,
+        "by_policy": {
+          "random_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 13.42,
+            "avg_final_hp": 134.17,
+            "avg_wuxing_reactions": 6.92,
+            "avg_cards_played": 32.3,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "greedy_attack_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 11.92,
+            "avg_final_hp": 134.17,
+            "avg_wuxing_reactions": 9.33,
+            "avg_cards_played": 35.4,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "greedy_defense_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 16.75,
+            "avg_final_hp": 137.17,
+            "avg_wuxing_reactions": 6.42,
+            "avg_cards_played": 54.7,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "resource_aware_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 14.33,
+            "avg_final_hp": 135.42,
+            "avg_wuxing_reactions": 10.0,
+            "avg_cards_played": 46.2,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "enemy_intent_aware_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 10.08,
+            "avg_final_hp": 132.0,
+            "avg_wuxing_reactions": 8.0,
+            "avg_cards_played": 31.2,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "element_strategy_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 9.67,
+            "avg_final_hp": 132.0,
+            "avg_wuxing_reactions": 9.42,
+            "avg_cards_played": 33.1,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          }
+        }
+      },
+      "GHOST_火木鬼道": {
+        "overall_win_rate": 1.0,
+        "by_policy": {
+          "random_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 11.83,
+            "avg_final_hp": 120.33,
+            "avg_wuxing_reactions": 6.17,
+            "avg_cards_played": 28.8,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "greedy_attack_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 11.58,
+            "avg_final_hp": 122.33,
+            "avg_wuxing_reactions": 6.92,
+            "avg_cards_played": 42.8,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "greedy_defense_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 10.0,
+            "avg_final_hp": 120.83,
+            "avg_wuxing_reactions": 6.0,
+            "avg_cards_played": 37.8,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "resource_aware_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 10.08,
+            "avg_final_hp": 121.75,
+            "avg_wuxing_reactions": 7.25,
+            "avg_cards_played": 39.9,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "enemy_intent_aware_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 8.08,
+            "avg_final_hp": 114.25,
+            "avg_wuxing_reactions": 7.0,
+            "avg_cards_played": 31.2,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          },
+          "element_strategy_bot": {
+            "runs": 12,
+            "win_rate": 1.0,
+            "avg_turns": 8.17,
+            "avg_final_hp": 117.58,
+            "avg_wuxing_reactions": 8.5,
+            "avg_cards_played": 33.0,
+            "layer_reached_dist": {
+              "10": 12
+            }
+          }
+        }
+      }
+    },
+    "by_policy": {
+      "random_bot": {
+        "win_rate": 0.9722,
+        "avg_turns": 12.69,
+        "avg_final_hp": 121.33
+      },
+      "greedy_attack_bot": {
+        "win_rate": 1.0,
+        "avg_turns": 11.64,
+        "avg_final_hp": 127.28
+      },
+      "greedy_defense_bot": {
+        "win_rate": 1.0,
+        "avg_turns": 13.47,
+        "avg_final_hp": 127.94
+      },
+      "resource_aware_bot": {
+        "win_rate": 1.0,
+        "avg_turns": 11.58,
+        "avg_final_hp": 128.06
+      },
+      "enemy_intent_aware_bot": {
+        "win_rate": 1.0,
+        "avg_turns": 9.33,
+        "avg_final_hp": 121.44
+      },
+      "element_strategy_bot": {
+        "win_rate": 1.0,
+        "avg_turns": 8.44,
+        "avg_final_hp": 123.19
+      }
+    },
+    "death_layer_distribution": {
+      "10": 1
+    },
+    "top_cards_played": [
+      [
+        "CARD_ClockShield",
+        1545
+      ],
+      [
+        "CARD_AnvilTemper",
+        934
+      ],
+      [
+        "CARD_EmberSlash",
+        920
+      ],
+      [
+        "CARD_FrostJar",
+        777
+      ],
+      [
+        "CARD_BloodPactSlash",
+        454
+      ],
+      [
+        "CARD_WuXingShift",
+        406
+      ],
+      [
+        "CARD_SwiftBlade",
+        374
+      ],
+      [
+        "CARD_HellfireBrand",
+        367
+      ],
+      [
+        "CARD_BaguaMirror",
+        282
+      ],
+      [
+        "CARD_JadeRetain",
+        248
+      ],
+      [
+        "CARD_ShieldSlam",
+        223
+      ],
+      [
+        "CARD_BronzeArc",
+        222
+      ],
+      [
+        "CARD_SwordDance",
+        197
+      ],
+      [
+        "CARD_Superconduct",
+        168
+      ],
+      [
+        "CARD_EarthQuake",
+        160
+      ],
+      [
+        "CARD_IgniteDouble",
+        157
+      ],
+      [
+        "CARD_LavaBurst",
+        109
+      ],
+      [
+        "CARD_GlacierWall",
+        104
+      ],
+      [
+        "CARD_FlowingWater",
+        101
+      ],
+      [
+        "CARD_Overclock",
+        93
+      ],
+      [
+        "CARD_SoulHarvest",
+        82
+      ],
+      [
+        "CARD_PactForge_Storm",
+        56
+      ],
+      [
+        "CARD_PactForge_Phoenix",
+        12
+      ],
+      [
+        "CARD_PactForge_Aegis",
+        3
+      ]
+    ]
+  }
+}

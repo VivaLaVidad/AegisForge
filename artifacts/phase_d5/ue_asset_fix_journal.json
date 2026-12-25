@@ -1,0 +1,51 @@
+{
+  "timestamp_utc": "2026-12-24T11:08:27.290171+00:00",
+  "mode": "DRY_RUN",
+  "operations_count": 3,
+  "operations": [
+    {
+      "asset": "/Game/UI/StudioInk/__SYNTHETIC_DRILL_T_Test",
+      "rule": "UI_TEXTURE_COMPRESSION",
+      "property": "compression_settings",
+      "before": "TC_DEFAULT",
+      "after": "TC_EDITOR_ICON"
+    },
+    {
+      "asset": "/Game/UI/StudioInk/__SYNTHETIC_DRILL_T_Test",
+      "rule": "UI_TEXTURE_MIPGEN",
+      "property": "mip_gen_settings",
+      "before": "TMGS_FROM_TEXTURE_GROUP",
+      "after": "TMGS_NO_MIPMAPS"
+    },
+    {
+      "asset": "/Game/UI/StudioInk/__SYNTHETIC_DRILL_T_Test",
+      "rule": "UI_TEXTURE_SRGB",
+      "property": "srgb",
+      "before": false,
+      "after": true
+    }
+  ],
+  "reverted": true,
+  "revert_record": {
+    "timestamp_utc": "2026-12-24T11:08:27.297076+00:00",
+    "mode": "DRY_RUN_REVERT",
+    "restored_count": 3,
+    "revert_operations": [
+      {
+        "asset": "/Game/UI/StudioInk/__SYNTHETIC_DRILL_T_Test",
+        "property": "srgb",
+        "restore_value": false
+      },
+      {
+        "asset": "/Game/UI/StudioInk/__SYNTHETIC_DRILL_T_Test",
+        "property": "mip_gen_settings",
+        "restore_value": "TMGS_FROM_TEXTURE_GROUP"
+      },
+      {
+        "asset": "/Game/UI/StudioInk/__SYNTHETIC_DRILL_T_Test",
+        "property": "compression_settings",
+        "restore_value": "TC_DEFAULT"
+      }
+    ]
+  }
+}

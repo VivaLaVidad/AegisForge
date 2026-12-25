@@ -1,0 +1,56 @@
+{
+  "run_at_utc": "2026-12-17T14:17:05.078651+00:00",
+  "produced_release_id": "nw_rel_v4_blood_mask",
+  "manifest_sha256": "600a63a3f99489a9927d4016d31bbb6fe22741ad9543da69e097f068490f2510",
+  "total_tool_pipeline_ms": 1124.6,
+  "case1_new_elite_design": {
+    "enemy_id": "NW_ENM_BloodMask",
+    "archetype": "MASK_BERSERKER",
+    "intercepted_errors": [
+      "GUARD_DURATION_OUT_OF_RANGE:6.0"
+    ],
+    "auto_remediated": true,
+    "final_guard_duration_sec": 2.0
+  },
+  "case2_aigc_asset_qa": {
+    "blood_mask_sheet": {
+      "sheet_id": "NW_BloodMaskSheet_4x1",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "<EXTERNAL_ARTIFACT_DIR>/nw_blood_mask_spritesheet_1797516946591.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_BloodMaskSheet.png",
+      "cols": 4,
+      "rows": 1,
+      "frame_count": 4,
+      "width": 2048,
+      "height": 512,
+      "is_power_of_two": true,
+      "total_fg_ratio": 0.2333,
+      "frame_fg_ratios": [
+        0.2105,
+        0.2504,
+        0.2683,
+        0.2041
+      ],
+      "empty_frames": [],
+      "sha256": "cab1e99b8737ff5f8300b99224b645d5130ebb16ad979886a174d17c67f4019b",
+      "processing_ms": 1070.03,
+      "passed": true
+    },
+    "sfx_mask_roar": {
+      "file": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\NightWatchAudio\\SFX_NW_MaskRoar.wav",
+      "duration_sec": 0.78,
+      "bytes": 68840
+    }
+  },
+  "case3_shadow_yaksha_telegraph_fix": {
+    "player_issue": "玩家经常被影刃夜叉突刺击中，且无法理解攻击预警",
+    "before": {
+      "dash_telegraph_sec": 0.55,
+      "dual_rail_warning": false
+    },
+    "after": {
+      "dash_telegraph_sec": 0.85,
+      "dual_rail_warning": true
+    }
+  }
+}

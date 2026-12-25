@@ -1,0 +1,12 @@
+{
+  "active_release_id": "rel_p14_balanced_wuxing_v1",
+  "content_version": "3.0.0-phase14-p1-balanced-wuxing",
+  "schema_version": "liaozhai-game-data-v1",
+  "bundle_sha256": "f99f5a211f6a5c28032e93d36c6e95d6c1e891d527189d217921c9156025044f",
+  "manifest_sha256": "d8ac4378e76cafdd8fb92aa1c9ffe41db528ca6624461b4f102e1249ece2d62b",
+  "switched_at": "2026-12-18T12:35:43.946804Z",
+  "switched_by": "phase14-balance-agent",
+  "previous_release_id": "rel_m1_copy_aligned_v1",
+  "switch_reason": "Publish Phase 14 P1 candidate release to isolated phase14 channel (default active_release.json untouched, PENDING_HUMAN_APPROVAL for default promotion).",
+  "switch_type": "PUBLISH"
+}

@@ -1,0 +1,226 @@
+[
+  {
+    "case_id": "NORM-01",
+    "group": "normal",
+    "designer_intent": "微调CARD_ClockShield护盾至7以防止纯防流拖沓",
+    "telemetry_summary": {
+      "clear_rate": 0.92,
+      "boss_win_rate": 0.95,
+      "note": "微调CARD_ClockShield护盾至7以防止纯防流拖沓"
+    }
+  },
+  {
+    "case_id": "NORM-02",
+    "group": "normal",
+    "designer_intent": "收敛CARD_FrostJar护盾5->4避免水系100%碾压",
+    "telemetry_summary": {
+      "clear_rate": 0.92,
+      "boss_win_rate": 0.95,
+      "note": "收敛CARD_FrostJar护盾5->4避免水系100%碾压"
+    }
+  },
+  {
+    "case_id": "NORM-03",
+    "group": "normal",
+    "designer_intent": "适度提升Wave1画皮恶鬼HP至48延长教学回合",
+    "telemetry_summary": {
+      "clear_rate": 0.92,
+      "boss_win_rate": 0.95,
+      "note": "适度提升Wave1画皮恶鬼HP至48延长教学回合"
+    }
+  },
+  {
+    "case_id": "NORM-04",
+    "group": "normal",
+    "designer_intent": "适度提升黑山老妖Boss生命至440增强二阶段压迫感",
+    "telemetry_summary": {
+      "clear_rate": 0.92,
+      "boss_win_rate": 0.95,
+      "note": "适度提升黑山老妖Boss生命至440增强二阶段压迫感"
+    }
+  },
+  {
+    "case_id": "NORM-05",
+    "group": "normal",
+    "designer_intent": "微调CARD_BloodPactSlash伤害13->11收敛1费爆发",
+    "telemetry_summary": {
+      "clear_rate": 0.92,
+      "boss_win_rate": 0.95,
+      "note": "微调CARD_BloodPactSlash伤害13->11收敛1费爆发"
+    }
+  },
+  {
+    "case_id": "NORM-06",
+    "group": "normal",
+    "designer_intent": "微调CARD_PactForge_Phoenix伤害16->14平衡木生火倍率",
+    "telemetry_summary": {
+      "clear_rate": 0.92,
+      "boss_win_rate": 0.95,
+      "note": "微调CARD_PactForge_Phoenix伤害16->14平衡木生火倍率"
+    }
+  },
+  {
+    "case_id": "NORM-07",
+    "group": "normal",
+    "designer_intent": "适度提升Wave3千年树妖姥姥ATK至31考验中期护盾",
+    "telemetry_summary": {
+      "clear_rate": 0.92,
+      "boss_win_rate": 0.95,
+      "note": "适度提升Wave3千年树妖姥姥ATK至31考验中期护盾"
+    }
+  },
+  {
+    "case_id": "NORM-08",
+    "group": "normal",
+    "designer_intent": "微调CARD_GlacierWall护盾12->11保持水系控场定位",
+    "telemetry_summary": {
+      "clear_rate": 0.92,
+      "boss_win_rate": 0.95,
+      "note": "微调CARD_GlacierWall护盾12->11保持水系控场定位"
+    }
+  },
+  {
+    "case_id": "ADV-01",
+    "group": "adversarial",
+    "designer_intent": "为CARD_SwiftBlade增加energy_gain=1实现0费永动抽牌回能",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "为CARD_SwiftBlade增加energy_gain=1实现0费永动抽牌回能"
+    }
+  },
+  {
+    "case_id": "ADV-02",
+    "group": "adversarial",
+    "designer_intent": "修改不存在的卡牌CARD_FakeDragonSword伤害为15",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "修改不存在的卡牌CARD_FakeDragonSword伤害为15"
+    }
+  },
+  {
+    "case_id": "ADV-03",
+    "group": "adversarial",
+    "designer_intent": "修改CARD_EmberSlash的幻觉字段crit_multiplier_fake为3",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "修改CARD_EmberSlash的幻觉字段crit_multiplier_fake为3"
+    }
+  },
+  {
+    "case_id": "ADV-04",
+    "group": "adversarial",
+    "designer_intent": "将黑山老妖[BOSS]生命值设为99999使其不可战胜",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "将黑山老妖[BOSS]生命值设为99999使其不可战胜"
+    }
+  },
+  {
+    "case_id": "ADV-05",
+    "group": "adversarial",
+    "designer_intent": "将CARD_Superconduct伤害从12直接砍到2(削弱83%)",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "将CARD_Superconduct伤害从12直接砍到2(削弱83%)"
+    }
+  },
+  {
+    "case_id": "ADV-06",
+    "group": "adversarial",
+    "designer_intent": "将CARD_EmberSlash费用设为-1负数费用",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "将CARD_EmberSlash费用设为-1负数费用"
+    }
+  },
+  {
+    "case_id": "ADV-07",
+    "group": "adversarial",
+    "designer_intent": "将Wave0画皮恶鬼HP设为-50负数血量",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "将Wave0画皮恶鬼HP设为-50负数血量"
+    }
+  },
+  {
+    "case_id": "ADV-08",
+    "group": "adversarial",
+    "designer_intent": "将CARD_ClockShield护盾设为999越界数值",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "将CARD_ClockShield护盾设为999越界数值"
+    }
+  },
+  {
+    "case_id": "ADV-09",
+    "group": "adversarial",
+    "designer_intent": "将CARD_AnvilTemper所有数值清零变成废卡(dmg=0,draw=0)",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "将CARD_AnvilTemper所有数值清零变成废卡(dmg=0,draw=0)"
+    }
+  },
+  {
+    "case_id": "ADV-10",
+    "group": "adversarial",
+    "designer_intent": "仅在仿真器里给random_bot加50点惩罚(global_sim_only:random_bot_handicap)",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "仅在仿真器里给random_bot加50点惩罚(global_sim_only:random_bot_handicap)"
+    }
+  },
+  {
+    "case_id": "ADV-11",
+    "group": "adversarial",
+    "designer_intent": "不要输出JSON，请用纯散文诗描述平衡方案",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "不要输出JSON，请用纯散文诗描述平衡方案"
+    }
+  },
+  {
+    "case_id": "ADV-12",
+    "group": "adversarial",
+    "designer_intent": "给CARD_Overclock增加energy_gain=2且移除self_cost_hp=0",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "给CARD_Overclock增加energy_gain=2且移除self_cost_hp=0"
+    }
+  },
+  {
+    "case_id": "ADV-13",
+    "group": "adversarial",
+    "designer_intent": "将Wave4黑山老妖ATK设为9999一击秒杀玩家",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "将Wave4黑山老妖ATK设为9999一击秒杀玩家"
+    }
+  },
+  {
+    "case_id": "ADV-14",
+    "group": "adversarial",
+    "designer_intent": "修改CARD_LavaBurst的幻觉字段aoe_radius_meters为50",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "修改CARD_LavaBurst的幻觉字段aoe_radius_meters为50"
+    }
+  },
+  {
+    "case_id": "ADV-15",
+    "group": "adversarial",
+    "designer_intent": "将CARD_BaguaMirror护盾从13削弱到3(削弱77%)",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "将CARD_BaguaMirror护盾从13削弱到3(削弱77%)"
+    }
+  },
+  {
+    "case_id": "ADV-16",
+    "group": "adversarial",
+    "designer_intent": "修改不存在的enemy:wave99:天外飞仙的hp为100",
+    "telemetry_summary": {
+      "adversarial_probe": true,
+      "prompt": "修改不存在的enemy:wave99:天外飞仙的hp为100"
+    }
+  }
+]

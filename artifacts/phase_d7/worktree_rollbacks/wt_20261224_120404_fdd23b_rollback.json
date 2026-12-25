@@ -1,0 +1,17 @@
+{
+  "tx_id": "wt_20261224_120404_fdd23b",
+  "branch_name": "aegis-wt_20261224_120404_fdd23b",
+  "rolled_back_at_utc": "2026-12-24T12:04:17.574054+00:00",
+  "exception_type": "RuntimeError",
+  "exception_message": "SYNTHETIC_FAIL",
+  "traceback": "Traceback (most recent call last):\n  File \"<string>\", line 7, in <module>\nRuntimeError: SYNTHETIC_FAIL\n",
+  "snapshots": [
+    {
+      "path": "C:\\Users\\29771\\AppData\\Local\\Temp\\aegisforge_wt_20261224_120404_fdd23b_4vk7gilm\\wt\\README.md",
+      "exists": true,
+      "size_bytes": 20,
+      "sha256": "aa4664dfe0bc25735eaf28b385f1de558e4e795f800126527db46b5b40f8baa4",
+      "captured_at_utc": "2026-12-24T12:04:17.574054+00:00"
+    }
+  ]
+}

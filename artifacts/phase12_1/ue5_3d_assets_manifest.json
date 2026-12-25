@@ -1,0 +1,41 @@
+{
+  "status": "OK",
+  "audio_imported_count": 12,
+  "audio_assets": [
+    "/Game/RiftTable/Audio/AMB_DeepMountainWind",
+    "/Game/RiftTable/Audio/BGM_NormalCombat",
+    "/Game/RiftTable/Audio/BGM_EliteCombat",
+    "/Game/RiftTable/Audio/BGM_BossPhase1",
+    "/Game/RiftTable/Audio/BGM_BossPhase2",
+    "/Game/RiftTable/Audio/SFX_Elem_Metal",
+    "/Game/RiftTable/Audio/SFX_Elem_Wood",
+    "/Game/RiftTable/Audio/SFX_Elem_Water",
+    "/Game/RiftTable/Audio/SFX_Elem_Fire",
+    "/Game/RiftTable/Audio/SFX_Elem_Earth",
+    "/Game/RiftTable/Audio/SFX_ShieldClang",
+    "/Game/RiftTable/Audio/SFX_BossHeavySlam"
+  ],
+  "materials_created_count": 18,
+  "meshes_created_count": 19,
+  "meshes": [
+    "/Game/RiftTable/Meshes/SM_P121_TaoistCrown",
+    "/Game/RiftTable/Meshes/SM_P121_TaoistRobeMantle",
+    "/Game/RiftTable/Meshes/SM_P121_BaguaShield",
+    "/Game/RiftTable/Meshes/SM_P121_TreeAntlerCrown",
+    "/Game/RiftTable/Meshes/SM_P121_TreeBarkHusk",
+    "/Game/RiftTable/Meshes/SM_P121_TreeRootSkirt",
+    "/Game/RiftTable/Meshes/SM_P121_TreeVineStaff",
+    "/Game/RiftTable/Meshes/SM_P121_BossPauldrons",
+    "/Game/RiftTable/Meshes/SM_P121_BossPhase2SoulBanners",
+    "/Game/RiftTable/Meshes/SM_P121_RuinedMountainGate",
+    "/Game/RiftTable/Meshes/SM_P121_GnarledPineTree",
+    "/Game/RiftTable/Meshes/SM_P121_StoneSteps",
+    "/Game/RiftTable/Meshes/SM_P121_MossyStoneLantern",
+    "/Game/RiftTable/Meshes/SM_P121_MountainRidge",
+    "/Game/RiftTable/Meshes/SM_P121_VFX_MetalSwordArc",
+    "/Game/RiftTable/Meshes/SM_P121_VFX_WoodVineCluster",
+    "/Game/RiftTable/Meshes/SM_P121_VFX_WaterFrostCrystals",
+    "/Game/RiftTable/Meshes/SM_P121_VFX_FireTalismanPlume",
+    "/Game/RiftTable/Meshes/SM_P121_VFX_EarthRockSpikes"
+  ]
+}

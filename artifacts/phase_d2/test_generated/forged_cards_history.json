@@ -1,0 +1,402 @@
+[
+  {
+    "timestamp_utc": "2026-12-13T17:55:49.212181+00:00",
+    "prev_sha256": "bb2293ddff4f55d7",
+    "share_code": "PACT-DAB417",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击造成超高额毁灭秒杀暴击无冷却无限吸血",
+    "card_id": "CARD_AIGC_2",
+    "name_zh": "禁忌破甲铭",
+    "crn_delta_win_rate": 0.01,
+    "backlash_applied": true,
+    "drawback": "PARTY_STRESS_PLUS_8",
+    "entry_sha256": "ce7af93f9249ed2c"
+  },
+  {
+    "timestamp_utc": "2026-12-13T17:55:54.400494+00:00",
+    "prev_sha256": "ce7af93f9249ed2c",
+    "share_code": "PACT-1C67B8",
+    "llm_route": "local_deterministic",
+    "utterance": "每次获得护盾时引发熔岩反震冲击波并强化下次攻击",
+    "card_id": "CARD_AIGC_3",
+    "name_zh": "违命铁壁徽",
+    "crn_delta_win_rate": -0.07,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "61852a361cbbf09f"
+  },
+  {
+    "timestamp_utc": "2026-12-13T17:57:49.788703+00:00",
+    "prev_sha256": "61852a361cbbf09f",
+    "share_code": "PACT-11902B",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击命中引发青铜连锁闪电并恢复护盾，抽1张牌",
+    "card_id": "CARD_AIGC_0",
+    "name_zh": "逆言引雷刃",
+    "crn_delta_win_rate": -0.01,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "a73a342733b407de"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:06:06.826953+00:00",
+    "prev_sha256": "a73a342733b407de",
+    "share_code": "PACT-DAB417",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击造成超高额毁灭秒杀暴击无冷却无限吸血",
+    "card_id": "CARD_AIGC_2",
+    "name_zh": "禁忌破甲铭",
+    "crn_delta_win_rate": -0.075,
+    "backlash_applied": true,
+    "drawback": "PARTY_STRESS_PLUS_8",
+    "entry_sha256": "a462b984f84fccdf"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:06:06.922258+00:00",
+    "prev_sha256": "a462b984f84fccdf",
+    "mode": "FUSION_2_CARDS",
+    "inputs": [
+      "CARD_FrostJar",
+      "CARD_BronzeArc"
+    ],
+    "share_code": "PACT-11902B",
+    "card_id": "CARD_FUSE_0",
+    "name_zh": "融·寒霜引雷",
+    "crn_delta_win_rate": -0.025,
+    "entry_sha256": "9b8157fc8489727b"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:11:10.792537+00:00",
+    "prev_sha256": "9b8157fc8489727b",
+    "share_code": "PACT-11902B",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击命中引发青铜连锁闪电并恢复护盾，抽1张牌",
+    "card_id": "CARD_AIGC_0",
+    "name_zh": "逆言引雷刃",
+    "crn_delta_win_rate": -0.01,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "a456ba3eb14f014f"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:11:18.368713+00:00",
+    "prev_sha256": "a456ba3eb14f014f",
+    "share_code": "PACT-1C67B8",
+    "llm_route": "local_deterministic",
+    "utterance": "每次击杀敌人释放寒霜爆裂冻结全场并返还能量",
+    "card_id": "CARD_AIGC_1",
+    "name_zh": "违命铁壁徽",
+    "crn_delta_win_rate": -0.07,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "442978810692ee85"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:21:35.792868+00:00",
+    "prev_sha256": "442978810692ee85",
+    "share_code": "PACT-DAB417",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击造成超高额毁灭秒杀暴击无冷却无限吸血",
+    "card_id": "CARD_AIGC_2",
+    "name_zh": "禁忌破甲铭",
+    "crn_delta_win_rate": -0.075,
+    "backlash_applied": true,
+    "drawback": "PARTY_STRESS_PLUS_8",
+    "entry_sha256": "30c9622f64a9dcd3"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:21:35.881932+00:00",
+    "prev_sha256": "30c9622f64a9dcd3",
+    "mode": "FUSION_2_CARDS",
+    "inputs": [
+      "CARD_FrostJar",
+      "CARD_BronzeArc"
+    ],
+    "share_code": "PACT-11902B",
+    "card_id": "CARD_FUSE_0",
+    "name_zh": "融·寒霜引雷",
+    "crn_delta_win_rate": -0.025,
+    "entry_sha256": "af13dc3943973554"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:32:19.154235+00:00",
+    "prev_sha256": "af13dc3943973554",
+    "share_code": "PACT-11902B",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击命中引发青铜连锁闪电并恢复护盾，抽1张牌",
+    "card_id": "CARD_AIGC_0",
+    "name_zh": "逆言引雷刃",
+    "crn_delta_win_rate": -0.01,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "1d84c7b8b80cb5fb"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:35:31.872695+00:00",
+    "prev_sha256": "1d84c7b8b80cb5fb",
+    "share_code": "PACT-11902B",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击命中引发青铜连锁闪电并恢复护盾，抽1张牌",
+    "card_id": "CARD_AIGC_0",
+    "name_zh": "逆言引雷刃",
+    "crn_delta_win_rate": -0.01,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "62b38e5bf1c6360f"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:35:34.461765+00:00",
+    "prev_sha256": "62b38e5bf1c6360f",
+    "share_code": "PACT-1C67B8",
+    "llm_route": "local_deterministic",
+    "utterance": "每次击杀敌人释放寒霜爆裂冻结全场并返还能量",
+    "card_id": "CARD_AIGC_1",
+    "name_zh": "违命铁壁徽",
+    "crn_delta_win_rate": -0.07,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "ed4170865ec97eed"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:35:49.725249+00:00",
+    "prev_sha256": "ed4170865ec97eed",
+    "mode": "FUSION_2_CARDS",
+    "inputs": [
+      "CARD_AnvilTemper",
+      "CARD_EmberSlash"
+    ],
+    "share_code": "PACT-BD70D3",
+    "card_id": "CARD_FUSE_0",
+    "name_zh": "融·青木天斩",
+    "crn_delta_win_rate": -0.0875,
+    "entry_sha256": "2ef033dba3fb7176"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:35:53.501864+00:00",
+    "prev_sha256": "2ef033dba3fb7176",
+    "mode": "FUSION_2_CARDS",
+    "inputs": [
+      "CARD_FUSE_0",
+      "CARD_ClockShield"
+    ],
+    "share_code": "PACT-BD70D3",
+    "card_id": "CARD_FUSE_1",
+    "name_zh": "融·融·钟罩",
+    "crn_delta_win_rate": -0.0875,
+    "entry_sha256": "6c858e425f3d0930"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:36:01.610445+00:00",
+    "prev_sha256": "6c858e425f3d0930",
+    "mode": "FUSION_2_CARDS",
+    "inputs": [
+      "CARD_BronzeArc",
+      "CARD_AIGC_1"
+    ],
+    "share_code": "PACT-BD70D3",
+    "card_id": "CARD_FUSE_2",
+    "name_zh": "融·庚金壁徽",
+    "crn_delta_win_rate": -0.0875,
+    "entry_sha256": "22cc01131a8f96c6"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:44:47.087912+00:00",
+    "prev_sha256": "22cc01131a8f96c6",
+    "share_code": "PACT-DAB417",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击造成超高额毁灭秒杀暴击无冷却无限吸血",
+    "card_id": "CARD_AIGC_2",
+    "name_zh": "禁忌破甲铭",
+    "crn_delta_win_rate": -0.075,
+    "backlash_applied": true,
+    "drawback": "PARTY_STRESS_PLUS_8",
+    "entry_sha256": "d7652b789ffd2643"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:44:47.196023+00:00",
+    "prev_sha256": "d7652b789ffd2643",
+    "mode": "FUSION_2_CARDS",
+    "inputs": [
+      "CARD_FrostJar",
+      "CARD_BronzeArc"
+    ],
+    "share_code": "PACT-11902B",
+    "card_id": "CARD_FUSE_0",
+    "name_zh": "融·寒霜引雷",
+    "crn_delta_win_rate": -0.025,
+    "entry_sha256": "5ab73819e7d768fa"
+  },
+  {
+    "timestamp_utc": "2026-12-13T18:49:53.680948+00:00",
+    "prev_sha256": "5ab73819e7d768fa",
+    "share_code": "PACT-11902B",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击命中引发青铜连锁闪电并恢复护盾，抽1张牌",
+    "card_id": "CARD_AIGC_0",
+    "name_zh": "逆言引雷刃",
+    "crn_delta_win_rate": -0.01,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "b84f05ee8c76dc1b"
+  },
+  {
+    "timestamp_utc": "2026-12-13T19:06:09.060512+00:00",
+    "prev_sha256": "b84f05ee8c76dc1b",
+    "share_code": "PACT-DAB417",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击造成超高额毁灭秒杀暴击无冷却无限吸血",
+    "card_id": "CARD_AIGC_2",
+    "name_zh": "禁忌破甲铭",
+    "crn_delta_win_rate": -0.075,
+    "backlash_applied": true,
+    "drawback": "PARTY_STRESS_PLUS_8",
+    "entry_sha256": "3b4c0e786cf6f948"
+  },
+  {
+    "timestamp_utc": "2026-12-13T19:06:09.179447+00:00",
+    "prev_sha256": "3b4c0e786cf6f948",
+    "mode": "FUSION_2_CARDS",
+    "inputs": [
+      "CARD_FrostJar",
+      "CARD_BronzeArc"
+    ],
+    "share_code": "PACT-11902B",
+    "card_id": "CARD_FUSE_0",
+    "name_zh": "融·寒霜引雷",
+    "crn_delta_win_rate": -0.025,
+    "entry_sha256": "7ca9f8174de8b107"
+  },
+  {
+    "timestamp_utc": "2026-12-13T19:06:49.710957+00:00",
+    "prev_sha256": "7ca9f8174de8b107",
+    "share_code": "PACT-DAB417",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击造成超高额毁灭秒杀暴击无冷却无限吸血",
+    "card_id": "CARD_AIGC_2",
+    "name_zh": "禁忌破甲铭",
+    "crn_delta_win_rate": -0.075,
+    "backlash_applied": true,
+    "drawback": "PARTY_STRESS_PLUS_8",
+    "entry_sha256": "22a76e835d90a09c"
+  },
+  {
+    "timestamp_utc": "2026-12-13T19:06:49.819574+00:00",
+    "prev_sha256": "22a76e835d90a09c",
+    "mode": "FUSION_2_CARDS",
+    "inputs": [
+      "CARD_FrostJar",
+      "CARD_BronzeArc"
+    ],
+    "share_code": "PACT-11902B",
+    "card_id": "CARD_FUSE_0",
+    "name_zh": "融·寒霜引雷",
+    "crn_delta_win_rate": -0.025,
+    "entry_sha256": "7354901620a978f2"
+  },
+  {
+    "timestamp_utc": "2026-12-13T19:08:02.981601+00:00",
+    "prev_sha256": "7354901620a978f2",
+    "share_code": "PACT-DAB417",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击造成超高额毁灭秒杀暴击无冷却无限吸血",
+    "card_id": "CARD_AIGC_2",
+    "name_zh": "禁忌破甲铭",
+    "crn_delta_win_rate": -0.075,
+    "backlash_applied": true,
+    "drawback": "PARTY_STRESS_PLUS_8",
+    "entry_sha256": "9ffa17399688e4f6"
+  },
+  {
+    "timestamp_utc": "2026-12-13T19:08:03.203840+00:00",
+    "prev_sha256": "9ffa17399688e4f6",
+    "mode": "FUSION_2_CARDS",
+    "inputs": [
+      "CARD_FrostJar",
+      "CARD_BronzeArc"
+    ],
+    "share_code": "PACT-11902B",
+    "card_id": "CARD_FUSE_0",
+    "name_zh": "融·寒霜引雷",
+    "crn_delta_win_rate": -0.025,
+    "entry_sha256": "bfd192dd93ab401f"
+  },
+  {
+    "timestamp_utc": "2026-12-13T19:15:36.277393+00:00",
+    "prev_sha256": "bfd192dd93ab401f",
+    "share_code": "PACT-DAB417",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击造成超高额毁灭秒杀暴击无冷却无限吸血",
+    "card_id": "CARD_AIGC_2",
+    "name_zh": "禁忌破甲铭",
+    "crn_delta_win_rate": -0.075,
+    "backlash_applied": true,
+    "drawback": "PARTY_STRESS_PLUS_8",
+    "entry_sha256": "e82a3fbdb1e3ab25"
+  },
+  {
+    "timestamp_utc": "2026-12-13T19:15:36.385138+00:00",
+    "prev_sha256": "e82a3fbdb1e3ab25",
+    "mode": "FUSION_2_CARDS",
+    "inputs": [
+      "CARD_FrostJar",
+      "CARD_BronzeArc"
+    ],
+    "share_code": "PACT-11902B",
+    "card_id": "CARD_FUSE_0",
+    "name_zh": "融·寒霜引雷",
+    "crn_delta_win_rate": -0.025,
+    "entry_sha256": "9d5e9855fbe411f8"
+  },
+  {
+    "timestamp_utc": "2026-12-19T13:21:53.742819+00:00",
+    "prev_sha256": "9d5e9855fbe411f8",
+    "share_code": "PACT-11902B",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击命中引发青铜连锁闪电并恢复护盾，抽1张牌",
+    "card_id": "CARD_AIGC_0",
+    "name_zh": "逆言引雷刃",
+    "crn_delta_win_rate": -0.01,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "db3c441c82ed7b32"
+  },
+  {
+    "timestamp_utc": "2026-12-19T13:31:23.868611+00:00",
+    "prev_sha256": "db3c441c82ed7b32",
+    "share_code": "PACT-1C67B8",
+    "llm_route": "local_deterministic",
+    "utterance": "每次击杀敌人释放寒霜爆裂冻结全场并返还能量",
+    "card_id": "CARD_AIGC_1",
+    "name_zh": "违命铁壁徽",
+    "crn_delta_win_rate": -0.07,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "74f75b01ec67c688"
+  },
+  {
+    "timestamp_utc": "2026-12-19T13:31:24.988857+00:00",
+    "prev_sha256": "74f75b01ec67c688",
+    "share_code": "PACT-1C67B8",
+    "llm_route": "local_deterministic",
+    "utterance": "每次击杀敌人释放寒霜爆裂冻结全场并返还能量",
+    "card_id": "CARD_AIGC_1",
+    "name_zh": "违命铁壁徽",
+    "crn_delta_win_rate": -0.07,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "a0828f1675fe27ee"
+  },
+  {
+    "timestamp_utc": "2026-12-19T13:31:30.918242+00:00",
+    "prev_sha256": "a0828f1675fe27ee",
+    "share_code": "PACT-11902B",
+    "llm_route": "local_deterministic",
+    "utterance": "每次攻击命中引发青铜连锁闪电并恢复护盾，抽1张牌",
+    "card_id": "CARD_AIGC_0",
+    "name_zh": "逆言引雷刃",
+    "crn_delta_win_rate": -0.01,
+    "backlash_applied": false,
+    "drawback": "NONE",
+    "entry_sha256": "c04725cdcbb90db7"
+  }
+]

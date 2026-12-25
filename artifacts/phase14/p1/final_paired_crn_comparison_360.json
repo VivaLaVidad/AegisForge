@@ -1,0 +1,135 @@
+{
+  "before_release_id": "rel_m1_copy_aligned_v1",
+  "after_release_id": "rel_p14_balanced_wuxing_v1",
+  "runs_per_policy": 45,
+  "policy_deltas": {
+    "random_bot": {
+      "before_clear_rate": 1.0,
+      "after_clear_rate": 0.0222,
+      "paired_delta_clear_rate": -0.9778,
+      "paired_delta_ci95": [
+        -1.0213,
+        -0.9342
+      ],
+      "before_avg_hp_end": 125.24,
+      "after_avg_hp_end": 1.53,
+      "paired_delta_hp": -123.7111,
+      "paired_delta_hp_ci95": [
+        -129.3552,
+        -118.067
+      ]
+    },
+    "basic_bot": {
+      "before_clear_rate": 1.0,
+      "after_clear_rate": 0.6,
+      "paired_delta_clear_rate": -0.4,
+      "paired_delta_ci95": [
+        -0.5448,
+        -0.2552
+      ],
+      "before_avg_hp_end": 122.09,
+      "after_avg_hp_end": 39.4,
+      "paired_delta_hp": -82.6889,
+      "paired_delta_hp_ci95": [
+        -95.1608,
+        -70.217
+      ]
+    },
+    "aggressive_bot": {
+      "before_clear_rate": 1.0,
+      "after_clear_rate": 0.1333,
+      "paired_delta_clear_rate": -0.8667,
+      "paired_delta_ci95": [
+        -0.9671,
+        -0.7662
+      ],
+      "before_avg_hp_end": 131.69,
+      "after_avg_hp_end": 9.07,
+      "paired_delta_hp": -122.6222,
+      "paired_delta_hp_ci95": [
+        -129.9505,
+        -115.2939
+      ]
+    },
+    "defensive_bot": {
+      "before_clear_rate": 1.0,
+      "after_clear_rate": 0.6667,
+      "paired_delta_clear_rate": -0.3333,
+      "paired_delta_ci95": [
+        -0.4726,
+        -0.194
+      ],
+      "before_avg_hp_end": 135.56,
+      "after_avg_hp_end": 48.73,
+      "paired_delta_hp": -86.8222,
+      "paired_delta_hp_ci95": [
+        -100.1729,
+        -73.4715
+      ]
+    },
+    "economy_bot": {
+      "before_clear_rate": 1.0,
+      "after_clear_rate": 0.8444,
+      "paired_delta_clear_rate": -0.1556,
+      "paired_delta_ci95": [
+        -0.2626,
+        -0.0485
+      ],
+      "before_avg_hp_end": 121.73,
+      "after_avg_hp_end": 54.58,
+      "paired_delta_hp": -67.1556,
+      "paired_delta_hp_ci95": [
+        -76.9161,
+        -57.395
+      ]
+    },
+    "element_specialist_bot": {
+      "before_clear_rate": 1.0,
+      "after_clear_rate": 0.8889,
+      "paired_delta_clear_rate": -0.1111,
+      "paired_delta_ci95": [
+        -0.204,
+        -0.0183
+      ],
+      "before_avg_hp_end": 121.98,
+      "after_avg_hp_end": 64.2,
+      "paired_delta_hp": -57.7778,
+      "paired_delta_hp_ci95": [
+        -66.9357,
+        -48.6199
+      ]
+    },
+    "hybrid_build_bot": {
+      "before_clear_rate": 1.0,
+      "after_clear_rate": 0.8,
+      "paired_delta_clear_rate": -0.2,
+      "paired_delta_ci95": [
+        -0.3182,
+        -0.0818
+      ],
+      "before_avg_hp_end": 121.62,
+      "after_avg_hp_end": 51.51,
+      "paired_delta_hp": -70.1111,
+      "paired_delta_hp_ci95": [
+        -80.6357,
+        -59.5865
+      ]
+    },
+    "expert_bot": {
+      "before_clear_rate": 1.0,
+      "after_clear_rate": 0.9556,
+      "paired_delta_clear_rate": -0.0444,
+      "paired_delta_ci95": [
+        -0.1053,
+        0.0164
+      ],
+      "before_avg_hp_end": 121.36,
+      "after_avg_hp_end": 68.98,
+      "paired_delta_hp": -52.3778,
+      "paired_delta_hp_ci95": [
+        -60.8925,
+        -43.8631
+      ]
+    }
+  }
+}

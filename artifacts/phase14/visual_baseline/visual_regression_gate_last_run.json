@@ -1,0 +1,34 @@
+{
+  "gate_passed": true,
+  "checked_at": "2026-12-24T12:36:32.453897+00:00",
+  "checked_immutable_assets": 143,
+  "checked_baseline_shots": 4,
+  "git_tag_commit": "d81a44a027b05459450638fa2aaefc9dd4e4576a",
+  "shot_comparisons": {
+    "wave1_idle_baseline": {
+      "passed": true,
+      "hist_cosine": 1.0,
+      "structural_corr": 1.0,
+      "failures": []
+    },
+    "fox_observe_baseline": {
+      "passed": true,
+      "hist_cosine": 1.0,
+      "structural_corr": 1.0,
+      "failures": []
+    },
+    "fox_fire_lunge_baseline": {
+      "passed": true,
+      "hist_cosine": 1.0,
+      "structural_corr": 1.0,
+      "failures": []
+    },
+    "fox_death_dissolve_baseline": {
+      "passed": true,
+      "hist_cosine": 1.0,
+      "structural_corr": 1.0,
+      "failures": []
+    }
+  },
+  "violations": []
+}

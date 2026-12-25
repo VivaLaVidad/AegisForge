@@ -1,0 +1,149 @@
+{
+  "screenshots": [
+    {
+      "file": "d3_01_wave1_clean_hud.png",
+      "width": 1606,
+      "height": 1268,
+      "bytes": 2891401,
+      "purple_void_ratios": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0
+      },
+      "max_purple_void_ratio": 0.0,
+      "edge_rgb_std": {
+        "top": 11.88,
+        "bottom": 35.23,
+        "left": 19.99,
+        "right": 17.35
+      },
+      "zero_purple_border_pass": true
+    },
+    {
+      "file": "d3_02_wave1_hover_card.png",
+      "width": 1606,
+      "height": 1268,
+      "bytes": 2913861,
+      "purple_void_ratios": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0
+      },
+      "max_purple_void_ratio": 0.0,
+      "edge_rgb_std": {
+        "top": 11.88,
+        "bottom": 47.65,
+        "left": 19.99,
+        "right": 17.34
+      },
+      "zero_purple_border_pass": true
+    },
+    {
+      "file": "d3_03_wave5_boss_full_loadout.png",
+      "width": 1606,
+      "height": 1268,
+      "bytes": 2926977,
+      "purple_void_ratios": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0
+      },
+      "max_purple_void_ratio": 0.0,
+      "edge_rgb_std": {
+        "top": 11.88,
+        "bottom": 41.91,
+        "left": 19.91,
+        "right": 17.11
+      },
+      "zero_purple_border_pass": true
+    },
+    {
+      "file": "d3_04_water_vfx_impact.png",
+      "width": 1606,
+      "height": 1268,
+      "bytes": 2655887,
+      "purple_void_ratios": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 0.0
+      },
+      "max_purple_void_ratio": 0.0,
+      "edge_rgb_std": {
+        "top": 11.48,
+        "bottom": 27.44,
+        "left": 15.1,
+        "right": 18.19
+      },
+      "zero_purple_border_pass": true
+    }
+  ],
+  "all_screenshots_present": true,
+  "all_zero_purple_border_pass": true,
+  "log_audit": {
+    "log_found": true,
+    "real_runtime_error_count": 0,
+    "log_script_error_count": 0,
+    "bgm_tracks_played": [
+      "bgm_boss_heishan",
+      "bgm_combat_wuxing",
+      "bgm_map_explore"
+    ],
+    "max_active_bgm_count": 1,
+    "bgm_log_tail": [
+      "[2026.12.23-14.57.35:276][126]LogPython: [AUDIO_PLAYING] track=bgm_map_explore pitch=1.000 active_bgm_count=1",
+      "[2026.12.23-14.57.38:896][340]LogPython: [AUDIO_PLAYING] track=bgm_combat_wuxing pitch=1.000 active_bgm_count=1",
+      "[2026.12.23-14.57.50:164][944]LogPython: [AUDIO_PLAYING] track=bgm_boss_heishan pitch=1.000 active_bgm_count=1"
+    ],
+    "sfx_log_tail": [],
+    "backdrop_full_bleed_logs": [
+      "[2026.12.23-14.57.34:786][103]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1606x1268 aspect=1.267 fov=56.0 targets=3",
+      "[2026.12.23-14.57.37:757][274]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1606x1268 aspect=1.267 fov=56.0 targets=3",
+      "[2026.12.23-14.57.40:159][414]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1606x1268 aspect=1.267 fov=56.0 targets=3",
+      "[2026.12.23-14.57.40:159][414]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1606x1268 aspect=1.267 fov=56.0 targets=3",
+      "[2026.12.23-14.57.49:009][875]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1606x1268 aspect=1.267 fov=56.0 targets=3",
+      "[2026.12.23-14.57.49:015][875]LogPython: [D3_BACKDROP_FULL_BLEED] vp=1606x1268 aspect=1.267 fov=56.0 targets=3"
+    ],
+    "ui_bounds_latest": {
+      "class_select": {
+        "signature": "(('class0', (24.0, 177.5, 500.1, 773.5)), ('class1', (553.0, 177.5, 500.1, 773.5)), ('class2', (1081.9, 177.5, 500.1, 773.5)), ('tier0', (24.0, 969.0, 253.0, 46)), ('tier1', (285.0, 969.0, 253.0, 46)), ('tier2', (546.0, 969.0, 253.0, 46)), ('tier3', (807.0, 969.0, 253.0, 46)), ('tier4', (1068.0, 969.0, 253.0, 46)), ('tier5', (1329.0, 969.0, 253.0, 46)))",
+        "violations": "[]",
+        "clean": true
+      },
+      "enemy_plaques": {
+        "signature": "(('enemy_2', (574.3, 122, 362, 131)), ('enemy_1', (1203.8, 122, 362, 131)))",
+        "violations": "[]",
+        "clean": true
+      },
+      "compass_buttons": {
+        "signature": "(('pile_draw', (19, 1198.0, 115, 49)), ('pile_discard', (143, 1198.0, 115, 49)), ('shift_elem', (19, 1141.0, 240, 49)), ('mulligan', (19, 1084.0, 240, 49)), ('skin', (19, 1027.0, 240, 49)), ('energy_orb', (95, 925.0, 87, 87)), ('compass', (31, 744.0, 160, 160)))",
+        "violations": "[]",
+        "clean": true
+      },
+      "d3_hud_regions": {
+        "signature": "(('map_view', (1221.6, 7.0, 115, 54)), ('bag_view', (1345.6, 7.0, 127, 54)), ('bgm', (1481.6, 7.0, 108, 54)), ('end', (1338.0, 1179.0, 249, 68)), ('tribulation', (1338.0, 1118.0, 249, 52)), ('fusion', (1338.0, 1057.0, 249, 52)), ('ultimate', (1338.0, 996.0, 249, 52)), ('pile_draw', (19, 1198.0, 115, 49)), ('pile_discard', (143, 1198.0, 115, 49)), ('shift_elem', (19, 1141.0, 240, 49)), ('mulligan',",
+        "violations": "[]",
+        "clean": true
+      }
+    },
+    "all_bounds_clean": true
+  },
+  "frame_metrics": {
+    "samples": 958,
+    "avg_fps": 59.52,
+    "avg_frame_ms": 16.801,
+    "p50_frame_ms": 16.676,
+    "p95_frame_ms": 17.148,
+    "sampling_sec": 16.1
+  },
+  "vram_metrics": {
+    "sample_count": 49,
+    "avg_vram_mb": 503.2,
+    "baseline_vram_mb": 0,
+    "peak_vram_mb": 786
+  },
+  "umap_sha256": "2fed36f7b546ef50bbe1ce69d78c02ebb77dd7644299c55a5beb993c64cc9334"
+}

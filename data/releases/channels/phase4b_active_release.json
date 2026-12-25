@@ -1,0 +1,12 @@
+{
+  "active_release_id": "rel_p4c_mirror_demon_v1",
+  "content_version": "2.1.0-phase4c-mirror-demon-pack",
+  "schema_version": "liaozhai-game-data-v1",
+  "bundle_sha256": "9ac1b09a7db76421d031734cccb5685d1ed8e91e220b5b7216dd5d33b8c513b5",
+  "manifest_sha256": "7266d0a97ef761aaa338278948042e6e0a937a9b81c1d7cb55bcbd555801bcd7",
+  "switched_at": "2026-12-17T11:34:09.880741Z",
+  "switched_by": "phase4c-content-pack-pipeline",
+  "previous_release_id": "rel_p4_core_rebalance_v1",
+  "switch_reason": "Activate Phase 4C Mirror Demon Agent Content Pack on phase4b runtime channel",
+  "switch_type": "PUBLISH"
+}

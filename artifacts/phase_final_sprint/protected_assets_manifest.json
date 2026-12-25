@@ -1,0 +1,132 @@
+[
+  {
+    "path": "ue5_rift_echoes/Content/RiftTable/Maps/L_LanruoCourtyard_VS.umap",
+    "baseline_sha256": "576E57E18CCE6BA05672DBB6A31BAA669BC9883092ABFADB48B057BC8905760E",
+    "start_sha256": "576E57E18CCE6BA05672DBB6A31BAA669BC9883092ABFADB48B057BC8905760E",
+    "end_sha256": "576E57E18CCE6BA05672DBB6A31BAA669BC9883092ABFADB48B057BC8905760E",
+    "size_bytes": 241038,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md",
+    "drifted_at_start": false,
+    "drifted_at_end": false
+  },
+  {
+    "path": "ue5_rift_echoes/Content/RiftTable/Maps/L_RiftTable_Main.umap",
+    "baseline_sha256": "8A9F9EB12F493A6E77401829DAD716BDDF74C67FC8D321773CD9DE5AA7FFDF4F",
+    "start_sha256": "8A9F9EB12F493A6E77401829DAD716BDDF74C67FC8D321773CD9DE5AA7FFDF4F",
+    "end_sha256": "8A9F9EB12F493A6E77401829DAD716BDDF74C67FC8D321773CD9DE5AA7FFDF4F",
+    "size_bytes": 158021,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md",
+    "drifted_at_start": false,
+    "drifted_at_end": false
+  },
+  {
+    "path": "apps/liaozhai_combat_kernel/resolver.py",
+    "baseline_sha256": "19E0B3946195A19E30D6C6BEC6307F7638FE86ED757A4877924DCAB248709A2A",
+    "start_sha256": "19E0B3946195A19E30D6C6BEC6307F7638FE86ED757A4877924DCAB248709A2A",
+    "end_sha256": "19E0B3946195A19E30D6C6BEC6307F7638FE86ED757A4877924DCAB248709A2A",
+    "size_bytes": 12298,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md",
+    "drifted_at_start": false,
+    "drifted_at_end": false
+  },
+  {
+    "path": "apps/liaozhai_combat_kernel/sword_forge.py",
+    "baseline_sha256": "E1C13D9D01D14C75AD18E5570022BD5E50C8618BF2C678D6EBF18D6ED75AD0DB",
+    "start_sha256": "E1C13D9D01D14C75AD18E5570022BD5E50C8618BF2C678D6EBF18D6ED75AD0DB",
+    "end_sha256": "E1C13D9D01D14C75AD18E5570022BD5E50C8618BF2C678D6EBF18D6ED75AD0DB",
+    "size_bytes": 29308,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md",
+    "drifted_at_start": false,
+    "drifted_at_end": false
+  },
+  {
+    "path": "data/releases/active_release.json",
+    "baseline_sha256": "037A0FCA6EBD850622084154F24D51D456F59BACCD63673062497D4AC19DF65A",
+    "start_sha256": "037A0FCA6EBD850622084154F24D51D456F59BACCD63673062497D4AC19DF65A",
+    "end_sha256": "037A0FCA6EBD850622084154F24D51D456F59BACCD63673062497D4AC19DF65A",
+    "size_bytes": 539,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md",
+    "drifted_at_start": false,
+    "drifted_at_end": false
+  },
+  {
+    "path": "artifacts/phase14/visual_baseline/visual_baseline_sha256_manifest.json",
+    "baseline_sha256": "4D6AB7A053A8E0970539886DD12BB8F0C359C40955B84CC08B9C12BBBDDD5F17",
+    "start_sha256": "4D6AB7A053A8E0970539886DD12BB8F0C359C40955B84CC08B9C12BBBDDD5F17",
+    "end_sha256": "4D6AB7A053A8E0970539886DD12BB8F0C359C40955B84CC08B9C12BBBDDD5F17",
+    "size_bytes": 46068,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md",
+    "drifted_at_start": false,
+    "drifted_at_end": false
+  },
+  {
+    "path": "apps/forge_backend/game_data/release/release_manager.py",
+    "baseline_sha256": "F339497E76B255B14AF0B1BF8AC69BD7B8838A54DDDF640AA1A78E38A66AFAEA",
+    "start_sha256": "F339497E76B255B14AF0B1BF8AC69BD7B8838A54DDDF640AA1A78E38A66AFAEA",
+    "end_sha256": "F339497E76B255B14AF0B1BF8AC69BD7B8838A54DDDF640AA1A78E38A66AFAEA",
+    "size_bytes": 24881,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md",
+    "drifted_at_start": false,
+    "drifted_at_end": false
+  },
+  {
+    "path": "ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/aegis_tools/runtime_release_adapter.py",
+    "baseline_sha256": "CC21E948B8C55A20FB2C7CD896B60C969D2D1161AEE17B9C92B8677DFE529EA0",
+    "start_sha256": "CC21E948B8C55A20FB2C7CD896B60C969D2D1161AEE17B9C92B8677DFE529EA0",
+    "end_sha256": "CC21E948B8C55A20FB2C7CD896B60C969D2D1161AEE17B9C92B8677DFE529EA0",
+    "size_bytes": 44785,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md",
+    "drifted_at_start": false,
+    "drifted_at_end": false
+  },
+  {
+    "path": "apps/forge_harness/isolation.py",
+    "baseline_sha256": "BD08BE34A621BC37C8A9DB7C26303046BF1D95A2E682B0D492B48E3E0C53BD02",
+    "start_sha256": "BD08BE34A621BC37C8A9DB7C26303046BF1D95A2E682B0D492B48E3E0C53BD02",
+    "end_sha256": "756A4137A9446A15298A453EAA4F7AB5B634BE898570E82BDE183DDB37F701DE",
+    "size_bytes": 14810,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md (watched; authorized for Batch 1 RT-05)",
+    "drifted_at_start": false,
+    "drifted_at_end": true
+  },
+  {
+    "path": "artifacts/phase14/visual_baseline/visual_regression_gate_last_run.json",
+    "baseline_sha256": "C78472B6F897101AB4E83F79A9E7128B12E3EC41336EF5781F0B3CD93C48630B",
+    "start_sha256": "C78472B6F897101AB4E83F79A9E7128B12E3EC41336EF5781F0B3CD93C48630B",
+    "end_sha256": "48C177D7D055AC781C691943A13FE119D943AF4563AD71AEF14718A42C3D569F",
+    "size_bytes": 841,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md (historical side-effect #1)",
+    "drifted_at_start": false,
+    "drifted_at_end": true
+  },
+  {
+    "path": "artifacts/phase15/content_agent_ledger.json",
+    "baseline_sha256": "91CFC68E2D21CEC4703BEECB97A3B504A36D9EFCAAEF468B3D877BAB0970BB31",
+    "start_sha256": "91CFC68E2D21CEC4703BEECB97A3B504A36D9EFCAAEF468B3D877BAB0970BB31",
+    "end_sha256": "91CFC68E2D21CEC4703BEECB97A3B504A36D9EFCAAEF468B3D877BAB0970BB31",
+    "size_bytes": 529,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md (historical side-effect #2)",
+    "drifted_at_start": false,
+    "drifted_at_end": false
+  },
+  {
+    "path": "artifacts/phase_d7/repo_release_audit.json",
+    "baseline_sha256": "F432259A54C726FBBC35089AE29748E2CADD856A7A31980A461C81E5527FA2DA",
+    "start_sha256": "F432259A54C726FBBC35089AE29748E2CADD856A7A31980A461C81E5527FA2DA",
+    "end_sha256": "F432259A54C726FBBC35089AE29748E2CADD856A7A31980A461C81E5527FA2DA",
+    "size_bytes": 2295,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md (historical side-effect #3)",
+    "drifted_at_start": false,
+    "drifted_at_end": false
+  },
+  {
+    "path": "artifacts/phase_d7/repo_release_audit.md",
+    "baseline_sha256": "3495B3E9D46471643856CF71C2B4B59F1C579164559EE334A14D948FD3231445",
+    "start_sha256": "3495B3E9D46471643856CF71C2B4B59F1C579164559EE334A14D948FD3231445",
+    "end_sha256": "3495B3E9D46471643856CF71C2B4B59F1C579164559EE334A14D948FD3231445",
+    "size_bytes": 1612,
+    "source_report": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md (historical side-effect #4)",
+    "drifted_at_start": false,
+    "drifted_at_end": false
+  }
+]

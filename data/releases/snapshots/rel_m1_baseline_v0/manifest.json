@@ -1,0 +1,40 @@
+{
+  "release_id": "rel_m1_baseline_v0",
+  "schema_version": "liaozhai-game-data-v1",
+  "content_version": "1.0.0-baseline",
+  "created_at": "2026-12-16T14:43:46.154375Z",
+  "source_version": "4047ab7",
+  "parent_release_id": null,
+  "entity_files": {
+    "cards": "card_catalog.json",
+    "bestiary": "liaozhai_bestiary.json",
+    "events": "liaozhai_events.json"
+  },
+  "file_sha256": {
+    "card_catalog.json": "b4e2f9ddb302c945361260df9d4e133a9eef9b0e10381209a131defbeba191b8",
+    "liaozhai_bestiary.json": "8c6de454886fe7fd60574c9b32d380c41b223754408e45181dbc7aae55686dd6",
+    "liaozhai_events.json": "baae3fcb548716e0e49faf5e7a26a70ab3d152e7ce148d8ba3eac430cc36be24"
+  },
+  "bundle_sha256": "daefc4e86041dd751133869835e2d390ec6b9c1ad8c6b045c12b71ecb4c522ee",
+  "validation_status": "PASSED",
+  "validation_report_file": "validation_report.json",
+  "validation_summary": {
+    "passed": true,
+    "blocker_count": 0,
+    "warning_count": 9,
+    "copy_drift_count": 9,
+    "strict_copy_as_blocker": false
+  },
+  "release_status": "PUBLISHED",
+  "approved_by": "local-dev-reviewer",
+  "approved_at": "2026-12-16T14:43:46.215413Z",
+  "approval_reason": "Baseline frozen snapshot approved for M1 rollback anchor",
+  "published_at": "2026-12-16T14:43:46.233733Z",
+  "change_summary": "M1 immutable baseline snapshot matching pre-copy-alignment canonical game data (24 cards, 5 waves, 10 enemies, 4 events).",
+  "entity_counts": {
+    "cards": 24,
+    "waves": 5,
+    "enemies": 10,
+    "events": 4
+  }
+}

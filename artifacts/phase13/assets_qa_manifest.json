@@ -1,0 +1,443 @@
+{
+  "character": "荒祠狐魅 (Ruined-Shrine Fox Spirit)",
+  "rework_round": 2,
+  "rework_fixes": [
+    "Replaced vertical guillotine slicing with 2D connected-component + geodesic watershed ownership so 0 bronze bells or fox-fire arcs are clipped",
+    "Upgraded Attack strip to v3 (wide white separation, sweeping fox-fire crescent lunge, two-handed bell flame thrust)",
+    "Replaced symmetric 5-lobe impact star with asymmetric calligraphic sumi-e ink-brush enso shockwave + diagonal slash streak",
+    "Isolated clean zero-edge silver-ink Spirit Tail layer directly from transparent Idle sprite without talisman bleed"
+  ],
+  "qa_passed": true,
+  "pot_verified": true,
+  "atlas": {
+    "path": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\Phase13_FoxSpirit\\T_FOX_AnimAtlas_4x4.png",
+    "size": [
+      2048,
+      2048
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "total_frames": 16,
+    "sha256": "1bf7ab02b2cb3704fbe8341ba5e86d1bccde0d901ff5d41f5d0686669b674db6",
+    "min_fg_ratio": 0.1936,
+    "max_fg_ratio": 0.287
+  },
+  "portrait": {
+    "path": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\Phase13_FoxSpirit\\T_FOX_Portrait.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "sha256": "392d64926192085a8ef7613f7335e2649d3c890cf4b23137fa176d4ede7afd51",
+    "src_bbox": [
+      9,
+      96,
+      353,
+      689
+    ],
+    "scaled_wh": [
+      523,
+      900
+    ],
+    "placed_xy": [
+      221,
+      80
+    ],
+    "fg_ratio": 0.2202
+  },
+  "spirit_tail_layer": {
+    "path": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\Phase13_FoxSpirit\\T_FOX_SpiritTail.png",
+    "size": [
+      512,
+      512
+    ],
+    "sha256": "37ca5ecca96a44cc042f91dee876aa421edc41b8f519dd4593d32f34817ffc4b"
+  },
+  "vfx_assets": {
+    "foxfire_atlas": {
+      "path": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\Phase13_FoxSpirit\\T_VFX_FoxFire_4x2.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "frames": 8,
+      "sha256": "c6b741e4d4792ddf03de5500b60086a065c9e999bd1ce1657e6a59d1ae2f2617"
+    },
+    "impact_ring": {
+      "path": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\Phase13_FoxSpirit\\T_VFX_FoxImpactRing.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "6f557065e32b11655177126ffcadadd6df9ac9938f8a0f4676be4bfe4511ce0b"
+    },
+    "ink_shadow": {
+      "path": "D:\\Workspace\\AegisForge\\ue5_rift_echoes\\RawAssets\\Phase13_FoxSpirit\\T_CHAR_InkShadow.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "815cb12b344ef644c1a4eca54ae5ebdca0d48f5d377a34516fb19bdf8acf2702"
+    }
+  },
+  "qa_previews": {
+    "character_16f_dark_qa": "D:\\Workspace\\AegisForge\\artifacts\\phase13\\concept\\fox_spirit_atlas_qa_preview.png",
+    "foxfire_8f_dark_qa": "D:\\Workspace\\AegisForge\\artifacts\\phase13\\concept\\foxfire_vfx_qa_preview.png"
+  },
+  "frames": [
+    {
+      "frame_index": 0,
+      "row": 0,
+      "col": 0,
+      "state": "Idle",
+      "label": "Idle_0",
+      "src_bbox": [
+        335,
+        96,
+        687,
+        690
+      ],
+      "scaled_wh": [
+        262,
+        442
+      ],
+      "placed_xy": [
+        127,
+        50
+      ],
+      "fg_ratio": 0.2073
+    },
+    {
+      "frame_index": 1,
+      "row": 0,
+      "col": 1,
+      "state": "Idle",
+      "label": "Idle_1",
+      "src_bbox": [
+        623,
+        97,
+        1008,
+        689
+      ],
+      "scaled_wh": [
+        288,
+        442
+      ],
+      "placed_xy": [
+        106,
+        50
+      ],
+      "fg_ratio": 0.2136
+    },
+    {
+      "frame_index": 2,
+      "row": 0,
+      "col": 2,
+      "state": "Idle",
+      "label": "Idle_2",
+      "src_bbox": [
+        945,
+        94,
+        1319,
+        690
+      ],
+      "scaled_wh": [
+        278,
+        442
+      ],
+      "placed_xy": [
+        109,
+        50
+      ],
+      "fg_ratio": 0.2074
+    },
+    {
+      "frame_index": 3,
+      "row": 0,
+      "col": 3,
+      "state": "Idle",
+      "label": "Idle_3",
+      "src_bbox": [
+        1023,
+        179,
+        1320,
+        600
+      ],
+      "scaled_wh": [
+        312,
+        442
+      ],
+      "placed_xy": [
+        87,
+        50
+      ],
+      "fg_ratio": 0.2404
+    },
+    {
+      "frame_index": 4,
+      "row": 1,
+      "col": 0,
+      "state": "Observe_Cast",
+      "label": "Observe_0",
+      "src_bbox": [
+        38,
+        98,
+        378,
+        689
+      ],
+      "scaled_wh": [
+        255,
+        442
+      ],
+      "placed_xy": [
+        111,
+        50
+      ],
+      "fg_ratio": 0.2255
+    },
+    {
+      "frame_index": 5,
+      "row": 1,
+      "col": 1,
+      "state": "Observe_Cast",
+      "label": "Observe_1",
+      "src_bbox": [
+        341,
+        125,
+        714,
+        690
+      ],
+      "scaled_wh": [
+        279,
+        423
+      ],
+      "placed_xy": [
+        111,
+        69
+      ],
+      "fg_ratio": 0.2247
+    },
+    {
+      "frame_index": 6,
+      "row": 1,
+      "col": 2,
+      "state": "Observe_Cast",
+      "label": "CastPrep_2",
+      "src_bbox": [
+        646,
+        125,
+        1024,
+        689
+      ],
+      "scaled_wh": [
+        283,
+        422
+      ],
+      "placed_xy": [
+        116,
+        70
+      ],
+      "fg_ratio": 0.2384
+    },
+    {
+      "frame_index": 7,
+      "row": 1,
+      "col": 3,
+      "state": "Observe_Cast",
+      "label": "CastPeak_3",
+      "src_bbox": [
+        956,
+        157,
+        1320,
+        690
+      ],
+      "scaled_wh": [
+        273,
+        399
+      ],
+      "placed_xy": [
+        113,
+        93
+      ],
+      "fg_ratio": 0.2504
+    },
+    {
+      "frame_index": 8,
+      "row": 2,
+      "col": 0,
+      "state": "Attack_FoxFire",
+      "label": "Windup_0",
+      "src_bbox": [
+        32,
+        279,
+        332,
+        599
+      ],
+      "scaled_wh": [
+        315,
+        336
+      ],
+      "placed_xy": [
+        103,
+        156
+      ],
+      "fg_ratio": 0.2515
+    },
+    {
+      "frame_index": 9,
+      "row": 2,
+      "col": 1,
+      "state": "Attack_FoxFire",
+      "label": "LungeSlash_1",
+      "src_bbox": [
+        313,
+        242,
+        651,
+        598
+      ],
+      "scaled_wh": [
+        355,
+        374
+      ],
+      "placed_xy": [
+        44,
+        118
+      ],
+      "fg_ratio": 0.2465
+    },
+    {
+      "frame_index": 10,
+      "row": 2,
+      "col": 2,
+      "state": "Attack_FoxFire",
+      "label": "BellRelease_2",
+      "src_bbox": [
+        670,
+        212,
+        1006,
+        598
+      ],
+      "scaled_wh": [
+        353,
+        405
+      ],
+      "placed_xy": [
+        51,
+        87
+      ],
+      "fg_ratio": 0.2839
+    },
+    {
+      "frame_index": 11,
+      "row": 2,
+      "col": 3,
+      "state": "Attack_FoxFire",
+      "label": "FollowThru_3",
+      "src_bbox": [
+        1023,
+        179,
+        1320,
+        600
+      ],
+      "scaled_wh": [
+        312,
+        442
+      ],
+      "placed_xy": [
+        87,
+        50
+      ],
+      "fg_ratio": 0.2404
+    },
+    {
+      "frame_index": 12,
+      "row": 3,
+      "col": 0,
+      "state": "HitReact_Death",
+      "label": "HitRecoil_0",
+      "src_bbox": [
+        23,
+        149,
+        378,
+        626
+      ],
+      "scaled_wh": [
+        329,
+        442
+      ],
+      "placed_xy": [
+        99,
+        50
+      ],
+      "fg_ratio": 0.287
+    },
+    {
+      "frame_index": 13,
+      "row": 3,
+      "col": 1,
+      "state": "HitReact_Death",
+      "label": "HitStagger_1",
+      "src_bbox": [
+        360,
+        192,
+        695,
+        620
+      ],
+      "scaled_wh": [
+        311,
+        397
+      ],
+      "placed_xy": [
+        97,
+        95
+      ],
+      "fg_ratio": 0.2385
+    },
+    {
+      "frame_index": 14,
+      "row": 3,
+      "col": 2,
+      "state": "HitReact_Death",
+      "label": "DeathKneel_2",
+      "src_bbox": [
+        663,
+        278,
+        1021,
+        640
+      ],
+      "scaled_wh": [
+        332,
+        336
+      ],
+      "placed_xy": [
+        86,
+        156
+      ],
+      "fg_ratio": 0.1936
+    },
+    {
+      "frame_index": 15,
+      "row": 3,
+      "col": 3,
+      "state": "HitReact_Death",
+      "label": "DeathDissolve_3",
+      "src_bbox": [
+        1020,
+        175,
+        1322,
+        664
+      ],
+      "scaled_wh": [
+        280,
+        453
+      ],
+      "placed_xy": [
+        119,
+        39
+      ],
+      "fg_ratio": 0.215
+    }
+  ]
+}

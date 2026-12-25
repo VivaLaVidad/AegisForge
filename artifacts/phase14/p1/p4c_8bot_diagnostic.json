@@ -1,0 +1,3462 @@
+{
+  "release_channel": null,
+  "release_id": "rel_p4c_mirror_demon_v1",
+  "runs_per_policy": 30,
+  "total_runs": 240,
+  "base_seed": 2026100,
+  "skill_gradient": {
+    "random_clear_rate": 0.0667,
+    "basic_clear_rate": 0.9333,
+    "expert_clear_rate": 1.0,
+    "expert_minus_random": 0.9333,
+    "expert_minus_basic": 0.0667
+  },
+  "policies": {
+    "random_bot": {
+      "runs": 30,
+      "wins": 2,
+      "clear_rate_10layer": 0.0667,
+      "wilson_ci95": [
+        0.0185,
+        0.2132
+      ],
+      "battle_win_rate": 0.7383,
+      "boss_reach_rate": 0.2667,
+      "boss_win_rate_given_reached": 0.25,
+      "avg_turns": 13.03,
+      "avg_hp_end_all": 3.53,
+      "avg_hp_end_winners": 53.0,
+      "avg_max_hp": 94.0,
+      "avg_dmg_dealt": 625.3,
+      "avg_dmg_taken": 136.93,
+      "avg_heal": 56.27,
+      "avg_shield_gained": 126.93,
+      "energy_waste_rate": 0.2881,
+      "avg_wuxing_reactions": 5.7,
+      "avg_shop_upgrades": 0.13,
+      "avg_shop_purchases": 0.73,
+      "avg_shop_removes": 0.0,
+      "avg_rest_upgrades": 0.3,
+      "layer_clear_rates": {
+        "1": 1.0,
+        "2": 0.9333,
+        "3": 0.8667,
+        "4": 0.7,
+        "5": 0.7,
+        "6": 0.5,
+        "7": 0.5,
+        "8": 0.2667,
+        "9": 0.2667,
+        "10": 0.0667
+      },
+      "death_layer_distribution": {
+        "2": 2,
+        "3": 2,
+        "4": 5,
+        "6": 6,
+        "8": 7,
+        "10": 6
+      },
+      "top_cards": [
+        [
+          "CARD_ClockShield",
+          141
+        ],
+        [
+          "CARD_AnvilTemper",
+          110
+        ],
+        [
+          "CARD_EmberSlash",
+          106
+        ],
+        [
+          "CARD_FrostJar",
+          90
+        ],
+        [
+          "CARD_JadeRetain",
+          71
+        ],
+        [
+          "CARD_SwiftBlade",
+          70
+        ],
+        [
+          "CARD_WuXingShift",
+          69
+        ],
+        [
+          "CARD_HellfireBrand",
+          56
+        ],
+        [
+          "CARD_ShieldSlam",
+          53
+        ],
+        [
+          "CARD_BaguaMirror",
+          51
+        ]
+      ],
+      "element_play_distribution": {
+        "WOOD": 238,
+        "FIRE": 193,
+        "METAL": 214,
+        "WATER": 125,
+        "EARTH": 228,
+        "PACT_GOLD": 79
+      },
+      "wuxing_specialist_breakdown": {}
+    },
+    "basic_bot": {
+      "runs": 30,
+      "wins": 28,
+      "clear_rate_10layer": 0.9333,
+      "wilson_ci95": [
+        0.7868,
+        0.9815
+      ],
+      "battle_win_rate": 0.985,
+      "boss_reach_rate": 0.9667,
+      "boss_win_rate_given_reached": 0.9655,
+      "avg_turns": 15.0,
+      "avg_hp_end_all": 76.8,
+      "avg_hp_end_winners": 82.29,
+      "avg_max_hp": 96.23,
+      "avg_dmg_dealt": 1341.07,
+      "avg_dmg_taken": 52.27,
+      "avg_heal": 57.0,
+      "avg_shield_gained": 359.27,
+      "energy_waste_rate": 0.0135,
+      "avg_wuxing_reactions": 13.1,
+      "avg_shop_upgrades": 0.07,
+      "avg_shop_purchases": 0.77,
+      "avg_shop_removes": 0.0,
+      "avg_rest_upgrades": 1.93,
+      "layer_clear_rates": {
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0,
+        "8": 0.9667,
+        "9": 0.9667,
+        "10": 0.9333
+      },
+      "death_layer_distribution": {
+        "8": 1,
+        "10": 1
+      },
+      "top_cards": [
+        [
+          "CARD_ClockShield",
+          280
+        ],
+        [
+          "CARD_FrostJar",
+          269
+        ],
+        [
+          "CARD_AnvilTemper",
+          239
+        ],
+        [
+          "CARD_BaguaMirror",
+          173
+        ],
+        [
+          "CARD_BloodPactSlash+",
+          168
+        ],
+        [
+          "CARD_JadeRetain",
+          139
+        ],
+        [
+          "CARD_EmberSlash",
+          119
+        ],
+        [
+          "CARD_SwiftBlade",
+          114
+        ],
+        [
+          "CARD_WuXingShift",
+          90
+        ],
+        [
+          "CARD_Superconduct+",
+          82
+        ]
+      ],
+      "element_play_distribution": {
+        "EARTH": 395,
+        "WATER": 345,
+        "WOOD": 618,
+        "METAL": 468,
+        "FIRE": 145,
+        "PACT_GOLD": 90
+      },
+      "wuxing_specialist_breakdown": {}
+    },
+    "aggressive_bot": {
+      "runs": 30,
+      "wins": 9,
+      "clear_rate_10layer": 0.3,
+      "wilson_ci95": [
+        0.1666,
+        0.4788
+      ],
+      "battle_win_rate": 0.8912,
+      "boss_reach_rate": 0.5333,
+      "boss_win_rate_given_reached": 0.5625,
+      "avg_turns": 15.7,
+      "avg_hp_end_all": 22.4,
+      "avg_hp_end_winners": 74.67,
+      "avg_max_hp": 100.1,
+      "avg_dmg_dealt": 1358.6,
+      "avg_dmg_taken": 123.0,
+      "avg_heal": 74.93,
+      "avg_shield_gained": 74.4,
+      "energy_waste_rate": 0.0041,
+      "avg_wuxing_reactions": 18.9,
+      "avg_shop_upgrades": 0.67,
+      "avg_shop_purchases": 0.93,
+      "avg_shop_removes": 0.0,
+      "avg_rest_upgrades": 0.0,
+      "layer_clear_rates": {
+        "1": 1.0,
+        "2": 1.0,
+        "3": 0.9667,
+        "4": 0.8667,
+        "5": 0.8333,
+        "6": 0.7,
+        "7": 0.7,
+        "8": 0.5333,
+        "9": 0.5333,
+        "10": 0.3
+      },
+      "death_layer_distribution": {
+        "3": 1,
+        "4": 3,
+        "5": 1,
+        "6": 4,
+        "8": 5,
+        "10": 7
+      },
+      "top_cards": [
+        [
+          "CARD_AnvilTemper",
+          276
+        ],
+        [
+          "CARD_EmberSlash",
+          226
+        ],
+        [
+          "CARD_BloodPactSlash",
+          205
+        ],
+        [
+          "CARD_Superconduct",
+          134
+        ],
+        [
+          "CARD_SwiftBlade",
+          126
+        ],
+        [
+          "CARD_ShieldSlam",
+          121
+        ],
+        [
+          "CARD_FrostJar",
+          117
+        ],
+        [
+          "CARD_SwordDance",
+          89
+        ],
+        [
+          "CARD_LavaBurst",
+          71
+        ],
+        [
+          "CARD_HellfireBrand",
+          59
+        ]
+      ],
+      "element_play_distribution": {
+        "WOOD": 550,
+        "FIRE": 402,
+        "METAL": 401,
+        "EARTH": 189,
+        "WATER": 161,
+        "PACT_GOLD": 66
+      },
+      "wuxing_specialist_breakdown": {}
+    },
+    "defensive_bot": {
+      "runs": 30,
+      "wins": 27,
+      "clear_rate_10layer": 0.9,
+      "wilson_ci95": [
+        0.7438,
+        0.9654
+      ],
+      "battle_win_rate": 0.9774,
+      "boss_reach_rate": 0.9667,
+      "boss_win_rate_given_reached": 0.931,
+      "avg_turns": 17.23,
+      "avg_hp_end_all": 88.43,
+      "avg_hp_end_winners": 98.26,
+      "avg_max_hp": 107.4,
+      "avg_dmg_dealt": 1352.23,
+      "avg_dmg_taken": 62.37,
+      "avg_heal": 67.67,
+      "avg_shield_gained": 594.33,
+      "energy_waste_rate": 0.0095,
+      "avg_wuxing_reactions": 11.1,
+      "avg_shop_upgrades": 0.07,
+      "avg_shop_purchases": 0.83,
+      "avg_shop_removes": 0.0,
+      "avg_rest_upgrades": 1.97,
+      "layer_clear_rates": {
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0,
+        "8": 0.9667,
+        "9": 0.9667,
+        "10": 0.9
+      },
+      "death_layer_distribution": {
+        "8": 1,
+        "10": 2
+      },
+      "top_cards": [
+        [
+          "CARD_ClockShield",
+          290
+        ],
+        [
+          "CARD_FrostJar",
+          265
+        ],
+        [
+          "CARD_BaguaMirror+",
+          203
+        ],
+        [
+          "CARD_AnvilTemper",
+          169
+        ],
+        [
+          "CARD_WuXingShift",
+          169
+        ],
+        [
+          "CARD_JadeRetain",
+          149
+        ],
+        [
+          "CARD_SwiftBlade",
+          112
+        ],
+        [
+          "CARD_EmberSlash",
+          106
+        ],
+        [
+          "CARD_ShieldSlam",
+          104
+        ],
+        [
+          "CARD_EarthQuake",
+          94
+        ]
+      ],
+      "element_play_distribution": {
+        "EARTH": 640,
+        "WATER": 451,
+        "WOOD": 409,
+        "METAL": 435,
+        "FIRE": 117,
+        "PACT_GOLD": 169
+      },
+      "wuxing_specialist_breakdown": {}
+    },
+    "economy_bot": {
+      "runs": 30,
+      "wins": 30,
+      "clear_rate_10layer": 1.0,
+      "wilson_ci95": [
+        0.8865,
+        1.0
+      ],
+      "battle_win_rate": 1.0,
+      "boss_reach_rate": 1.0,
+      "boss_win_rate_given_reached": 1.0,
+      "avg_turns": 11.57,
+      "avg_hp_end_all": 78.47,
+      "avg_hp_end_winners": 78.47,
+      "avg_max_hp": 95.87,
+      "avg_dmg_dealt": 1370.2,
+      "avg_dmg_taken": 20.03,
+      "avg_heal": 40.17,
+      "avg_shield_gained": 139.57,
+      "energy_waste_rate": 0.0276,
+      "avg_wuxing_reactions": 18.93,
+      "avg_shop_upgrades": 0.03,
+      "avg_shop_purchases": 0.83,
+      "avg_shop_removes": 0.07,
+      "avg_rest_upgrades": 2.17,
+      "layer_clear_rates": {
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0,
+        "8": 1.0,
+        "9": 1.0,
+        "10": 1.0
+      },
+      "death_layer_distribution": {},
+      "top_cards": [
+        [
+          "CARD_EmberSlash",
+          228
+        ],
+        [
+          "CARD_SwiftBlade",
+          220
+        ],
+        [
+          "CARD_AnvilTemper",
+          191
+        ],
+        [
+          "CARD_BloodPactSlash+",
+          186
+        ],
+        [
+          "CARD_FrostJar",
+          157
+        ],
+        [
+          "CARD_WuXingShift",
+          132
+        ],
+        [
+          "CARD_ShieldSlam",
+          96
+        ],
+        [
+          "CARD_Superconduct+",
+          57
+        ],
+        [
+          "CARD_SwordDance",
+          54
+        ],
+        [
+          "CARD_HellfireBrand",
+          54
+        ]
+      ],
+      "element_play_distribution": {
+        "WOOD": 530,
+        "FIRE": 305,
+        "METAL": 422,
+        "WATER": 205,
+        "EARTH": 203,
+        "PACT_GOLD": 132
+      },
+      "wuxing_specialist_breakdown": {}
+    },
+    "element_specialist_bot": {
+      "runs": 30,
+      "wins": 29,
+      "clear_rate_10layer": 0.9667,
+      "wilson_ci95": [
+        0.8333,
+        0.9941
+      ],
+      "battle_win_rate": 0.9925,
+      "boss_reach_rate": 1.0,
+      "boss_win_rate_given_reached": 0.9667,
+      "avg_turns": 11.13,
+      "avg_hp_end_all": 80.57,
+      "avg_hp_end_winners": 83.34,
+      "avg_max_hp": 96.17,
+      "avg_dmg_dealt": 1351.23,
+      "avg_dmg_taken": 37.2,
+      "avg_heal": 45.47,
+      "avg_shield_gained": 167.8,
+      "energy_waste_rate": 0.0147,
+      "avg_wuxing_reactions": 18.13,
+      "avg_shop_upgrades": 0.07,
+      "avg_shop_purchases": 0.8,
+      "avg_shop_removes": 0.0,
+      "avg_rest_upgrades": 2.1,
+      "layer_clear_rates": {
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0,
+        "8": 1.0,
+        "9": 1.0,
+        "10": 0.9667
+      },
+      "death_layer_distribution": {
+        "10": 1
+      },
+      "top_cards": [
+        [
+          "CARD_AnvilTemper",
+          192
+        ],
+        [
+          "CARD_EmberSlash",
+          176
+        ],
+        [
+          "CARD_FrostJar",
+          151
+        ],
+        [
+          "CARD_BloodPactSlash",
+          87
+        ],
+        [
+          "CARD_ShieldSlam",
+          85
+        ],
+        [
+          "CARD_HellfireBrand",
+          83
+        ],
+        [
+          "CARD_SwordDance",
+          73
+        ],
+        [
+          "CARD_SwiftBlade",
+          64
+        ],
+        [
+          "CARD_ClockShield",
+          63
+        ],
+        [
+          "CARD_WuXingShift",
+          59
+        ]
+      ],
+      "element_play_distribution": {
+        "FIRE": 344,
+        "WOOD": 410,
+        "METAL": 275,
+        "WATER": 251,
+        "EARTH": 238,
+        "PACT_GOLD": 59
+      },
+      "wuxing_specialist_breakdown": {
+        "WOOD": {
+          "runs": 6,
+          "wins": 6,
+          "win_rate": 1.0,
+          "wilson_ci95": [
+            0.6097,
+            1.0
+          ]
+        },
+        "FIRE": {
+          "runs": 6,
+          "wins": 6,
+          "win_rate": 1.0,
+          "wilson_ci95": [
+            0.6097,
+            1.0
+          ]
+        },
+        "EARTH": {
+          "runs": 6,
+          "wins": 5,
+          "win_rate": 0.8333,
+          "wilson_ci95": [
+            0.4365,
+            0.9699
+          ]
+        },
+        "METAL": {
+          "runs": 6,
+          "wins": 6,
+          "win_rate": 1.0,
+          "wilson_ci95": [
+            0.6097,
+            1.0
+          ]
+        },
+        "WATER": {
+          "runs": 6,
+          "wins": 6,
+          "win_rate": 1.0,
+          "wilson_ci95": [
+            0.6097,
+            1.0
+          ]
+        }
+      }
+    },
+    "hybrid_build_bot": {
+      "runs": 30,
+      "wins": 30,
+      "clear_rate_10layer": 1.0,
+      "wilson_ci95": [
+        0.8865,
+        1.0
+      ],
+      "battle_win_rate": 1.0,
+      "boss_reach_rate": 1.0,
+      "boss_win_rate_given_reached": 1.0,
+      "avg_turns": 11.1,
+      "avg_hp_end_all": 86.6,
+      "avg_hp_end_winners": 86.6,
+      "avg_max_hp": 95.6,
+      "avg_dmg_dealt": 1369.0,
+      "avg_dmg_taken": 29.73,
+      "avg_heal": 41.23,
+      "avg_shield_gained": 177.87,
+      "energy_waste_rate": 0.0243,
+      "avg_wuxing_reactions": 18.2,
+      "avg_shop_upgrades": 0.07,
+      "avg_shop_purchases": 1.0,
+      "avg_shop_removes": 0.0,
+      "avg_rest_upgrades": 2.17,
+      "layer_clear_rates": {
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0,
+        "8": 1.0,
+        "9": 1.0,
+        "10": 1.0
+      },
+      "death_layer_distribution": {},
+      "top_cards": [
+        [
+          "CARD_AnvilTemper",
+          213
+        ],
+        [
+          "CARD_EmberSlash",
+          185
+        ],
+        [
+          "CARD_FrostJar",
+          168
+        ],
+        [
+          "CARD_BloodPactSlash+",
+          115
+        ],
+        [
+          "CARD_HellfireBrand",
+          90
+        ],
+        [
+          "CARD_Superconduct+",
+          83
+        ],
+        [
+          "CARD_ShieldSlam",
+          76
+        ],
+        [
+          "CARD_ClockShield",
+          73
+        ],
+        [
+          "CARD_SwiftBlade",
+          65
+        ],
+        [
+          "CARD_SwordDance",
+          64
+        ]
+      ],
+      "element_play_distribution": {
+        "FIRE": 335,
+        "WATER": 251,
+        "WOOD": 408,
+        "METAL": 318,
+        "EARTH": 233,
+        "PACT_GOLD": 58
+      },
+      "wuxing_specialist_breakdown": {}
+    },
+    "expert_bot": {
+      "runs": 30,
+      "wins": 30,
+      "clear_rate_10layer": 1.0,
+      "wilson_ci95": [
+        0.8865,
+        1.0
+      ],
+      "battle_win_rate": 1.0,
+      "boss_reach_rate": 1.0,
+      "boss_win_rate_given_reached": 1.0,
+      "avg_turns": 11.13,
+      "avg_hp_end_all": 84.37,
+      "avg_hp_end_winners": 84.37,
+      "avg_max_hp": 95.97,
+      "avg_dmg_dealt": 1365.33,
+      "avg_dmg_taken": 23.1,
+      "avg_heal": 37.73,
+      "avg_shield_gained": 160.8,
+      "energy_waste_rate": 0.0129,
+      "avg_wuxing_reactions": 18.5,
+      "avg_shop_upgrades": 0.07,
+      "avg_shop_purchases": 0.83,
+      "avg_shop_removes": 0.0,
+      "avg_rest_upgrades": 2.27,
+      "layer_clear_rates": {
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0,
+        "8": 1.0,
+        "9": 1.0,
+        "10": 1.0
+      },
+      "death_layer_distribution": {},
+      "top_cards": [
+        [
+          "CARD_EmberSlash",
+          199
+        ],
+        [
+          "CARD_SwiftBlade",
+          194
+        ],
+        [
+          "CARD_AnvilTemper",
+          173
+        ],
+        [
+          "CARD_FrostJar",
+          167
+        ],
+        [
+          "CARD_BloodPactSlash+",
+          132
+        ],
+        [
+          "CARD_ShieldSlam",
+          91
+        ],
+        [
+          "CARD_WuXingShift",
+          84
+        ],
+        [
+          "CARD_SwordDance",
+          73
+        ],
+        [
+          "CARD_ClockShield",
+          65
+        ],
+        [
+          "CARD_HellfireBrand",
+          59
+        ]
+      ],
+      "element_play_distribution": {
+        "FIRE": 295,
+        "WATER": 214,
+        "WOOD": 426,
+        "METAL": 405,
+        "EARTH": 216,
+        "PACT_GOLD": 84
+      },
+      "wuxing_specialist_breakdown": {}
+    }
+  },
+  "raw_outcomes": {
+    "random_bot": [
+      {
+        "seed": 2026100,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 4,
+        "hp": 0,
+        "max_hp": 84,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026101,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 100,
+        "turns": 16,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026102,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 6,
+        "hp": 0,
+        "max_hp": 101,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026103,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 92,
+        "turns": 24,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026104,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 115,
+        "turns": 25,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026105,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 6,
+        "hp": 0,
+        "max_hp": 97,
+        "turns": 5,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026106,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 62,
+        "max_hp": 92,
+        "turns": 16,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026107,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 4,
+        "hp": 0,
+        "max_hp": 96,
+        "turns": 7,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026108,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 3,
+        "hp": 0,
+        "max_hp": 82,
+        "turns": 7,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026109,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 6,
+        "hp": 0,
+        "max_hp": 84,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026110,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 3,
+        "hp": 0,
+        "max_hp": 96,
+        "turns": 17,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026111,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 86,
+        "turns": 7,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026112,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 4,
+        "hp": 0,
+        "max_hp": 84,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026113,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 100,
+        "turns": 16,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026114,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 101,
+        "turns": 7,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026115,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 98,
+        "turns": 17,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026116,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 2,
+        "hp": 0,
+        "max_hp": 96,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026117,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 90,
+        "turns": 18,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026118,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 6,
+        "hp": 0,
+        "max_hp": 103,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026119,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 2,
+        "hp": 0,
+        "max_hp": 96,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026120,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 86,
+        "turns": 10,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026121,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 44,
+        "max_hp": 92,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026122,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 4,
+        "hp": 0,
+        "max_hp": 100,
+        "turns": 17,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026123,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 6,
+        "hp": 0,
+        "max_hp": 82,
+        "turns": 7,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026124,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 107,
+        "turns": 16,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026125,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 100,
+        "turns": 20,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026126,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 6,
+        "hp": 0,
+        "max_hp": 82,
+        "turns": 5,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026127,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 88,
+        "turns": 7,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026128,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 4,
+        "hp": 0,
+        "max_hp": 100,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026129,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 90,
+        "turns": 17,
+        "shop_upgrades": 1
+      }
+    ],
+    "basic_bot": [
+      {
+        "seed": 2026100,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 96,
+        "max_hp": 96,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026101,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 102,
+        "max_hp": 104,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026102,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 94,
+        "max_hp": 94,
+        "turns": 15,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026103,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026104,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 104,
+        "turns": 24,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026105,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026106,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 16,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026107,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 96,
+        "max_hp": 104,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026108,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 78,
+        "max_hp": 90,
+        "turns": 7,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026109,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026110,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 18,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026111,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026112,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026113,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 18,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026114,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 52,
+        "max_hp": 90,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026115,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 96,
+        "max_hp": 96,
+        "turns": 21,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026116,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 100,
+        "turns": 19,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026117,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 63,
+        "max_hp": 90,
+        "turns": 17,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026118,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 89,
+        "max_hp": 96,
+        "turns": 18,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026119,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026120,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 88,
+        "max_hp": 90,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026121,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026122,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 15,
+        "max_hp": 104,
+        "turns": 18,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026123,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026124,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 54,
+        "max_hp": 92,
+        "turns": 16,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026125,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 97,
+        "max_hp": 119,
+        "turns": 28,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026126,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 72,
+        "max_hp": 90,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026127,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 64,
+        "max_hp": 92,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026128,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 102,
+        "max_hp": 104,
+        "turns": 17,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026129,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 4,
+        "max_hp": 90,
+        "turns": 17,
+        "shop_upgrades": 1
+      }
+    ],
+    "aggressive_bot": [
+      {
+        "seed": 2026100,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 92,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026101,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 114,
+        "turns": 19,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026102,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 60,
+        "max_hp": 109,
+        "turns": 15,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026103,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 6,
+        "hp": 0,
+        "max_hp": 92,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026104,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 66,
+        "max_hp": 108,
+        "turns": 21,
+        "shop_upgrades": 2
+      },
+      {
+        "seed": 2026105,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 3,
+        "hp": 0,
+        "max_hp": 82,
+        "turns": 6,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026106,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 46,
+        "max_hp": 96,
+        "turns": 20,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026107,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 11,
+        "max_hp": 108,
+        "turns": 21,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026108,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 4,
+        "hp": 0,
+        "max_hp": 86,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026109,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 67,
+        "max_hp": 108,
+        "turns": 14,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026110,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 108,
+        "max_hp": 108,
+        "turns": 27,
+        "shop_upgrades": 2
+      },
+      {
+        "seed": 2026111,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 4,
+        "hp": 0,
+        "max_hp": 86,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026112,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 102,
+        "turns": 19,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026113,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 120,
+        "max_hp": 120,
+        "turns": 19,
+        "shop_upgrades": 2
+      },
+      {
+        "seed": 2026114,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 6,
+        "hp": 0,
+        "max_hp": 90,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026115,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 92,
+        "turns": 10,
+        "shop_upgrades": 2
+      },
+      {
+        "seed": 2026116,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 114,
+        "turns": 21,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026117,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 90,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026118,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 102,
+        "max_hp": 102,
+        "turns": 13,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026119,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 108,
+        "turns": 22,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026120,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 105,
+        "turns": 18,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026121,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 104,
+        "turns": 20,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026122,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 4,
+        "hp": 0,
+        "max_hp": 100,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026123,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 90,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026124,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 102,
+        "turns": 25,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026125,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 108,
+        "turns": 24,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026126,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 90,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026127,
+        "arch": 0,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 6,
+        "hp": 0,
+        "max_hp": 92,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026128,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 6,
+        "hp": 0,
+        "max_hp": 104,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026129,
+        "arch": 2,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 5,
+        "hp": 0,
+        "max_hp": 101,
+        "turns": 11,
+        "shop_upgrades": 0
+      }
+    ],
+    "defensive_bot": [
+      {
+        "seed": 2026100,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 96,
+        "max_hp": 96,
+        "turns": 21,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026101,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 119,
+        "turns": 19,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026102,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 94,
+        "max_hp": 94,
+        "turns": 21,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026103,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 77,
+        "max_hp": 107,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026104,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 119,
+        "max_hp": 119,
+        "turns": 28,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026105,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 53,
+        "max_hp": 105,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026106,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 21,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026107,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 100,
+        "max_hp": 139,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026108,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 105,
+        "max_hp": 105,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026109,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 18,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026110,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 70,
+        "max_hp": 119,
+        "turns": 26,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026111,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 105,
+        "max_hp": 105,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026112,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 107,
+        "max_hp": 107,
+        "turns": 18,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026113,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 119,
+        "max_hp": 119,
+        "turns": 22,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026114,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 105,
+        "max_hp": 105,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026115,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 111,
+        "max_hp": 111,
+        "turns": 21,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026116,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 91,
+        "max_hp": 104,
+        "turns": 24,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026117,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 76,
+        "max_hp": 105,
+        "turns": 20,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026118,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 96,
+        "max_hp": 96,
+        "turns": 21,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026119,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 119,
+        "max_hp": 119,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026120,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 97,
+        "max_hp": 105,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026121,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 107,
+        "turns": 17,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026122,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 104,
+        "turns": 25,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026123,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 105,
+        "max_hp": 105,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026124,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 107,
+        "max_hp": 107,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026125,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 111,
+        "max_hp": 119,
+        "turns": 22,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026126,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 105,
+        "max_hp": 105,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026127,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026128,
+        "arch": 1,
+        "focus_element": null,
+        "victory": false,
+        "final_layer": 8,
+        "hp": 0,
+        "max_hp": 115,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026129,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 105,
+        "max_hp": 105,
+        "turns": 12,
+        "shop_upgrades": 1
+      }
+    ],
+    "economy_bot": [
+      {
+        "seed": 2026100,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 69,
+        "max_hp": 96,
+        "turns": 16,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026101,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026102,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 68,
+        "max_hp": 94,
+        "turns": 9,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026103,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026104,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 76,
+        "max_hp": 104,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026105,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 44,
+        "max_hp": 90,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026106,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 7,
+        "max_hp": 92,
+        "turns": 18,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026107,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026108,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026109,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 63,
+        "max_hp": 92,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026110,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 89,
+        "max_hp": 104,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026111,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026112,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 74,
+        "max_hp": 92,
+        "turns": 7,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026113,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 98,
+        "max_hp": 104,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026114,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 69,
+        "max_hp": 90,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026115,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 86,
+        "max_hp": 96,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026116,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 50,
+        "max_hp": 104,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026117,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026118,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 53,
+        "max_hp": 96,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026119,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026120,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 55,
+        "max_hp": 90,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026121,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026122,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 102,
+        "max_hp": 104,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026123,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 50,
+        "max_hp": 90,
+        "turns": 7,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026124,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026125,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 102,
+        "max_hp": 104,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026126,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 55,
+        "max_hp": 90,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026127,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026128,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026129,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 14,
+        "shop_upgrades": 0
+      }
+    ],
+    "element_specialist_bot": [
+      {
+        "seed": 2026100,
+        "arch": 0,
+        "focus_element": "WOOD",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 80,
+        "max_hp": 92,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026101,
+        "arch": 1,
+        "focus_element": "FIRE",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026102,
+        "arch": 2,
+        "focus_element": "EARTH",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 83,
+        "max_hp": 94,
+        "turns": 11,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026103,
+        "arch": 0,
+        "focus_element": "METAL",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 84,
+        "max_hp": 92,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026104,
+        "arch": 1,
+        "focus_element": "WATER",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 18,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026105,
+        "arch": 2,
+        "focus_element": "WOOD",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026106,
+        "arch": 0,
+        "focus_element": "FIRE",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 57,
+        "max_hp": 92,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026107,
+        "arch": 1,
+        "focus_element": "EARTH",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 16,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026108,
+        "arch": 2,
+        "focus_element": "METAL",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 76,
+        "max_hp": 90,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026109,
+        "arch": 0,
+        "focus_element": "WATER",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 98,
+        "max_hp": 98,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026110,
+        "arch": 1,
+        "focus_element": "WOOD",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026111,
+        "arch": 2,
+        "focus_element": "FIRE",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 82,
+        "max_hp": 90,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026112,
+        "arch": 0,
+        "focus_element": "EARTH",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026113,
+        "arch": 1,
+        "focus_element": "METAL",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 86,
+        "max_hp": 104,
+        "turns": 16,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026114,
+        "arch": 2,
+        "focus_element": "WATER",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026115,
+        "arch": 0,
+        "focus_element": "WOOD",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 25,
+        "max_hp": 107,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026116,
+        "arch": 1,
+        "focus_element": "FIRE",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026117,
+        "arch": 2,
+        "focus_element": "EARTH",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 46,
+        "max_hp": 90,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026118,
+        "arch": 0,
+        "focus_element": "METAL",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 54,
+        "max_hp": 92,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026119,
+        "arch": 1,
+        "focus_element": "WATER",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026120,
+        "arch": 2,
+        "focus_element": "WOOD",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 57,
+        "max_hp": 90,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026121,
+        "arch": 0,
+        "focus_element": "FIRE",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 69,
+        "max_hp": 92,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026122,
+        "arch": 1,
+        "focus_element": "EARTH",
+        "victory": false,
+        "final_layer": 10,
+        "hp": 0,
+        "max_hp": 104,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026123,
+        "arch": 2,
+        "focus_element": "METAL",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 88,
+        "max_hp": 90,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026124,
+        "arch": 0,
+        "focus_element": "WATER",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026125,
+        "arch": 1,
+        "focus_element": "WOOD",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 96,
+        "max_hp": 104,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026126,
+        "arch": 2,
+        "focus_element": "FIRE",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026127,
+        "arch": 0,
+        "focus_element": "EARTH",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026128,
+        "arch": 1,
+        "focus_element": "METAL",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 76,
+        "max_hp": 104,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026129,
+        "arch": 2,
+        "focus_element": "WATER",
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 12,
+        "shop_upgrades": 1
+      }
+    ],
+    "hybrid_build_bot": [
+      {
+        "seed": 2026100,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 49,
+        "max_hp": 92,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026101,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 57,
+        "max_hp": 104,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026102,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 94,
+        "max_hp": 94,
+        "turns": 12,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026103,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 61,
+        "max_hp": 92,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026104,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026105,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026106,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 75,
+        "max_hp": 92,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026107,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026108,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 72,
+        "max_hp": 90,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026109,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026110,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026111,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026112,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026113,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 67,
+        "max_hp": 104,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026114,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 78,
+        "max_hp": 90,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026115,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 96,
+        "max_hp": 96,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026116,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 97,
+        "max_hp": 104,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026117,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026118,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 58,
+        "max_hp": 92,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026119,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026120,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 84,
+        "max_hp": 90,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026121,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 89,
+        "max_hp": 92,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026122,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026123,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026124,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026125,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026126,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 84,
+        "max_hp": 90,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026127,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 83,
+        "max_hp": 92,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026128,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026129,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 12,
+        "shop_upgrades": 1
+      }
+    ],
+    "expert_bot": [
+      {
+        "seed": 2026100,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 82,
+        "max_hp": 92,
+        "turns": 15,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026101,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 88,
+        "max_hp": 104,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026102,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 75,
+        "max_hp": 94,
+        "turns": 10,
+        "shop_upgrades": 1
+      },
+      {
+        "seed": 2026103,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026104,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 70,
+        "max_hp": 119,
+        "turns": 16,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026105,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 88,
+        "max_hp": 90,
+        "turns": 7,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026106,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026107,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026108,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 82,
+        "max_hp": 90,
+        "turns": 8,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026109,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026110,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026111,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 7,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026112,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 78,
+        "max_hp": 92,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026113,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 87,
+        "max_hp": 104,
+        "turns": 14,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026114,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026115,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 76,
+        "max_hp": 92,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026116,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026117,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 87,
+        "max_hp": 90,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026118,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 68,
+        "max_hp": 92,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026119,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 104,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026120,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 77,
+        "max_hp": 90,
+        "turns": 11,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026121,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 10,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026122,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 21,
+        "max_hp": 104,
+        "turns": 18,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026123,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 51,
+        "max_hp": 90,
+        "turns": 6,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026124,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 92,
+        "max_hp": 92,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026125,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 98,
+        "max_hp": 104,
+        "turns": 13,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026126,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 80,
+        "max_hp": 90,
+        "turns": 9,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026127,
+        "arch": 0,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 85,
+        "max_hp": 92,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026128,
+        "arch": 1,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 104,
+        "max_hp": 104,
+        "turns": 12,
+        "shop_upgrades": 0
+      },
+      {
+        "seed": 2026129,
+        "arch": 2,
+        "focus_element": null,
+        "victory": true,
+        "final_layer": 10,
+        "hp": 90,
+        "max_hp": 90,
+        "turns": 13,
+        "shop_upgrades": 1
+      }
+    ]
+  }
+}

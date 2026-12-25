@@ -1,0 +1,49 @@
+{
+  "captured_at_utc": "2026-12-25T03:23:48.939080+00:00",
+  "branch": "feat/95plus-unified-balance-loop",
+  "head": "8e0e0442e28725773ae5ec563b5f4191e8b22caf",
+  "origin_main": "8e0e0442e28725773ae5ec563b5f4191e8b22caf",
+  "diff_stat": "AGENTS.md                                          |  10 +-\n README.md                                          |  11 +-\n apps/forge_harness/__init__.py                     |  73 ++-\n apps/forge_harness/hitl_gates.py                   | 578 +++++++++++++++++++--\n apps/forge_harness/isolation.py                    | 314 ++++++++++-\n apps/forge_harness/model_router.py                 | 143 ++++-\n .../visual_regression_gate_last_run.json           |   2 +-\n artifacts/phase15/content_agent_ledger.json        |   2 +-\n artifacts/phase_d7/repo_release_audit.json         |   6 +-\n artifacts/phase_d7/repo_release_audit.md           |   2 +-\n artifacts/phase_d8/github_push_audit.json          |   8 +-\n artifacts/phase_d8/github_push_audit.md            |   4 +-\n tests/test_phase14_baseline_protection.py          |   4 +-\n tests/test_phase15_product_quality.py              |   5 +-\n 14 files changed, 1070 insertions(+), 92 deletions(-)",
+  "status_lines": [
+    "M AGENTS.md",
+    " M README.md",
+    " M apps/forge_harness/__init__.py",
+    " M apps/forge_harness/hitl_gates.py",
+    " M apps/forge_harness/isolation.py",
+    " M apps/forge_harness/model_router.py",
+    " M artifacts/phase14/visual_baseline/visual_regression_gate_last_run.json",
+    " M artifacts/phase15/content_agent_ledger.json",
+    " M artifacts/phase_d7/repo_release_audit.json",
+    " M artifacts/phase_d7/repo_release_audit.md",
+    " M artifacts/phase_d8/github_push_audit.json",
+    " M artifacts/phase_d8/github_push_audit.md",
+    " M tests/test_phase14_baseline_protection.py",
+    " M tests/test_phase15_product_quality.py",
+    "?? apps/forge_harness/state_store.py",
+    "?? apps/forge_harness/unified_balance_loop.py",
+    "?? artifacts/phase6_7_verification/",
+    "?? artifacts/phase_d9_unified_loop/",
+    "?? artifacts/phase_final_sprint/",
+    "?? docs/red_team_audit/",
+    "?? docs/reliability_remediation/",
+    "?? docs/upgrade_95plus/",
+    "?? scripts/run_unified_balance_loop.py",
+    "?? scripts/verify_ue5_release_runtime.py",
+    "?? tests/test_95plus_unified_balance_loop.py",
+    "?? tests/test_phase2_budget_governance.py",
+    "?? tests/test_phase3_to_5_reliability_hardening.py",
+    "?? tests/test_phase6_to_7_ue5_truth_and_crn.py",
+    "?? tests/test_reliability_remediation_p0_p1.py"
+  ],
+  "historical_reports_drifted": [],
+  "protected_assets_drifted": [
+    {
+      "path": "apps/forge_harness/isolation.py",
+      "source": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md (watched; authorized for Batch 1 RT-05)"
+    },
+    {
+      "path": "artifacts/phase14/visual_baseline/visual_regression_gate_last_run.json",
+      "source": "PHASE_2_GIT_AND_ASSET_INTEGRITY.md (historical side-effect #1)"
+    }
+  ]
+}

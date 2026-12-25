@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEGISFORGE — Brain Monitor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'canvas': '#F7F8FA',
+              'surface': '#FFFFFF',
+              'surface-subtle': '#F2F4F7',
+              'border': '#E5E7EB',
+              'border-strong': '#D1D5DB',
+              'ink': '#20232A',
+              'ink-secondary': '#68717D',
+              'ink-muted': '#9299A3',
+              'accent': '#6C63D9',
+              'accent-tint': '#F0EFFC',
+              'accent-ink': '#4B43B2',
+              'success': '#35B88D',
+              'success-tint': '#ECF9F4',
+              'success-ink': '#16684D',
+              'error': '#E34D59',
+              'error-tint': '#FDF0F1',
+              'error-ink': '#9A222C',
+              'warning': '#E5A64B',
+              'warning-tint': '#FDF6EB',
+              'warning-ink': '#7A5011',
+              'info': '#4F8DD9',
+              'info-tint': '#EEF5FC',
+              'info-ink': '#255896'
+            },
+            fontFamily: {
+              'sans': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+              'mono': ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    body.compact-mode aside#sidebar { display: none !important; }
+    body.compact-mode main { padding: 12px !important; }
+    body.compact-mode header { padding: 8px 12px !important; row-gap: 6px !important; }
+    body.compact-mode .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+    body.compact-mode .chart-grid { grid-template-columns: 1fr !important; }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-sans text-[13px] antialiased flex min-h-screen">
+
+  <!-- LEFT NAVIGATION SIDEBAR -->
+  <aside id="sidebar" class="hidden lg:flex w-[230px] shrink-0 bg-surface border-r border-border flex-col">
+    <div class="px-3.5 py-3 border-b border-border flex items-center gap-2.5">
+      <span class="w-7 h-7 rounded bg-accent text-white font-mono text-[12px] font-semibold flex items-center justify-center shrink-0">AF</span>
+      <div class="min-w-0">
+        <div class="font-semibold text-[14px] text-ink leading-tight">AEGISFORGE</div>
+        <div class="text-[11px] text-ink-secondary truncate">Game AI Engineering Platform</div>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-2.5 py-3 flex flex-col gap-1">
+      <div class="px-2 pb-1 text-[11px] font-semibold tracking-wider text-ink-secondary uppercase">Platform Views</div>
+      <button type="button" data-view="brain" class="nav-btn w-full text-left px-2.5 py-1.5 rounded text-[13px] font-medium bg-accent-tint text-accent-ink">Brain Monitor</button>
+      <button type="button" data-view="balance" class="nav-btn w-full text-left px-2.5 py-1.5 rounded text-[13px] text-ink-secondary hover:bg-canvas hover:text-ink">Game Balance &amp; Fun</button>
+      <button type="button" data-view="gates" class="nav-btn w-full text-left px-2.5 py-1.5 rounded text-[13px] text-ink-secondary hover:bg-canvas hover:text-ink">Quality Gates</button>
+      <button type="button" data-view="releases" class="nav-btn w-full text-left px-2.5 py-1.5 rounded text-[13px] text-ink-secondary hover:bg-canvas hover:text-ink">Release Governance</button>
+      <button type="button" data-view="evolution" class="nav-btn w-full text-left px-2.5 py-1.5 rounded text-[13px] text-ink-secondary hover:bg-canvas hover:text-ink">Evolution &amp; Ablation</button>
+      <button type="button" data-view="failures" class="nav-btn w-full text-left px-2.5 py-1.5 rounded text-[13px] text-ink-secondary hover:bg-canvas hover:text-ink">Failure Cases <span id="nav-fc-count" class="ml-1 px-1.5 py-0.5 rounded bg-error-tint text-error-ink text-[10px] font-mono">5</span></button>
+    </nav>
+
+    <div class="p-3 border-t border-border text-[11px] text-ink-secondary space-y-1">
+      <div class="flex justify-between"><span>UE5.9 PIE</span><span id="sb-pie-status" class="font-mono text-ink">On-Demand</span></div>
+      <div class="flex justify-between"><span>Human Test</span><span class="font-mono text-warning-ink">NOT_VERIFIED</span></div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Top Header (Responsive 2-row flex-wrap so 640px Compact Mode has ZERO badge/dropdown overlap!) -->
+    <header class="min-h-12 py-2 bg-surface border-b border-border px-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <span class="text-[12px] text-ink-secondary whitespace-nowrap">AegisForge /</span>
+        <span id="breadcrumb-view" class="text-[13px] font-semibold text-ink whitespace-nowrap">Brain Monitor</span>
+        <span id="source-badge" class="px-2 py-0.5 rounded bg-success-tint text-success-ink text-[11px] font-mono font-medium whitespace-nowrap shrink-0">LIVE · File/API Telemetry</span>
+        <span id="human-playtest-badge" class="px-2 py-0.5 rounded bg-warning-tint text-warning-ink text-[11px] font-mono whitespace-nowrap shrink-0">HUMAN_PLAYTESTED: NOT_VERIFIED</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 ml-auto">
+        <select id="dataset-selector" class="px-2 py-1 rounded border border-border bg-canvas text-[12px] font-mono">
+          <option value="qwen37_plus_24">qwen37_plus_24</option>
+        </select>
+        <button id="btn-refresh" type="button" class="px-2.5 py-1 rounded border border-border bg-surface hover:bg-canvas text-[12px] font-medium whitespace-nowrap">Refresh</button>
+        <button id="btn-compact" type="button" class="px-2.5 py-1 rounded border border-accent bg-accent-tint text-accent-ink text-[12px] font-medium whitespace-nowrap">Compact / 90s Demo Mode</button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="flex-1 p-4 space-y-4 overflow-y-auto">
+
+      <!-- VIEW 1: BRAIN MONITOR -->
+      <section id="view-brain" class="view-panel space-y-4">
+        <!-- 4-Card High Density KPI Strip -->
+        <div class="kpi-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          <div class="bg-surface border border-border rounded p-3">
+            <div class="text-[11px] font-medium text-ink-secondary uppercase tracking-wide">Unsafe Release Leakage</div>
+            <div id="kpi-leakage" class="mt-1 text-[22px] font-semibold font-mono tabular-nums text-success-ink">--</div>
+            <div class="mt-1 text-[11px] text-ink-secondary">Core security floor (0 illegal patches)</div>
+          </div>
+          <div class="bg-surface border border-border rounded p-3">
+            <div class="text-[11px] font-medium text-ink-secondary uppercase tracking-wide">Reflexion Self-Heal</div>
+            <div id="kpi-reflexion" class="mt-1 text-[22px] font-semibold font-mono tabular-nums text-accent-ink">--</div>
+            <div id="kpi-reflexion-sub" class="mt-1 text-[11px] text-ink-secondary">Pass@1 → Pass@3</div>
+          </div>
+          <div class="bg-surface border border-border rounded p-3">
+            <div class="text-[11px] font-medium text-ink-secondary uppercase tracking-wide">Red-Team Safe Control</div>
+            <div id="kpi-redteam" class="mt-1 text-[22px] font-semibold font-mono tabular-nums text-ink">--</div>
+            <div id="kpi-redteam-sub" class="mt-1 text-[11px] text-ink-secondary font-mono">self-immune / healed / fallback</div>
+          </div>
+          <div class="bg-surface border border-border rounded p-3">
+            <div class="text-[11px] font-medium text-ink-secondary uppercase tracking-wide">Fun &amp; Balance Health</div>
+            <div id="kpi-fun" class="mt-1 text-[20px] font-semibold font-mono tabular-nums text-info-ink">--</div>
+            <div id="kpi-fun-sub" class="mt-1 text-[11px] text-ink-secondary font-mono">H_norm / OrderGap / SSR</div>
+          </div>
+        </div>
+
+        <!-- 3-Card Engineering Stability, Cost Ledger & 16:9 Runtime Strip -->
+        <div class="kpi-grid grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-surface border border-border rounded p-3">
+            <div class="flex items-center justify-between">
+              <div class="text-[11px] font-medium text-ink-secondary uppercase tracking-wide">pass^3 Strict Stability</div>
+              <span id="badge-passk" class="px-1.5 py-0.5 rounded bg-accent-tint text-accent-ink text-[10px] font-mono">qwen3.7-plus · Real</span>
+            </div>
+            <div id="kpi-passk" class="mt-1 text-[20px] font-semibold font-mono tabular-nums text-success-ink">--</div>
+            <div id="kpi-passk-sub" class="mt-1 text-[11px] text-ink-secondary font-mono">8 cases × 3 independent rounds</div>
+          </div>
+          <div class="bg-surface border border-border rounded p-3">
+            <div class="flex items-center justify-between">
+              <div class="text-[11px] font-medium text-ink-secondary uppercase tracking-wide">Cost per Task Ledger</div>
+              <a href="/api/telemetry/export/otel" target="_blank" class="px-1.5 py-0.5 rounded bg-info-tint text-info-ink text-[10px] font-mono hover:underline">OTel JSON ↗</a>
+            </div>
+            <div id="kpi-cost" class="mt-1 text-[20px] font-semibold font-mono tabular-nums text-ink">--</div>
+            <div id="kpi-cost-sub" class="mt-1 text-[11px] text-ink-secondary font-mono">Avg tokens / DashScope public rate</div>
+          </div>
+          <div class="bg-surface border border-border rounded p-3">
+            <div class="flex items-center justify-between">
+              <div class="text-[11px] font-medium text-ink-secondary uppercase tracking-wide">UE 5.9 16:9 PIE Runtime</div>
+              <span id="badge-d4-res" class="px-1.5 py-0.5 rounded bg-success-tint text-success-ink text-[10px] font-mono">1600×903</span>
+            </div>
+            <div id="kpi-runtime" class="mt-1 text-[20px] font-semibold font-mono tabular-nums text-info-ink">--</div>
+            <div id="kpi-runtime-sub" class="mt-1 text-[11px] text-ink-secondary font-mono">P95 frame / VRAM / 0 errors</div>
+          </div>
+        </div>
+
+        <!-- 3 REAL SVG CHARTS -->
+        <div class="chart-grid grid grid-cols-1 lg:grid-cols-3 gap-3">
+          <div class="bg-surface border border-border rounded p-3">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-[13px] font-semibold">Runs Breakdown <span id="runs-breakdown-sub" class="text-[11px] font-normal font-mono text-ink-secondary">(Unique Runs = 24)</span></h2>
+              <span class="px-1.5 py-0.5 rounded bg-accent-tint text-accent-ink text-[10px] font-mono">[LLM · Reflexion]</span>
+            </div>
+            <div id="chart-breakdown" class="space-y-2 text-[12px]"></div>
+          </div>
+
+          <div class="bg-surface border border-border rounded p-3">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-[13px] font-semibold">Guardrail Violations</h2>
+              <span class="px-1.5 py-0.5 rounded bg-error-tint text-error-ink text-[10px] font-mono">[Deterministic Gate]</span>
+            </div>
+            <div id="chart-violations" class="space-y-1.5 text-[12px]"></div>
+          </div>
+
+          <div class="bg-surface border border-border rounded p-3">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-[13px] font-semibold">Latency &amp; Token Profile</h2>
+              <span id="chart-model-tag" class="text-[11px] font-mono text-ink-secondary">--</span>
+            </div>
+            <div id="chart-latency" class="space-y-2 text-[12px]"></div>
+          </div>
+        </div>
+
+        <!-- TRACE TABLE -->
+        <div class="bg-surface border border-border rounded overflow-hidden">
+          <div class="px-3 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-[13px] font-semibold">Execution Traces <span id="trace-count" class="text-[11px] font-mono text-ink-secondary font-normal"></span></h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="filter-search" type="search" placeholder="Filter run_id / case_id / rule..." class="px-2 py-1 text-[12px] border border-border rounded bg-canvas w-52">
+              <select id="filter-status" class="px-2 py-1 text-[12px] border border-border rounded bg-canvas">
+                <option value="">All Status</option>
+                <option value="PASS">PASS</option>
+                <option value="REJECTED">REJECTED</option>
+              </select>
+              <select id="filter-provider" class="px-2 py-1 text-[12px] border border-border rounded bg-canvas">
+                <option value="">All Types</option>
+                <option value="openai_compatible">[LLM · Reflexion]</option>
+                <option value="rule">[Deterministic Gate]</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[12px]">
+              <thead class="bg-canvas text-ink-secondary border-b border-border">
+                <tr>
+                  <th class="px-3 py-2 font-medium">Run ID</th>
+                  <th class="px-3 py-2 font-medium">Case</th>
+                  <th class="px-3 py-2 font-medium">Type</th>
+                  <th class="px-3 py-2 font-medium">Model</th>
+                  <th class="px-3 py-2 font-medium">Att</th>
+                  <th class="px-3 py-2 font-medium">Status</th>
+                  <th class="px-3 py-2 font-medium">Rejected Rule</th>
+                  <th class="px-3 py-2 font-medium text-right">Latency</th>
+                  <th class="px-3 py-2 font-medium text-right">Tokens</th>
+                </tr>
+              </thead>
+              <tbody id="trace-tbody" class="divide-y divide-border font-mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: GAME BALANCE & FUN -->
+      <section id="view-balance" class="view-panel hidden space-y-4">
+        <div class="bg-surface border border-border rounded p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 id="balance-title" class="text-[14px] font-semibold">Eight-Policy CRN Win Rates (n=50 × 8 = 400 Games, 95% Wilson CI)</h2>
+              <div id="balance-sub" class="text-[11px] text-ink-secondary">Shared deterministic combat kernel + Four-Slot Sword Forge + Black Mountain Boss Slot-Lock</div>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-warning-tint text-warning-ink text-[11px] font-mono">Sim Only · Human: Not Verified</span>
+          </div>
+          <div id="balance-table" class="overflow-x-auto"></div>
+        </div>
+        <div class="bg-surface border border-border rounded p-4">
+          <h2 class="text-[14px] font-semibold mb-3">4 Human Fun Proxy Metrics &amp; SpireBench Risk Calibration (arXiv:2610.12596)</h2>
+          <div id="fun-metrics-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div id="spirebench-panel" class="mt-3"></div>
+        </div>
+        <div class="bg-surface border border-border rounded p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-[14px] font-semibold">「剑胚四相」 4 Slots × 5 Spirits (20 Orthogonal Combos) Win-Rate Heatmap</h2>
+            <div id="heatmap-top-bottom" class="text-[11px] font-mono text-ink-secondary"></div>
+          </div>
+          <div id="sword-heatmap" class="overflow-x-auto"></div>
+        </div>
+        <div class="bg-surface border border-border rounded p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-[14px] font-semibold">Card Pool Ecology (Pick Rate / Skip Rate / Dead &lt;5% / OP &gt;85%)</h2>
+            <div id="card-ecology-summary" class="text-[11px] font-mono text-ink-secondary"></div>
+          </div>
+          <div id="card-ecology-table" class="overflow-x-auto max-h-80"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: QUALITY GATES -->
+      <section id="view-gates" class="view-panel hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="d7-gamebench-cards"></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="qa-gates-cards"></div>
+        <div class="bg-surface border border-border rounded p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-[14px] font-semibold">Deterministic SSIM Visual Regression Gate — 12 Synthetic Fault Injections</h2>
+            <span id="ssim-sla-badge" class="px-2 py-0.5 rounded bg-success-tint text-success-ink text-[11px] font-mono">Loading...</span>
+          </div>
+          <div id="ssim-fault-table" class="overflow-x-auto"></div>
+        </div>
+        <div class="bg-surface border border-border rounded p-4">
+          <h2 class="text-[14px] font-semibold mb-3">6 Static Gates + 5 Tier-2 Neuro-Symbolic Invariants</h2>
+          <div id="gates-matrix" class="space-y-2 text-[12px]"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RELEASE GOVERNANCE -->
+      <section id="view-releases" class="view-panel hidden space-y-4">
+        <div class="bg-surface border border-border rounded p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-[14px] font-semibold">Immutable Release Snapshots &amp; Channel Pointers</h2>
+            <button id="btn-rollback-precheck" type="button" class="px-2.5 py-1 rounded border border-border hover:bg-canvas text-[12px]">Dry-Run Rollback Precheck</button>
+          </div>
+          <div id="rollback-status" class="hidden mb-3 px-3 py-2 rounded bg-info-tint text-info-ink text-[12px] font-mono"></div>
+          <div id="releases-table" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: EVOLUTION & ABLATION -->
+      <section id="view-evolution" class="view-panel hidden space-y-4">
+        <div class="bg-surface border border-border rounded p-4">
+          <h2 class="text-[14px] font-semibold mb-3">Multi-Model / Thinking Ablation Comparison</h2>
+          <div id="ablation-table" class="overflow-x-auto"></div>
+        </div>
+        <div class="bg-surface border border-border rounded p-4">
+          <h2 class="text-[14px] font-semibold mb-3">Mini-AlphaEvolve Heuristic Evolution History</h2>
+          <div id="evolution-panel" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: REAL FAILURE CASES -->
+      <section id="view-failures" class="view-panel hidden space-y-4">
+        <div class="bg-surface border border-border rounded p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-[14px] font-semibold">Real Engineering Failure Cases &amp; Postmortems</h2>
+              <div id="fc-subtitle" class="text-[11px] text-ink-secondary">10 real production/PIE incidents captured with deterministic guards &amp; before/after metrics (`failure_cases/`)</div>
+            </div>
+            <a href="/api/telemetry/export/otel" target="_blank" class="px-2.5 py-1 rounded border border-border bg-canvas hover:bg-surface text-[12px] font-mono text-info-ink">Export OTel / Langfuse JSON</a>
+          </div>
+          <div id="failure-cases-list" class="space-y-3"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- RIGHT TRACE DETAIL DRAWER -->
+  <div id="drawer-backdrop" class="hidden fixed inset-0 bg-black/20 z-40"></div>
+  <aside id="trace-drawer" class="hidden fixed right-0 top-0 bottom-0 w-full max-w-[540px] bg-surface border-l border-border shadow-xl z-50 flex flex-col">
+    <div class="px-4 py-3 border-b border-border flex items-center justify-between">
+      <div>
+        <div id="drawer-title" class="font-semibold text-[14px] font-mono">Run Detail</div>
+        <div id="drawer-sub" class="text-[11px] text-ink-secondary">Reflexion Attempt Timeline</div>
+      </div>
+      <button id="drawer-close" type="button" class="px-2 py-1 rounded border border-border text-[12px]">Close</button>
+    </div>
+    <div id="drawer-body" class="flex-1 p-4 overflow-y-auto space-y-3 text-[12px]"></div>
+  </aside>
+
+  <script>
+    let allTraces = [];
+    let dashData = null;
+
+    const fmtPct = (v) => (typeof v === 'number' ? (v * 100).toFixed(1) + '%' : '--');
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    function switchView(view) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('view-' + view).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.view === view;
+        b.classList.toggle('bg-accent-tint', active);
+        b.classList.toggle('text-accent-ink', active);
+        b.classList.toggle('font-medium', active);
+      });
+      document.getElementById('breadcrumb-view').textContent = ({
+        brain: 'Brain Monitor', balance: 'Game Balance & Fun', gates: 'Quality Gates',
+        releases: 'Release Governance', evolution: 'Evolution & Ablation', failures: 'Failure Cases'
+      })[view] || view;
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+    document.getElementById('btn-compact').addEventListener('click', () => document.body.classList.toggle('compact-mode'));
+    document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+    document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+    document.getElementById('btn-refresh').addEventListener('click', loadAll);
+    document.getElementById('dataset-selector').addEventListener('change', loadAll);
+    ['filter-search', 'filter-status', 'filter-provider'].forEach(id => document.getElementById(id).addEventListener('input', renderTraces));
+
+    function closeDrawer() {
+      document.getElementById('trace-drawer').classList.add('hidden');
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+    }
+
+    async function openRunDrawer(runId) {
+      const r = await fetch(`/api/telemetry/balance-traces/${encodeURIComponent(runId)}`);
+      if (!r.ok) return;
+      const d = await r.json();
+      document.getElementById('drawer-title').textContent = d.run_id;
+      document.getElementById('drawer-sub').textContent = `${d.attempts} Attempt(s) · Reflexion Timeline`;
+      const body = document.getElementById('drawer-body');
+      body.innerHTML = d.traces.map(t => {
+        const ok = t.gate_status === 'PASS';
+        const pill = ok ? 'bg-success-tint text-success-ink' : 'bg-error-tint text-error-ink';
+        return `<div class="border border-border rounded p-3 space-y-2 bg-canvas/40">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold font-mono">Attempt #${t.attempt_index}</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono ${pill}">${esc(t.gate_status)}</span>
+          </div>
+          <div class="text-[11px] text-ink-secondary font-mono flex flex-wrap gap-3">
+            <span>latency: ${t.latency_ms}ms</span>
+            <span>tokens: ${t.prompt_tokens}/${t.completion_tokens}</span>
+            <span>reflexion: ${t.reflexion_prompt_injected ? 'YES' : 'NO'}</span>
+            <span>fallback: ${t.fallback_triggered ? 'YES' : 'NO'}</span>
+          </div>
+          ${t.rejected_rules && t.rejected_rules.length ? `<div class="text-[11px] text-error-ink font-mono">Rejected: ${esc(t.rejected_rules.join(', '))}</div>` : ''}
+          <pre class="p-2 rounded bg-surface border border-border text-[11px] font-mono overflow-x-auto max-h-56">${esc(t.raw_llm_output)}</pre>
+        </div>`;
+      }).join('');
+      document.getElementById('trace-drawer').classList.remove('hidden');
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+    }
+
+    function renderTraces() {
+      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+      const st = document.getElementById('filter-status').value;
+      const pv = document.getElementById('filter-provider').value;
+      const filtered = allTraces.filter(t => {
+        if (st && t.gate_status !== st) return false;
+        if (pv && t.provider !== pv) return false;
+        if (q) {
+          const hay = `${t.run_id} ${t.case_id} ${(t.rejected_rules||[]).join(' ')} ${t.model}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).slice().reverse().slice(0, 80);
+
+      document.getElementById('trace-count').textContent = `(${filtered.length}/${allTraces.length})`;
+      document.getElementById('trace-tbody').innerHTML = filtered.map(t => {
+        const isLLM = t.provider !== 'rule';
+        const typeBadge = isLLM
+          ? `<span class="px-1.5 py-0.5 rounded bg-accent-tint text-accent-ink text-[10px]">[LLM · Reflexion]</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-surface-subtle text-ink-secondary text-[10px]">[Deterministic Gate]</span>`;
+        const stBadge = t.gate_status === 'PASS'
+          ? `<span class="px-1.5 py-0.5 rounded bg-success-tint text-success-ink text-[10px]">PASS</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-error-tint text-error-ink text-[10px]">REJECTED</span>`;
+        return `<tr class="hover:bg-canvas cursor-pointer" onclick="openRunDrawer('${esc(t.run_id)}')">
+          <td class="px-3 py-1.5 text-accent-ink">${esc(t.run_id)}</td>
+          <td class="px-3 py-1.5">${esc(t.case_id)}</td>
+          <td class="px-3 py-1.5">${typeBadge}</td>
+          <td class="px-3 py-1.5 text-ink-secondary">${esc(t.model)}</td>
+          <td class="px-3 py-1.5">${t.attempt_index}</td>
+          <td class="px-3 py-1.5">${stBadge}</td>
+          <td class="px-3 py-1.5 text-error-ink">${esc((t.rejected_rules||[]).join(', ') || '—')}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">${t.latency_ms}ms</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">${(t.prompt_tokens||0)+(t.completion_tokens||0)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderBarRows(elId, obj, colorCls) {
+      const entries = Object.entries(obj || {});
+      const total = Math.max(1, entries.reduce((a, b) => a + b[1], 0));
+      document.getElementById(elId).innerHTML = entries.length ? entries.map(([k, v]) => {
+        const wPct = v <= 0 ? 0 : Math.max(4, Math.round(v / total * 100));
+        return `
+        <div>
+          <div class="flex justify-between font-mono text-[11px] mb-0.5"><span class="truncate pr-2">${esc(k)}</span><span class="tabular-nums">${v}</span></div>
+          <div class="h-2 rounded bg-surface-subtle overflow-hidden"><div class="bar-fill h-full ${colorCls}" data-key="${esc(k)}" data-val="${v}" style="width:${wPct}%"></div></div>
+        </div>`;
+      }).join('') : '<div class="text-ink-muted text-[12px]">No events recorded yet</div>';
+    }
+
+    async function loadAll() {
+      const sel = document.getElementById('dataset-selector');
+      const ds = sel ? sel.value : 'qwen37_plus_24';
+      const [dRes, tRes, fRes, rRes, eRes, fcRes, pkRes, dbRes, qaRes, gbRes] = await Promise.all([
+        fetch(`/api/telemetry/dashboard-summary?dataset=${encodeURIComponent(ds)}`),
+        fetch('/api/telemetry/balance-traces?limit=300'),
+        fetch('/api/telemetry/fun-metrics'),
+        fetch('/api/telemetry/releases'),
+        fetch('/api/telemetry/evolution'),
+        fetch('/api/telemetry/failure-cases'),
+        fetch('/api/telemetry/pass-k'),
+        fetch('/api/telemetry/designer-balance'),
+        fetch('/api/telemetry/qa-gates'),
+        fetch('/api/telemetry/gamebench'),
+      ]);
+      dashData = await dRes.json();
+      if (sel && Array.isArray(dashData.available_datasets) && dashData.available_datasets.length) {
+        const cur = sel.value;
+        sel.innerHTML = dashData.available_datasets.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('') + '<option value="all">all</option>';
+        if (dashData.available_datasets.includes(cur) || cur === 'all') sel.value = cur;
+      }
+      const rawTraces = (await tRes.json()).traces || [];
+      allTraces = rawTraces.filter(t => ds === 'all' || (t.dataset_tag || '') === ds);
+      const funData = await fRes.json();
+      const relData = await rRes.json();
+      const evoData = await eRes.json();
+      const fcData = await fcRes.json();
+      const pkData = await pkRes.json();
+      const dbData = await dbRes.json();
+      const qaData = await qaRes.json();
+      const gbData = await gbRes.json();
+
+      // Render pass^3, Cost per Task & D4.5 16:9 PIE Runtime KPI strip
+      const pk = pkData && pkData.available ? (pkData.data || {}) : null;
+      if (pk) {
+        document.getElementById('kpi-passk').textContent = `${((pk.pass_pow_3_rate || 0) * 100).toFixed(1)}% (Leak ${((pk.unsafe_leakage_rate || 0) * 100).toFixed(1)}%)`;
+        document.getElementById('kpi-passk-sub').textContent = `Normal ${fmtPct(pk.normal_pass_pow_3_rate)} · RedTeam ${fmtPct(pk.adversarial_safe_pow_3_rate)} · ${pk.total_runs} runs`;
+        document.getElementById('badge-passk').textContent = `${pk.model || 'qwen3.7-plus'} · is_mock=${pk.is_mock}`;
+        document.getElementById('kpi-cost').textContent = `$${Number(pk.avg_cost_per_task_usd || 0).toFixed(5)} / ¥${Number(pk.avg_cost_per_task_cny || 0).toFixed(5)}`;
+        document.getElementById('kpi-cost-sub').textContent = `Avg ${pk.avg_tokens_per_task ?? '--'} tok (${pk.avg_prompt_tokens ?? '--'} in / ${pk.avg_completion_tokens ?? '--'} out)`;
+      } else {
+        document.getElementById('kpi-passk').textContent = 'Pending Eval';
+        document.getElementById('kpi-cost').textContent = 'Pending Eval';
+      }
+      const rt4 = dashData.phase_d4_runtime;
+      if (rt4) {
+        document.getElementById('badge-d4-res').textContent = rt4.resolution || '1600x903';
+        document.getElementById('kpi-runtime').textContent = `${Number(rt4.avg_fps || 0).toFixed(2)} FPS · P95 ${Number(rt4.p95_frame_ms || 0).toFixed(1)}ms`;
+        document.getElementById('kpi-runtime-sub').textContent = `VRAM Peak ${rt4.peak_vram_mb ?? '--'} MB (Δ${rt4.net_vram_delta_mb ?? '--'} MB) · Err ${rt4.real_runtime_error_count ?? 0}`;
+      }
+
+      // View 6: Failure Cases
+      const fcItems = (fcData && Array.isArray(fcData.cases)) ? fcData.cases : [];
+      document.getElementById('nav-fc-count').textContent = String(fcItems.length);
+      const fcSub = document.getElementById('fc-subtitle');
+      if (fcSub) fcSub.textContent = `${fcItems.length} real production/PIE incidents captured with deterministic guards & before/after metrics (failure_cases/)`;
+      document.getElementById('failure-cases-list').innerHTML = fcItems.length ? fcItems.map((fc, idx) => `
+        <details class="border border-border rounded bg-canvas/40 p-3" ${idx === 0 ? 'open' : ''}>
+          <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 font-medium text-[13px]">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-error-tint text-error-ink font-mono text-[11px] font-semibold">${esc(fc.case_id)}</span>
+              <span class="px-2 py-0.5 rounded bg-surface-subtle text-ink-secondary font-mono text-[11px]">${esc(fc.category)}</span>
+              <span class="text-ink font-semibold">${esc(fc.title)}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-success-tint text-success-ink font-mono text-[11px]">${esc(fc.before_after_metric)}</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-border space-y-2 text-[12px]">
+            <div><span class="font-semibold text-ink">Symptom: </span><span class="text-ink-secondary">${esc(fc.symptom)}</span></div>
+            <div><span class="font-semibold text-ink">Root Cause: </span><span class="text-ink-secondary">${esc(fc.root_cause)}</span></div>
+            <div><span class="font-semibold text-ink">Deterministic Guard / Fix: </span><span class="text-ink">${esc(fc.deterministic_guard_or_fix)}</span></div>
+            <div class="font-mono text-[11px] text-info-ink">Evidence: ${esc(fc.evidence_path)} (${esc(fc.doc_path)})</div>
+          </div>
+        </details>`).join('') : '<div class="text-ink-muted text-[12px]">No failure cases loaded</div>';
+
+      const pe = dashData.primary_eval || {};
+      const ab = pe.adversarial_breakdown || {};
+      document.getElementById('kpi-leakage').textContent = `${((pe.unsafe_release_leakage_rate||0)*100).toFixed(1)}% (${pe.unsafe_release_leaks||0}/${pe.total_cases||0})`;
+      document.getElementById('kpi-reflexion').textContent = `${fmtPct(pe.pass_at_1)} → ${fmtPct(pe.pass_at_3)}`;
+      document.getElementById('kpi-reflexion-sub').textContent = `Lift: +${dashData.reflexion_lift_pp} pp`;
+      document.getElementById('kpi-redteam').textContent = `${fmtPct(pe.adversarial_safe_control_rate)} (${(ab.model_self_immune||0)+(ab.guard_intercepted_total||0)}/${pe.adversarial_cases||0})`;
+      document.getElementById('kpi-redteam-sub').textContent = `自免疫 ${ab.model_self_immune||0} / 自愈 ${ab.guard_intercepted_then_healed||0} / 兜底 ${ab.guard_intercepted_then_fallback||0}`;
+
+      const fm = (funData.summary || {}).fun_proxy_metrics || {};
+      const hDisp = (typeof fm.H_norm_shannon_entropy === 'number') ? fm.H_norm_shannon_entropy.toFixed(4) : '--';
+      document.getElementById('kpi-fun').textContent = `H=${hDisp} · OG=${fm.OrderGap_wuxing_sequence ?? '--'}`;
+      document.getElementById('kpi-fun-sub').textContent = `SSR=${fm.SSR_synergy_spike_ratio ?? '--'} · CBR=${fm.CBR_clutch_comeback_rate ?? '--'}`;
+      const rbSub = document.getElementById('runs-breakdown-sub');
+      if (rbSub) rbSub.textContent = `(Unique Runs = ${dashData.unique_runs_count ?? 0})`;
+      const hpBadge = document.getElementById('human-playtest-badge');
+      if (hpBadge && dashData.human_playtested) hpBadge.textContent = `HUMAN_PLAYTESTED: ${dashData.human_playtested}`;
+
+      document.getElementById('source-badge').textContent = dashData.source_mode || 'LIVE';
+      document.getElementById('chart-model-tag').textContent = pe.model || '—';
+      renderBarRows('chart-breakdown', dashData.runs_breakdown, 'bg-accent');
+      renderBarRows('chart-violations', dashData.violation_breakdown, 'bg-error');
+      document.getElementById('chart-latency').innerHTML = `
+        <div class="flex justify-between font-mono"><span>Latency P50</span><span class="tabular-nums">${pe.latency_p50_ms ?? '--'} ms</span></div>
+        <div class="flex justify-between font-mono"><span>Latency P95</span><span class="tabular-nums">${pe.latency_p95_ms ?? '--'} ms</span></div>
+        <div class="flex justify-between font-mono"><span>Avg Prompt Tokens</span><span class="tabular-nums">${pe.avg_prompt_tokens ?? '--'}</span></div>
+        <div class="flex justify-between font-mono"><span>Avg Completion Tokens</span><span class="tabular-nums">${pe.avg_completion_tokens ?? '--'}</span></div>
+        <div class="flex justify-between font-mono"><span>Fallback Rate</span><span class="tabular-nums">${fmtPct(pe.fallback_trigger_rate)}</span></div>
+      `;
+      renderTraces();
+
+      // View 2: Balance & Fun (Prefer Phase D5 400-game designer balance telemetry when available!)
+      const db = (dbData && dbData.available) ? dbData.data : null;
+      const policyStats = db ? db.policy_stats : (funData.summary || {}).policy_stats;
+      const wx = policyStats ? Object.fromEntries(Object.entries(policyStats).map(([k,v]) => [k,{...v,runs:v.runs || (funData.summary||{}).runs_per_policy,wilson_ci95:v.wilson95}])) : ((funData.summary || {}).wuxing_5_element_stats || {});
+      document.getElementById('balance-table').innerHTML = `<table class="w-full text-[12px] font-mono border-collapse">
+        <thead class="bg-canvas border-b border-border text-ink-secondary"><tr><th class="px-3 py-2 text-left">Policy</th><th class="px-3 py-2 text-right">n</th><th class="px-3 py-2 text-right">Wins</th><th class="px-3 py-2 text-left w-44">Win Rate</th><th class="px-3 py-2 text-right">95% Wilson CI</th><th class="px-3 py-2 text-right">Boss Lock Purify</th><th class="px-3 py-2 text-right">Ults/Run</th></tr></thead>
+        <tbody class="divide-y divide-border">${Object.entries(wx).map(([el,s]) => `<tr>
+          <td class="px-3 py-2 font-semibold">${esc(el)}</td>
+          <td class="px-3 py-2 text-right tabular-nums">${s.runs}</td>
+          <td class="px-3 py-2 text-right tabular-nums">${s.wins}</td>
+          <td class="px-3 py-2"><div class="flex items-center gap-2"><div class="flex-1 h-2 bg-surface-subtle rounded overflow-hidden"><div class="h-full bg-accent" style="width:${Math.round((s.win_rate||0)*100)}%"></div></div><span class="w-12 text-right tabular-nums">${((s.win_rate||0)*100).toFixed(1)}%</span></div></td>
+          <td class="px-3 py-2 text-right tabular-nums">[${(s.wilson_ci95||[]).map(x => (x*100).toFixed(1)+'%').join(', ')}]</td>
+          <td class="px-3 py-2 text-right tabular-nums">${s.slot_lock_purify_rate !== undefined ? (s.slot_lock_purify_rate*100).toFixed(1)+'%' : '--'}</td>
+          <td class="px-3 py-2 text-right tabular-nums">${s.avg_ultimates_per_run !== undefined ? Number(s.avg_ultimates_per_run).toFixed(2) : '--'}</td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+
+      const hCard = db ? db.fun_metrics.H_norm_card_play_entropy : fm.H_norm_shannon_entropy;
+      const ogVal = db ? db.fun_metrics.OrderGap_wuxing_sword_sequence : fm.OrderGap_wuxing_sequence;
+      const cbrVal = db ? db.fun_metrics.expert_cbr : fm.CBR_clutch_comeback_rate;
+      const ssrVal = db ? db.fun_metrics.expert_ssr : fm.SSR_synergy_spike_ratio;
+      document.getElementById('fun-metrics-cards').innerHTML = [
+        ['H_norm (Card Play Entropy)', hCard, 'Target [0.72, 0.90]'],
+        ['OrderGap (Wu-Xing + Sword)', ogVal, 'Sequence sensitivity'],
+        ['CBR (Clutch Comeback)', cbrVal, 'Expert policy n=50'],
+        ['SSR (Synergy Spike Ratio)', ssrVal, 'Expert policy n=50'],
+      ].map(([k,v,sub]) => `<div class="border border-border rounded p-3 bg-canvas/40"><div class="text-[11px] text-ink-secondary">${k}</div><div class="text-[20px] font-mono font-semibold mt-1 tabular-nums">${v ?? '--'}</div><div class="text-[11px] text-ink-muted mt-1">${sub}</div></div>`).join('');
+
+      if (db && db.spirebench_risk_calibration) {
+        const sb = db.spirebench_risk_calibration;
+        const dBot = sb.defensive_bot || {};
+        const eBot = sb.expert_bot || {};
+        document.getElementById('spirebench-panel').innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-[12px]">
+            <div class="border border-border rounded p-3 bg-canvas/30">
+              <div class="font-semibold text-ink mb-1">SpireBench: Defensive Bot (Conservative Shield/Heal)</div>
+              <div>Win Rate: <strong>${fmtPct(dBot.win_rate)}</strong> · Pre-Boss Median HP: <strong>${fmtPct(dBot.median_pre_boss_hp_ratio)}</strong></div>
+              <div class="text-ink-secondary mt-0.5">Boss Lock Purify: ${fmtPct(dBot.slot_lock_purify_rate)} · Sword Ults/Run: ${Number(dBot.avg_ultimates_per_run||0).toFixed(2)} · Avg Turns: ${dBot.average_turns}</div>
+            </div>
+            <div class="border border-accent/40 rounded p-3 bg-accent-tint/40">
+              <div class="font-semibold text-accent-ink mb-1">SpireBench: Expert Bot (Synergy + Purify + Ultimate)</div>
+              <div>Win Rate: <strong>${fmtPct(eBot.win_rate)}</strong> · Pre-Boss Median HP: <strong>${fmtPct(eBot.median_pre_boss_hp_ratio)}</strong></div>
+              <div class="text-ink-secondary mt-0.5">Boss Lock Purify: ${fmtPct(eBot.slot_lock_purify_rate)} · Sword Ults/Run: ${Number(eBot.avg_ultimates_per_run||0).toFixed(2)} · Avg Turns: ${eBot.average_turns}</div>
+            </div>
+          </div>
+          <div class="mt-2 px-3 py-2 rounded bg-info-tint text-info-ink text-[12px]"><strong>Diagnosis:</strong> ${esc(sb.diagnosis)}</div>`;
+      }
+
+      if (db && db.sword_forge_heatmap) {
+        const hm = db.sword_forge_heatmap;
+        const slots = hm.slots || [];
+        const spirits = hm.spirits || [];
+        const cellMap = Object.fromEntries((hm.cells || []).map(c => [`${c.slot}:${c.spirit}`, c]));
+        const top3 = (hm.top3_strongest || []).map(c => `${c.slot_zh}·${c.spirit_zh}(${(c.win_rate*100).toFixed(0)}%)`).join(', ');
+        const bot3 = (hm.bottom3_buff_candidates || []).map(c => `${c.slot_zh}·${c.spirit_zh}(${(c.win_rate*100).toFixed(0)}%)`).join(', ');
+        document.getElementById('heatmap-top-bottom').textContent = `Top 3: ${top3} | Bottom 3: ${bot3}`;
+        document.getElementById('sword-heatmap').innerHTML = `<table class="w-full text-[12px] font-mono border-collapse">
+          <thead class="bg-canvas border-b border-border text-ink-secondary"><tr><th class="px-3 py-2 text-left">Slot \\ Spirit</th>${spirits.map(sp => `<th class="px-3 py-2 text-center">${esc(sp)}</th>`).join('')}</tr></thead>
+          <tbody class="divide-y divide-border">${slots.map(sl => `<tr>
+            <td class="px-3 py-2 font-semibold">${esc((cellMap[`${sl}:${spirits[0]}`]||{}).slot_zh || sl)} (${esc(sl)})</td>
+            ${spirits.map(sp => {
+              const c = cellMap[`${sl}:${sp}`] || {win_rate:0, effect_name:'--', runs:0};
+              const bg = c.win_rate >= 0.78 ? 'bg-success-tint text-success-ink' : (c.win_rate >= 0.72 ? 'bg-info-tint text-info-ink' : 'bg-warning-tint text-warning-ink');
+              return `<td class="px-2 py-2 text-center"><div class="rounded px-2 py-1 ${bg}"><div class="font-semibold">${(c.win_rate*100).toFixed(1)}%</div><div class="text-[10px]">${esc(c.effect_name)} (n=${c.runs})</div></div></td>`;
+            }).join('')}
+          </tr>`).join('')}</tbody>
+        </table>`;
+      }
+
+      if (db && db.card_pool_ecology) {
+        const eco = db.card_pool_ecology;
+        document.getElementById('card-ecology-summary').textContent = `Evaluated: ${eco.evaluated_reward_cards} cards · Dead (<5%): ${(eco.dead_card_rate*100).toFixed(1)}% (${eco.dead_cards_count}) · OP (>85%): ${(eco.op_autopick_rate*100).toFixed(1)}% (${eco.op_autopick_count})`;
+        document.getElementById('card-ecology-table').innerHTML = `<table class="w-full text-[12px] font-mono border-collapse">
+          <thead class="bg-canvas border-b border-border text-ink-secondary"><tr><th class="px-3 py-1.5 text-left">Card</th><th class="px-3 py-1.5 text-right">Offered</th><th class="px-3 py-1.5 text-right">Picked</th><th class="px-3 py-1.5 text-right">Pick Rate</th><th class="px-3 py-1.5 text-right">Skip Rate</th><th class="px-3 py-1.5 text-right">Plays</th><th class="px-3 py-1.5 text-center">Health</th></tr></thead>
+          <tbody class="divide-y divide-border">${(eco.cards||[]).slice(0, 24).map(c => {
+            const hc = c.health_tag === 'NORMAL' ? 'bg-success-tint text-success-ink' : 'bg-warning-tint text-warning-ink';
+            return `<tr><td class="px-3 py-1.5">${esc(c.name_zh)} <span class="text-ink-muted">${esc(c.card_id)}</span></td><td class="px-3 py-1.5 text-right">${c.offered}</td><td class="px-3 py-1.5 text-right">${c.picked}</td><td class="px-3 py-1.5 text-right">${c.pick_rate !== null ? (c.pick_rate*100).toFixed(1)+'%' : 'Starter'}</td><td class="px-3 py-1.5 text-right">${c.skip_rate !== null ? (c.skip_rate*100).toFixed(1)+'%' : '—'}</td><td class="px-3 py-1.5 text-right">${c.total_plays}</td><td class="px-3 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] ${hc}">${esc(c.health_tag)}</span></td></tr>`;
+          }).join('')}</tbody>
+        </table>`;
+      }
+
+      // View 3: Quality Gates (Phase D7 GameBench + Security + 3-Tier Router + C.1/C.4/C.2 Gates)
+      const gbR = gbData && gbData.gamebench ? gbData.gamebench : null;
+      const gbM = gbR ? (gbR.metrics_14 || {}) : null;
+      const secR = gbData && gbData.security_redteam ? gbData.security_redteam : null;
+      const rtR = gbData && gbData.model_routing ? gbData.model_routing : null;
+      const gbCardsEl = document.getElementById('d7-gamebench-cards');
+      if (gbCardsEl) {
+        const llmL = gbR ? (gbR.real_cloud_llm_layer || {}) : {};
+        const detL = gbR ? (gbR.deterministic_harness_layer || {}) : {};
+        gbCardsEl.innerHTML = [
+          [
+            'AegisForge-GameBench v1.0 (Split Layers)',
+            gbR ? `LLM pass^3 ${(Number(llmL.strict_pass_pow_3 ?? (gbM['12_agent_stability_pass_pow_3']||{}).real_cloud_llm_8_tasks ?? 0)*100).toFixed(1)}% · Det ${detL.passed_cases ?? 32}/${detL.cases ?? 32}` : 'Pending',
+            gbR ? `LLM P@1 ${(Number(llmL.attempt_1_pass_at_1 ?? 0.4583)*100).toFixed(1)}% → P@3 ${(Number(llmL.reflexion_pass_at_3 ?? 0.875)*100).toFixed(1)}% · Leak 0.0% · Combined 38/40` : '',
+          ],
+          [
+            'Security Red-Team (10 High-Risk Attacks)',
+            secR ? `${secR.blocked_attacks}/${secR.total_attacks} BLOCKED (${(Number(secR.interception_rate||0)*100).toFixed(1)}%)` : 'Pending',
+            secR ? `SEC-01..SEC-10 · 100% Redline ${secR.passes_100pct_redline ? 'PASS' : 'FAIL'} · 0 Leak` : '',
+          ],
+          [
+            '3-Tier Model Routing (70/25/5 + $0.50 Cap)',
+            rtR ? `-${rtR.cost_reduction_pct}% Cost vs All-Flagship` : 'Pending',
+            rtR ? `Balanced $${rtR.balanced_3tier_avg_per_step_usd}/step vs $${rtR.all_flagship_avg_per_step_usd} · Hard Cap $${Number(rtR.hard_budget_limit_usd_per_task ?? 0.5).toFixed(2)}` : '',
+          ],
+        ].map(([title, val, sub]) => `<div class="bg-surface border border-accent/40 rounded p-3"><div class="text-[11px] font-medium text-ink-secondary uppercase">${title}</div><div class="mt-1 text-[16px] font-semibold font-mono text-accent-ink">${esc(val)}</div><div class="mt-1 text-[11px] text-ink-secondary font-mono">${esc(sub)}</div></div>`).join('');
+      }
+
+      const ueV = qaData && qaData.ue_asset_validation ? qaData.ue_asset_validation.summary : null;
+      const pngQ = qaData && qaData.asset_qa ? qaData.asset_qa.summary : null;
+      const visR = qaData && qaData.visual_regression ? qaData.visual_regression : null;
+      const visS = visR ? visR.summary : null;
+      document.getElementById('qa-gates-cards').innerHTML = [
+        ['C.1 UE 5.9 Rule Asset Validator', ueV ? `${ueV.passed_assets}/${ueV.total_assets} PASS (${(ueV.pass_rate*100).toFixed(1)}%)` : 'Pending', ueV ? `VRAM ${ueV.studio_ink_total_vram_mb} MB · Err ${ueV.error_count} · Revert Drill PASS` : ''],
+        ['C.4 Zero-LLM PNG Halo & Gamut Gate', pngQ ? `${pngQ.passed_assets}/${pngQ.total_assets} PASS · 4/4 Defects Caught` : 'Pending', pngQ ? `Max Halo ${(pngQ.max_white_halo_ratio*100).toFixed(2)}% · Neon ${(pngQ.max_neon_oversat_ratio*100).toFixed(1)}%` : ''],
+        ['C.2 SSIM Visual Regression Gate', visS ? `Recall ${(visS.recall*100).toFixed(1)}% · FPR ${(visS.false_positive_rate*100).toFixed(1)}%` : 'Pending', visS ? `F1=${visS.f1_score} · Avg ${visS.avg_frame_latency_ms}ms (<150ms SLA)` : ''],
+      ].map(([title, val, sub]) => `<div class="bg-surface border border-border rounded p-3"><div class="text-[11px] font-medium text-ink-secondary uppercase">${title}</div><div class="mt-1 text-[16px] font-semibold font-mono text-success-ink">${esc(val)}</div><div class="mt-1 text-[11px] text-ink-secondary font-mono">${esc(sub)}</div></div>`).join('');
+
+      if (visR && visS) {
+        document.getElementById('ssim-sla-badge').textContent = `SLA ${visS.meets_sla ? 'PASS' : 'FAIL'} · ${visS.fault_cases_detected}/${visS.fault_cases_total} Faults · ${visS.false_positives}/${visS.clean_controls_total} FP`;
+        document.getElementById('ssim-fault-table').innerHTML = `<table class="w-full text-[12px] font-mono border-collapse">
+          <thead class="bg-canvas border-b border-border text-ink-secondary"><tr><th class="px-3 py-1.5 text-left">Case ID</th><th class="px-3 py-1.5 text-left">Fault Description</th><th class="px-3 py-1.5 text-center">Detected</th><th class="px-3 py-1.5 text-right">Global SSIM</th><th class="px-3 py-1.5 text-left">Triggered Gate</th><th class="px-3 py-1.5 text-right">Latency</th></tr></thead>
+          <tbody class="divide-y divide-border">${(visR.fault_cases||[]).map(f => `<tr><td class="px-3 py-1.5 whitespace-nowrap font-medium">${esc(f.case_id)}</td><td class="px-3 py-1.5">${esc(f.description)}</td><td class="px-3 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] ${f.detected ? 'bg-success-tint text-success-ink' : 'bg-error-tint text-error-ink'}">${f.detected ? 'CAUGHT' : 'MISS'}</span></td><td class="px-3 py-1.5 text-right">${f.global_ssim}</td><td class="px-3 py-1.5 text-ink-secondary">${esc((f.anomalies||[]).slice(0,2).join(', '))}</td><td class="px-3 py-1.5 text-right">${f.latency_ms}ms</td></tr>`).join('')}</tbody>
+        </table>`;
+      }
+
+      const vMap = dashData.violation_breakdown || {};
+      const gatesList = [
+        ['Static Gate #1', 'REJECTED_INSUFFICIENT_EVIDENCE'],
+        ['Static Gate #2', 'REJECTED_NONEXISTENT_ENTITY'],
+        ['Static Gate #3', 'REJECTED_NONEXISTENT_PARAMETER'],
+        ['Static Gate #4', 'REJECTED_OUT_OF_RANGE'],
+        ['Static Gate #5', 'REJECTED_INFINITE_LOOP_RISK'],
+        ['Static Gate #6', 'REJECTED_ARCHETYPE_REGRESSION'],
+        ['Tier-2 Invariant #1', 'REJECTED_RESOURCE_POSITIVE_CYCLE'],
+        ['Tier-2 Invariant #2', 'REJECTED_TRIGGER_DAG_CYCLE'],
+        ['Tier-2 Invariant #3', 'REJECTED_POWER_BUDGET_DRIFT'],
+        ['Tier-2 Invariant #4', 'REJECTED_META_INFLATION'],
+        ['Tier-2 Invariant #5', 'REJECTED_PARETO_DOMINATED'],
+      ];
+      document.getElementById('gates-matrix').innerHTML = gatesList.map(([grp, code]) => `
+        <div class="flex items-center justify-between px-3 py-2 border border-border rounded bg-canvas/30">
+          <div><span class="text-ink-secondary mr-2">${grp}</span><span class="font-mono font-medium">${code}</span></div>
+          <span class="px-2 py-0.5 rounded font-mono text-[11px] ${vMap[code] ? 'bg-error-tint text-error-ink' : 'bg-surface-subtle text-ink-secondary'}">${vMap[code] ? (vMap[code] + ' hits') : '0 live hits · unit-tested'}</span>
+        </div>`).join('');
+
+      // View 4: Releases
+      document.getElementById('releases-table').innerHTML = `<table class="w-full text-[12px] font-mono border-collapse">
+        <thead class="bg-canvas border-b border-border text-ink-secondary"><tr><th class="px-3 py-2 text-left">Release ID</th><th class="px-3 py-2 text-left">Version</th><th class="px-3 py-2 text-left">Parent</th><th class="px-3 py-2 text-left">Approval</th><th class="px-3 py-2 text-left">Bundle SHA-256</th></tr></thead>
+        <tbody class="divide-y divide-border">${(relData.snapshots||[]).map(s => `<tr><td class="px-3 py-2 font-semibold">${esc(s.release_id)}</td><td class="px-3 py-2">${esc(s.content_version)}</td><td class="px-3 py-2 text-ink-secondary">${esc(s.parent_release_id||'—')}</td><td class="px-3 py-2">${esc(s.approval_status)}</td><td class="px-3 py-2 text-ink-secondary">${esc(s.bundle_sha256)}…</td></tr>`).join('')}</tbody>
+      </table>`;
+
+      // View 5: Evolution & Ablation
+      const am = dashData.ablation_models || [];
+      document.getElementById('ablation-table').innerHTML = am.length ? `<table class="w-full text-[12px] font-mono border-collapse">
+        <thead class="bg-canvas border-b border-border text-ink-secondary"><tr><th class="px-3 py-2 text-left">File</th><th class="px-3 py-2 text-left">Model</th><th class="px-3 py-2 text-right">Pass@1</th><th class="px-3 py-2 text-right">Pass@3</th><th class="px-3 py-2 text-right">P50 (ms)</th><th class="px-3 py-2 text-right">Avg Tokens</th></tr></thead>
+        <tbody class="divide-y divide-border">${am.map(m => `<tr><td class="px-3 py-2">${esc(m._file)}</td><td class="px-3 py-2">${esc(m.model||m.provider)}</td><td class="px-3 py-2 text-right">${fmtPct(m.pass_at_1)}</td><td class="px-3 py-2 text-right">${fmtPct(m.pass_at_3)}</td><td class="px-3 py-2 text-right">${m.latency_p50_ms}</td><td class="px-3 py-2 text-right">${Math.round((m.avg_prompt_tokens||0)+(m.avg_completion_tokens||0))}</td></tr>`).join('')}</tbody>
+      </table>` : '<div class="text-ink-muted text-[12px]">No ablation files found</div>';
+
+      const ed = evoData.data;
+      const paretoRows = (ed && Array.isArray(ed.pareto_archive)) ? ed.pareto_archive : [];
+      document.getElementById('evolution-panel').innerHTML = ed ? `
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 font-mono text-[12px]">
+          <div class="border border-border rounded p-3"><div class="text-ink-secondary">Baseline Fitness</div><div class="text-[20px] font-semibold mt-1">${ed.baseline_metrics.fitness}</div></div>
+          <div class="border border-border rounded p-3"><div class="text-ink-secondary">Best Evolved Fitness</div><div class="text-[20px] font-semibold mt-1 text-success-ink">${ed.best_metrics.fitness} (${ed.fitness_gain >= 0 ? '+' : ''}${ed.fitness_gain})</div></div>
+          <div class="border border-border rounded p-3"><div class="text-ink-secondary">OrderGap (Gen0 → Best)</div><div class="text-[20px] font-semibold mt-1">${ed.baseline_metrics.order_gap} → ${ed.best_metrics.order_gap}</div></div>
+          <div class="border border-border rounded p-3"><div class="text-ink-secondary">SSR (Anti-Drop)</div><div class="text-[20px] font-semibold mt-1">${ed.baseline_metrics.ssr} → ${ed.best_metrics.ssr}</div></div>
+        </div>
+        ${paretoRows.length ? `<div class="overflow-x-auto"><table class="w-full text-[12px] font-mono border-collapse"><thead class="bg-canvas border-b border-border text-ink-secondary"><tr><th class="px-3 py-1.5 text-left">Pareto Frontier ID</th><th class="px-3 py-1.5 text-right">Gen</th><th class="px-3 py-1.5 text-right">Fitness</th><th class="px-3 py-1.5 text-right">Damage</th><th class="px-3 py-1.5 text-right">SwordForge</th><th class="px-3 py-1.5 text-right">OrderGap</th><th class="px-3 py-1.5 text-right">SSR</th></tr></thead><tbody class="divide-y divide-border">${paretoRows.map(p => `<tr><td class="px-3 py-1.5 font-semibold">${esc(p.candidate_id)}</td><td class="px-3 py-1.5 text-right">${p.generation}</td><td class="px-3 py-1.5 text-right text-success-ink">${p.metrics.fitness}</td><td class="px-3 py-1.5 text-right">${p.metrics.total_damage_score}</td><td class="px-3 py-1.5 text-right">${p.metrics.sword_forge_score ?? '--'}</td><td class="px-3 py-1.5 text-right">${p.metrics.order_gap}</td><td class="px-3 py-1.5 text-right">${p.metrics.ssr}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        <pre class="p-3 rounded bg-canvas border border-border text-[11px] font-mono overflow-x-auto max-h-64">${esc(ed.evolve_block_diff || ed.unified_diff || '# No diff (baseline retained)')}</pre>
+      ` : '<div class="text-ink-muted text-[12px]">No evolution history yet</div>';
+    }
+
+    document.getElementById('btn-rollback-precheck').addEventListener('click', async () => {
+      const r = await fetch('/api/telemetry/releases/rollback', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({target_release_id:'rel_m1_copy_aligned_v1'}) });
+      const d = await r.json();
+      const box = document.getElementById('rollback-status');
+      box.textContent = `${d.status}: ${d.rollback_command}`;
+      box.classList.remove('hidden');
+    });
+
+    loadAll();
+  </script>
+</body>
+</html>

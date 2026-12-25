@@ -1,0 +1,1250 @@
+{
+  "baseline_id": "VISUAL_QUALITY_BASELINE",
+  "git_tag": "visual-baseline-approved",
+  "backup_branches": [
+    "backup/phase12-b81e0b3",
+    "backup/phase13-visual-baseline-d81a44a"
+  ],
+  "git_head": "d81a44a027b05459450638fa2aaefc9dd4e4576a",
+  "git_branch": "feat/phase3-playable-vertical-slice",
+  "verified_ancestors": {
+    "phase11_763c4da": "763c4da5eb14680bf5d6c192d53441bf4afa0d0d",
+    "phase12_b81e0b3": "b81e0b3c0c65586a796c5a9656d8e00319ee8378",
+    "phase12_1_4f6f48e": "4f6f48e7f4912cde6d89b0ea90e2c2bde91a1fb9",
+    "phase13_d81a44a": "d81a44a027b05459450638fa2aaefc9dd4e4576a"
+  },
+  "created_at": "2026-12-18T10:50:11.449491+00:00",
+  "active_official_release": {
+    "active_release_id": "rel_m1_copy_aligned_v1",
+    "content_version": "1.0.1-copy-aligned",
+    "schema_version": "liaozhai-game-data-v1",
+    "bundle_sha256": "3e6fb492dfe528dfbe1ff07bfdddabc3476c7622fd779e739e5deb6683b96853",
+    "manifest_sha256": "8f58cb6b181531e1edb2856ad77c6f36ffbdd1c4860d540c9504093460a91bc9",
+    "switched_at": "2026-12-16T14:46:30.675369Z",
+    "switched_by": "m1-foundation",
+    "previous_release_id": "rel_m1_baseline_v0",
+    "switch_reason": "Promote copy-aligned canonical card catalog",
+    "switch_type": "PUBLISH"
+  },
+  "total_protected_files": 149,
+  "immutable_categories": [
+    "legacy_gongbi_and_ui_raw",
+    "phase13_fox_spirit_raw",
+    "phase13_ue5_audio",
+    "phase13_ue5_materials",
+    "phase13_ue5_textures"
+  ],
+  "protected_assets": {
+    "legacy_gongbi_and_ui_raw": [
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_BG_BlackMountainShrine.png",
+        "size_bytes": 2945068,
+        "sha256": "b52a4980d1e803ac314e7f2db77ad8020498e237fcb535043137a77a8f00f368",
+        "width": 2048,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_BG_DeepMountainMist.png",
+        "size_bytes": 2461455,
+        "sha256": "0f084211830a1563c8d7c3631df084aab871d8bf605975ff40193a9b02c19c6e",
+        "width": 2048,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_BG_DeepMountainMist_P11.png",
+        "size_bytes": 3177576,
+        "sha256": "70beeb6c43421a06d7ce00f5fce7e3865b0ee3476050a24df097d63f8e686986",
+        "width": 2048,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_AIGC_0.png",
+        "size_bytes": 187313,
+        "sha256": "cb05e2d3bea0430bc8f11c62b192e996703736e057e96ca906e8f4330d14803c",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_AIGC_1.png",
+        "size_bytes": 117880,
+        "sha256": "fab9668283fe288846476ddbba39a770840c1f2aa44c1f1ac522531560b8081c",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_AIGC_2.png",
+        "size_bytes": 185630,
+        "sha256": "52aa63ae72530398ca3de2305819ab11af08f33b7f035699f5948c3401648fad",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_AIGC_3.png",
+        "size_bytes": 118499,
+        "sha256": "439e1825b55aeb98a6fe1a2616bb283d82f73ebe1e9d138419f27a1c9ceab2cb",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_AnvilTemper.png",
+        "size_bytes": 153330,
+        "sha256": "93e53fac8aabfc528eab071156d51bb69824f254816b77a78825945d3d6b0e9a",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_BaguaMirror.png",
+        "size_bytes": 156114,
+        "sha256": "9ddefcd78f0cbccb60a809272abb2cc5503d8f4deedb944c7d3d3d05e424d2e0",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_BloodPactSlash.png",
+        "size_bytes": 159858,
+        "sha256": "78eb17365d96cb99805637f4c070e7e37a2e4fe9d46855d8d7a5823af74a08e9",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_BronzeArc.png",
+        "size_bytes": 154700,
+        "sha256": "e84edb82f74c5c0f45913fc657c0d5a8f05dbc0259c8bf4676b686ede29a2fa6",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_ClockShield.png",
+        "size_bytes": 178927,
+        "sha256": "2e2f6dc02aa179df2a1ae4466dad04c3d522a560843143c8238cfdea728fef87",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_EarthQuake.png",
+        "size_bytes": 185281,
+        "sha256": "4e4afce7ec27a258c7bd0d555390f04bd307fb4694385e61f994bcfd3531fbb1",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_EmberSlash.png",
+        "size_bytes": 174697,
+        "sha256": "2668bd911a93756ed133d5f45690834f5ccb5cf812e253516f29d34db98ec8cf",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_FlowingWater.png",
+        "size_bytes": 168736,
+        "sha256": "cd1e441a0fea386b0ee21c309938e5683407a24f1328ab35d7c90cd01bc120d0",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_FrostJar.png",
+        "size_bytes": 163101,
+        "sha256": "ea4b4dbb351348cd2d013110eed8c6b7cfa96b1001436ce06caaca3f2b2dde85",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_FUSE_0.png",
+        "size_bytes": 188170,
+        "sha256": "e1a77c15f18ca6be5b372d68a18f3248bc2e2cbb0908ef3ca5e508d47247efd4",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_FUSE_1.png",
+        "size_bytes": 112419,
+        "sha256": "047d4ee478ac111ae04cb3d3bda2a67034e062b5b1ebbfb746ff6570ca3af411",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_FUSE_2.png",
+        "size_bytes": 120273,
+        "sha256": "c3ab81e32e2c0a1243bbadcde5f1075979d8b54ae187005837b996f30a63df45",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_GlacierWall.png",
+        "size_bytes": 165920,
+        "sha256": "fb9a4a7e1ed83e3ac627139cf8d4a499f67882eb11f72e2825e730afc563d373",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_HellfireBrand.png",
+        "size_bytes": 182462,
+        "sha256": "f90501fc40a2231cc3062092369b0e8998735b39d2b22247b28b0061ca951168",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_IgniteDouble.png",
+        "size_bytes": 182145,
+        "sha256": "37ad8062af2ed5aae492ade6b3dd90c06910fbbb92193edc36fdb3f9e411bc7f",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_JadeRetain.png",
+        "size_bytes": 152158,
+        "sha256": "3ab252272457e866467217ad021fca395b3cf381fd0a4c7bceee83eea5261160",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_LavaBurst.png",
+        "size_bytes": 173665,
+        "sha256": "d749db06244bd7972f41fdf0a06809f7c9ce2a759f725914daa8e88cafb3ba36",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_Overclock.png",
+        "size_bytes": 157069,
+        "sha256": "5c16060c3c6e9e59f80955f0dffe14d80ce68164cb0b6ddc33e3c3453b0ed28a",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_PactForge_Aegis.png",
+        "size_bytes": 181521,
+        "sha256": "11baf97fea3d943926a947e5490e041aab5499d2be460edfb0d08933ad4a7f0f",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_PactForge_Phoenix.png",
+        "size_bytes": 185269,
+        "sha256": "ac7de135c6daa9d7d77894db900a05768472ffd708e62e5504616c1238598dd3",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_PactForge_Storm.png",
+        "size_bytes": 179095,
+        "sha256": "699ee5649fdcaaa6153bd574fa23bd0f6166287fce96b508d95dfd45fa2375c2",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_ShieldSlam.png",
+        "size_bytes": 188074,
+        "sha256": "76c1ced86c9e5f68d823c504d669a61ca4ae77f33ae6c6ef0aa85eb3680402eb",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_SoulHarvest.png",
+        "size_bytes": 163745,
+        "sha256": "44e791ad9fd8605d6f885fe0a989ef56580d85e03a96e726ede1b9a2ed74a32e",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_Superconduct.png",
+        "size_bytes": 150980,
+        "sha256": "63d16f147b1e82ad0c934c19b5c99bd3259a8f55437ab9793dde355f8c7214ba",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_SwiftBlade.png",
+        "size_bytes": 157535,
+        "sha256": "fe9228640981d968c45ab4a7d786caca0dad25ab289ec3d1a49356048cac0b32",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_SwordDance.png",
+        "size_bytes": 157098,
+        "sha256": "8b7294416a30fa0e99a0029153336bbbf21954fe502d8c56608ea19d2dcf51f1",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CARD_WuXingShift.png",
+        "size_bytes": 188264,
+        "sha256": "47693b8b42ef575d031f8de11b122f262ab45e3a61888a91516fcb87fdd41b54",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CardBack.png",
+        "size_bytes": 15740,
+        "sha256": "33617622f408f8e1c1dae66614f7bcf509376179c2b02a26a6e647068adc9422",
+        "width": 512,
+        "height": 768
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_BlackMountain_AnimSheet.png",
+        "size_bytes": 856214,
+        "sha256": "212d2beeaaa0faea12c3617ba1d387280c1755843fb048f3a1aab803d086881f",
+        "width": 2048,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_BlackMountainBoss.png",
+        "size_bytes": 878894,
+        "sha256": "f834bc72819b553e770a9a1deefa4b23a6e37ca3330ac928ab07e6a7a2860b71",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_Hero.png",
+        "size_bytes": 999988,
+        "sha256": "767271dac2902bce17c5838404e2385932e42182e756752873b759bf0e38a5f9",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_Hero_AnimSheet.png",
+        "size_bytes": 983791,
+        "sha256": "66b27c996d7620ae80a7083c78545275bc0feb60122f19a75b3a5ae9a8a714f5",
+        "width": 2048,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_Jiangshi.png",
+        "size_bytes": 866392,
+        "sha256": "ceb1d6f474519fab6b71c2dc1e4ac26383bd25438accf1c486db2779f791d42e",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_JudgeLu.png",
+        "size_bytes": 818971,
+        "sha256": "973b07a868abaac157bb99c205467e024db7f4e5c51d2dff23e5060d4351ce8a",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_MirrorDemon.png",
+        "size_bytes": 814735,
+        "sha256": "0c2125f2ef9f85a8c46363b3083f0e80e4776466ea8efd6593aee24a6a4df888",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_PaintedSkin.png",
+        "size_bytes": 920933,
+        "sha256": "29dbe770fc450a25f937d7dff1f0cd6b79865ff5a2b57ad95b66337227820751",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_TreeDemon.png",
+        "size_bytes": 906038,
+        "sha256": "cd21f8c1fe74aa116ec985fddde09a4aff2ac954c521e4cf22ac2001430aad7f",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_CHAR_TreeDemon_AnimSheet.png",
+        "size_bytes": 809015,
+        "sha256": "179f5ac20cf9855834339cd941f99081fd87abef9ad6ca9f28bad2171e0af68b",
+        "width": 2048,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_ENV_DeepMountain_MidFrame.png",
+        "size_bytes": 1701546,
+        "sha256": "07391d14ec57b9d13e50fa5c5ac9b22d3925a994e699f2d7633416679784bb02",
+        "width": 2048,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_Liaozhai_Backdrop.png",
+        "size_bytes": 1447330,
+        "sha256": "58b3ce0b12216228f90e9fb6fb2863d7d504d3131ce6f9cad36f7266b6ada1e3",
+        "width": 1344,
+        "height": 756
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_Liaozhai_Playmat.png",
+        "size_bytes": 1692850,
+        "sha256": "98327f64ce19e1dfe94fb3ef9fd49be041295a7b3d16d37beb4dd573473e6d9f",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_PBR_Brass_Albedo.png",
+        "size_bytes": 265301,
+        "sha256": "47be9804b9c0c03bebf2b3b477d9ac72ac105fdba3e444c38985e91cf02de61c",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_PBR_Brass_Normal.png",
+        "size_bytes": 472729,
+        "sha256": "77f44e10b5dd2f9661bb643f2b34e4655dedec211b81bbe4f95404cdbac5a580",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_PBR_Cloth_Albedo.png",
+        "size_bytes": 287099,
+        "sha256": "241573f668a73933755e4177e11a679e242f237466f362271ad34ebb11248b0c",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_PBR_Cloth_Normal.png",
+        "size_bytes": 680260,
+        "sha256": "29253c6eb78d3ffdc953fcb3cc5997a730c178a692dcbfcd6155eaefdd3a0546",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_PBR_Stone_Albedo.png",
+        "size_bytes": 305202,
+        "sha256": "64ed189cf73eb48617670e486524fa517f3f0ba59042babf09e9b775f276451f",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_PBR_Stone_Normal.png",
+        "size_bytes": 741564,
+        "sha256": "bc40157add1081b8deddf9984624ea198e81ea98a58ae1f863413f745f93b810",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_PBR_Wood_Albedo.png",
+        "size_bytes": 257349,
+        "sha256": "9b01590f5710f093bbf897754fba0b049a9d226cd48c05a2a7d7b89673218812",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_PBR_Wood_Normal.png",
+        "size_bytes": 584371,
+        "sha256": "9cf2e2348dc135f46ab14956aecfa60fe4303ceb4a8d1f4d072206aed4b789f5",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_TablePlaymat.png",
+        "size_bytes": 491558,
+        "sha256": "5517b5ef204742c56062b43c38b0e0611d1d416fb624846ab59d3b0563047d04",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_BaguaShield.png",
+        "size_bytes": 1705686,
+        "sha256": "217990083e021f16b4cb3c375313bda33d44a5f5cd2be35af6ac27b317f015a9",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_SlashFire.png",
+        "size_bytes": 1178530,
+        "sha256": "a4aaf4fad0a2fc43335f55e0a5964a0857e52a617008ee8d5e9110a6f47b7403",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_SlashMetal.png",
+        "size_bytes": 829916,
+        "sha256": "3b40fe94eba6c9a88f9b0d439ca9c72ce05c0337403e5b1b4c081c7585ea0f95",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/T_VFX_SlashWoodWater.png",
+        "size_bytes": 920676,
+        "sha256": "fc2b98fd4a5d08fab96b9039cb9dbd7440d5c4a7b248c4676a767c751b48f7d3",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_AIGC_Forged.png",
+        "size_bytes": 38383,
+        "sha256": "dff114eb4783d2d656e79d31d379c108c18d956484b2ebe4a8ff6e40f390bf40",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_BossEnrage.png",
+        "size_bytes": 32586,
+        "sha256": "5cbb4f9f6f8e1eff9fc71a335a01979f7de55dfccc3c05ce3b48b11a93d15247",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_Break.png",
+        "size_bytes": 35813,
+        "sha256": "9b05b510380110ee3ff841939f7bbacf120ae615bcf31616b404e06fa81fa1e5",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_Defeat.png",
+        "size_bytes": 27073,
+        "sha256": "a5a5b1636a9548c8b4fcbbd0f81b273b5ea6d5d5821518f0776f62e40e930ecc",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_Fusion.png",
+        "size_bytes": 37644,
+        "sha256": "b0f4e64a387ae97b9fdbbdc97430acd2db6840978c4bc478d02a52d0d05c0966",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_Guide.png",
+        "size_bytes": 29645,
+        "sha256": "c7411fa36fe40059abed91a09a8fb821648c5aacab72848070291d99d4b946e3",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_HexDrop.png",
+        "size_bytes": 40260,
+        "sha256": "c1c841e156f28a3438f1084f10b36514f9fab37a98a67ac11e80fdea63e0d784",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_MapChoice.png",
+        "size_bytes": 35042,
+        "sha256": "853bf55f4e59b627f888aba557e503167d43398f9d774cca8f796a9c17409b7f",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_Overdrive.png",
+        "size_bytes": 30549,
+        "sha256": "ae0917f101102435f31c12ba9a0f6b856fb4ec193398a8bf271a4e4336c90351",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_Quench.png",
+        "size_bytes": 25437,
+        "sha256": "ded6c3f2695c4c39c88441f04c3654ad913c7849e8990a43c145017aa63d49e7",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_Reward.png",
+        "size_bytes": 35561,
+        "sha256": "03552912e9a7444cdb8cc5e7f45088cba695811e06e0b2f5eabd828fef76b05a",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_Superconduct.png",
+        "size_bytes": 24430,
+        "sha256": "5a2992aa4444f9a4bd2bffc73e9645f82f0d6c5d7d736a434e03c568efcd50ea",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_Victory.png",
+        "size_bytes": 30168,
+        "sha256": "7afb3b9ba9997f0ad899ae6f53589a4378a3665f02f6308ba2d81eca4ab9fa53",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Banner_WeaponForge.png",
+        "size_bytes": 34471,
+        "sha256": "5ea39edc8cea5e8b47f6db7cc1d9a34831e12200d202a1c02b73bd895108581b",
+        "width": 760,
+        "height": 124
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Btn_Crimson.png",
+        "size_bytes": 1095,
+        "sha256": "23b89c2ae103f8c8a267ae2de9566e6638da6f21e2e1809dc1089bb9a33343ba",
+        "width": 240,
+        "height": 62
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Btn_Dark.png",
+        "size_bytes": 1092,
+        "sha256": "dc4bb05a47d0031a555200dfb6c9cc055e8bbbc7c2f1758ca56cd1f0754d693b",
+        "width": 240,
+        "height": 62
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Btn_Gold.png",
+        "size_bytes": 1080,
+        "sha256": "f6ee566bf13e728c37922d45a74c022e6fd5320d97c5e171efdbeff0ebfeeb5b",
+        "width": 240,
+        "height": 62
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Btn_Jade.png",
+        "size_bytes": 1066,
+        "sha256": "cda6d52ec2c5717ac46bc59b3d9aade8b0b630395999d601b7430e92b4be48cd",
+        "width": 240,
+        "height": 62
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Btn_Purple.png",
+        "size_bytes": 1038,
+        "sha256": "8394ee525d9c3e2a48ba7ea24801eb8c08687c5f4e1983d4034b820d8bddfd8a",
+        "width": 240,
+        "height": 62
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Frame_EnemyPlaque.png",
+        "size_bytes": 1409,
+        "sha256": "45d03834fc3d0ace9295b56022d015e55ebda1bb99d6be69b96651e90399c928",
+        "width": 320,
+        "height": 118
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Frame_HexCard.png",
+        "size_bytes": 2301,
+        "sha256": "f9932e198e78f02a1eeffc44cd7c0da156e3f3548dee20a13bce0e2f92bc4837",
+        "width": 360,
+        "height": 290
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Frame_Panel.png",
+        "size_bytes": 2944,
+        "sha256": "eb8cdec943bcb39cecd945e19ed89f3fae83ba1365b1eca9083031d02c74047c",
+        "width": 620,
+        "height": 360
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Frame_TopBar.png",
+        "size_bytes": 1761,
+        "sha256": "ab694f144a058de19e68632419a3febbb05ee0e62aa81a1e0016f75c25611932",
+        "width": 1280,
+        "height": 86
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/TabletopArt/UI_Frame_Tutorial.png",
+        "size_bytes": 1766,
+        "sha256": "ec0b04d79381fbec3928d17125ccb9c4de6d1b9d34c1e4551c974baa10e9ff46",
+        "width": 760,
+        "height": 114
+      }
+    ],
+    "phase13_fox_spirit_raw": [
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/Audio/AMB_P13_RuinedFoxShrine.wav",
+        "size_bytes": 882044,
+        "sha256": "955f2283a0e53f9262e31269bf364dc0bff8634cee89e9be4e95a74891e21262"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/Audio/SFX_P13_Fox_Death.wav",
+        "size_bytes": 194084,
+        "sha256": "995977da05a90a617af237077115caa9dc523b821720aff6ff30b34b9740398c"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/Audio/SFX_P13_Fox_HitReact.wav",
+        "size_bytes": 66194,
+        "sha256": "5b59f73b293b9ab4eb751de0ba6a660ce1b5cd30d3d4baf3e6d8c7bce124597f"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/Audio/SFX_P13_Fox_IdleRustle.wav",
+        "size_bytes": 132344,
+        "sha256": "aedc0064539e6254fdb8eec669e24140280f2a78de54778bc954254e4c4b630e"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/Audio/SFX_P13_Fox_SkillCharge.wav",
+        "size_bytes": 119114,
+        "sha256": "261d03e7f524bb4c5460d8df0b7fd35f84e980203264c35aafe9a64b15c6e328"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/Audio/SFX_P13_FoxFire_Flight.wav",
+        "size_bytes": 83834,
+        "sha256": "0b2acce9d5ed44e9a0a610e542956f86014799564a0d614341a15676f214ec86"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/Audio/SFX_P13_FoxFire_Impact.wav",
+        "size_bytes": 92654,
+        "sha256": "872d7c2f93416dd043af9e0553f5e641ef0b07470ea823e61c495479baef96a5"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/Audio/SFX_P13_FoxFire_Spawn.wav",
+        "size_bytes": 75014,
+        "sha256": "a858f5fc75010739de7d7370204d01b229094170213a3ab7fdac666e7cda6ba5"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/T_CHAR_InkShadow.png",
+        "size_bytes": 32560,
+        "sha256": "815cb12b344ef644c1a4eca54ae5ebdca0d48f5d377a34516fb19bdf8acf2702",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/T_FOX_AnimAtlas_4x4.png",
+        "size_bytes": 3017021,
+        "sha256": "1bf7ab02b2cb3704fbe8341ba5e86d1bccde0d901ff5d41f5d0686669b674db6",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/T_FOX_Portrait.png",
+        "size_bytes": 574399,
+        "sha256": "392d64926192085a8ef7613f7335e2649d3c890cf4b23137fa176d4ede7afd51",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/T_FOX_SpiritTail.png",
+        "size_bytes": 120897,
+        "sha256": "37ca5ecca96a44cc042f91dee876aa421edc41b8f519dd4593d32f34817ffc4b",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/T_VFX_FoxFire_4x2.png",
+        "size_bytes": 933996,
+        "sha256": "c6b741e4d4792ddf03de5500b60086a065c9e999bd1ce1657e6a59d1ae2f2617",
+        "width": 2048,
+        "height": 1024
+      },
+      {
+        "rel_path": "ue5_rift_echoes/RawAssets/Phase13_FoxSpirit/T_VFX_FoxImpactRing.png",
+        "size_bytes": 118877,
+        "sha256": "6f557065e32b11655177126ffcadadd6df9ac9938f8a0f4676be4bfe4511ce0b",
+        "width": 512,
+        "height": 512
+      }
+    ],
+    "phase13_ue5_textures": [
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Textures/Phase13/T_BG_DeepMountainMist_P11.uasset",
+        "size_bytes": 3419909,
+        "sha256": "f1d0f6f839176676ea3e8069f92dde42c545dbfb5371ee372b9c85181693c819"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Textures/Phase13/T_CHAR_InkShadow.uasset",
+        "size_bytes": 42823,
+        "sha256": "54a99de672e71188c354a2830691289e39ae18c5de21fa7608823742f5001a4b"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Textures/Phase13/T_FOX_AnimAtlas_4x4.uasset",
+        "size_bytes": 2785505,
+        "sha256": "6294e6011e8bd77c5eff189b307704e16bf20670c3e8a7a88e61e62e2e0c2b6b"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Textures/Phase13/T_FOX_Portrait.uasset",
+        "size_bytes": 544544,
+        "sha256": "3ffbfa0df5c0c310ca480932cc8ecd6f7e23fbbbedb986237857c4e073bf9949"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Textures/Phase13/T_FOX_SpiritTail.uasset",
+        "size_bytes": 132093,
+        "sha256": "3b190863ceddf95cd271a8dc662fd33daff0b911c55dfa4c01586a81c30f6b49"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Textures/Phase13/T_VFX_FoxFire_4x2.uasset",
+        "size_bytes": 938485,
+        "sha256": "0d2b1c42c261798d16cc8e49bf987c0e38c781d2a8318d3adc47c8354b9926d2"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Textures/Phase13/T_VFX_FoxImpactRing.uasset",
+        "size_bytes": 130668,
+        "sha256": "dce33ff8e62620faf026083ee22efaff5b6d79b5aea506a98bd3c357ee92be25"
+      }
+    ],
+    "phase13_ue5_audio": [
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Audio/Phase13/AMB_P13_RuinedFoxShrine.uasset",
+        "size_bytes": 503524,
+        "sha256": "f7c6a3fbc76443ae506e8227795c921df034152a07210e5ef1983f13806f595c"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Audio/Phase13/SFX_P13_Fox_Death.uasset",
+        "size_bytes": 131025,
+        "sha256": "1cb6a8a5144b8a221b4a6a616a9d334995e7cbe6581413b90077a88bea71e8f8"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Audio/Phase13/SFX_P13_Fox_HitReact.uasset",
+        "size_bytes": 49018,
+        "sha256": "0a47a810663b779b5c22648c15dc5cb57d88d37ee027f426a97aec85f4f29aa5"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Audio/Phase13/SFX_P13_Fox_IdleRustle.uasset",
+        "size_bytes": 92528,
+        "sha256": "f35d61fee3b4eea0a78f6905a2194e5eff3c564563e07bb01a9e19fcabe4a447"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Audio/Phase13/SFX_P13_Fox_SkillCharge.uasset",
+        "size_bytes": 85657,
+        "sha256": "aa0a4c41d699e6c69ab3e09623854c9e82e1a1c6bf748a7b1fd6187fe93c9026"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Audio/Phase13/SFX_P13_FoxFire_Flight.uasset",
+        "size_bytes": 68286,
+        "sha256": "d273378d285669ffe1a2f1960bf13ecae527b7b3e34fa5f3a289a958a36ef330"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Audio/Phase13/SFX_P13_FoxFire_Impact.uasset",
+        "size_bytes": 63150,
+        "sha256": "949b25b68adb0614d1ca77773445da45b3dfcfb59bf74ef389cf495f1fb830bb"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Audio/Phase13/SFX_P13_FoxFire_Spawn.uasset",
+        "size_bytes": 59403,
+        "sha256": "824782a7f4ea6fa1c8afa56978f5353d31a303e49dde56a3368f8c90f4737676"
+      }
+    ],
+    "phase13_ue5_materials": [
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/M_HD25D_SpriteSheet.uasset",
+        "size_bytes": 18613,
+        "sha256": "7f09ae4b87adc4121667b3e3d5dc596479d8f78525a568f007b06fc91729b686"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/M_Liaozhai_25D_GridAnim.uasset",
+        "size_bytes": 23256,
+        "sha256": "cdfc54a898ef258389e38635172929ce2fa0c3d5fd0f3c6d5195f898f52cccc7"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/M_Liaozhai_FoxFire_VFX.uasset",
+        "size_bytes": 24898,
+        "sha256": "728d78610499cd32190804eff6434ef4fdcbc11988b507ea196360565f8b9ab5"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/M_P13_MoonlitStageBG.uasset",
+        "size_bytes": 13345,
+        "sha256": "752c391a77c5a35f9307a0471aae40a3457ec8e969eb4f5763701905a45dbc35"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_BG_BlackMountainShrine.uasset",
+        "size_bytes": 4505,
+        "sha256": "dc85b4f1d6b5f0f0c2ef541ed18a9fce0e3a21f0b9247b25313f77d15595f1e6"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_BG_DeepMountainMist.uasset",
+        "size_bytes": 8598,
+        "sha256": "98b02cae31ac5104a637587385e95ed9bd57ed8f429159389c7d05fb759dbb78"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_CHAR_BlackMountain_Anim.uasset",
+        "size_bytes": 9958,
+        "sha256": "50d88723975e858dca248d05fa8d8c5e64859b9f44238d21890bd5d4cadac19b"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_CHAR_BlackMountainBoss.uasset",
+        "size_bytes": 11380,
+        "sha256": "a0f3e46a1114f608ae32fa021f0d37f2c469cd886d56f622f72610823df55f3e"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_CHAR_Hero.uasset",
+        "size_bytes": 11258,
+        "sha256": "0d97ec0641512c79e2cbeae8f9ea4fe617952e6d874f84ca562d3c5979eeeb31"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_CHAR_Hero_Anim.uasset",
+        "size_bytes": 9886,
+        "sha256": "3a817a942a82d4a669d06a241f0aa1cafbaee8606aacaa4a51d3259a631b19f5"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_CHAR_Jiangshi.uasset",
+        "size_bytes": 10667,
+        "sha256": "033981b2da400bd9aee5841622c5220890e0199295b973f241af9e0810867486"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_CHAR_JudgeLu.uasset",
+        "size_bytes": 10940,
+        "sha256": "5d5fd1db2d08682f07602ec9931dd7392de3b7d91973cd406f5dda204edb1786"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_CHAR_MirrorDemon.uasset",
+        "size_bytes": 3582,
+        "sha256": "76ec5bb43c76346862780181ccf65f2e3126f1c49b7f95a9f80cb559ea3febec"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_CHAR_PaintedSkin.uasset",
+        "size_bytes": 10586,
+        "sha256": "5b7a5bb20cdf14c11a32153f968fb1c134cf95da2705cbdb68c4899b365b9239"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_CHAR_TreeDemon.uasset",
+        "size_bytes": 11621,
+        "sha256": "2effddd8e6541d421f3719a393b48e34a7526d9ae42528d0e4e8a98b230c68ff"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_CHAR_TreeDemon_Anim.uasset",
+        "size_bytes": 9913,
+        "sha256": "7cccbd86e33174c4802b40f85ee7d2181e491fb7112ae07b347c8a5e2699989a"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_BG_DeepMountainMist.uasset",
+        "size_bytes": 14833,
+        "sha256": "8aa0e97a7823c67ceb9aeddd3f7915f0e73123641b9781668e6b0c43ec4bdd73"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_Boss_Gongbi.uasset",
+        "size_bytes": 12663,
+        "sha256": "1deb10af49a9bdf0f5e0726af0e399bb16dffbccaae9ca98317dc0f1ce0699b9"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_FoxFire_VFX.uasset",
+        "size_bytes": 12482,
+        "sha256": "a8ec0744250c815a43d668d03e6ea4bb4729e52acfa80c904d0e7b41bd5d6996"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_FoxImpactRing.uasset",
+        "size_bytes": 12052,
+        "sha256": "27704e1a7834b63ee7bfd739f25ee140e5476f5b457e87d8b6f5cd24047db0f1"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_FoxSpirit_Anim.uasset",
+        "size_bytes": 15410,
+        "sha256": "6ac47f4cea5729bd05ef6b6e99940a14ac608594200cc1c7e0fab4de401d6aeb"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_FoxSpirit_Tail.uasset",
+        "size_bytes": 11418,
+        "sha256": "b7d924229cb640cdc1e1652a3ca93288efadc52662950c9f3034710cc6a99198"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_Hero_Gongbi.uasset",
+        "size_bytes": 13339,
+        "sha256": "3efb6acc33f5786e9da01c91ec1a93b5d034091f9c77848be6d7b2af2a17d7b3"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_InkShadow.uasset",
+        "size_bytes": 9322,
+        "sha256": "fdbb8ca30adda64a54d1561bda4140865709726970eb5384f1402a66704d4c9c"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_Jiangshi_Gongbi.uasset",
+        "size_bytes": 12428,
+        "sha256": "22f2d461cad5d355946940a0aadd9a3017f5f7dd8d3eebdbc6594d983b900535"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_JudgeLu_Gongbi.uasset",
+        "size_bytes": 11247,
+        "sha256": "1c3d38bc2e18bc17de3c4c71339ef755bb4d1c00aa1ae8cc4f0d2ae3830c8d1f"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_MirrorDemon_Gongbi.uasset",
+        "size_bytes": 11279,
+        "sha256": "a3d2277d9d1728633e01003f973253d38a18fbdea57386109e05a78d6fc5f348"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_PaintedSkin_Gongbi.uasset",
+        "size_bytes": 12476,
+        "sha256": "0e0ff35af63c92890aea2cbc8b801ac939c4d11c6aa1469cbf5af7e11e766eec"
+      },
+      {
+        "rel_path": "ue5_rift_echoes/Content/RiftTable/Materials/MI_P13_TreeDemon_Gongbi.uasset",
+        "size_bytes": 11263,
+        "sha256": "76995a55e4a7b305fc7d148c39af2320247906586d9987c2c60188198811a119"
+      }
+    ]
+  },
+  "tracked_entry_files": {
+    "active_release_pointer": {
+      "rel_path": "data/releases/active_release.json",
+      "size_bytes": 539,
+      "sha256": "037a0fca6ebd850622084154f24d51d456f59baccd63673062497d4ac19df65a",
+      "immutable": true
+    },
+    "uproject": {
+      "rel_path": "ue5_rift_echoes/RiftEchoes.uproject",
+      "size_bytes": 1209,
+      "sha256": "287d9eef0bb24676d4c03ded659762862e50439c3066cbb91c53e2aa4121a263",
+      "immutable": true
+    },
+    "launcher_bat": {
+      "rel_path": "启动_神盾工坊_UE59与控制台.bat",
+      "size_bytes": 1549,
+      "sha256": "ef9679f9f986595421196bcf039b44efc7da6b37803f941398ece819b325092c",
+      "immutable": false
+    },
+    "ue_init_entry": {
+      "rel_path": "ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/init_unreal.py",
+      "size_bytes": 3227,
+      "sha256": "d62a4ab1c68707d4e36f90531b647b860dadd8008bfae928cd9490913604b833",
+      "immutable": false
+    },
+    "phase13_stage_driver": {
+      "rel_path": "ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/aegis_tools/phase13_liaozhai_25d_stage.py",
+      "size_bytes": 52680,
+      "sha256": "579660d1da1ac696b66193273342a23e4194d44c2c29545ac9af04054b93facc",
+      "immutable": false
+    },
+    "shared_combat_resolver": {
+      "rel_path": "apps/liaozhai_combat_kernel/resolver.py",
+      "size_bytes": 12298,
+      "sha256": "19e0b3946195a19e30d6c6bec6307f7638fe86ed757a4877924dcab248709a2a",
+      "immutable": true
+    }
+  },
+  "visual_baseline_screenshots": {
+    "wave1_idle_baseline": {
+      "rel_path": "artifacts/phase14/visual_baseline/screenshots/wave1_idle_baseline.png",
+      "source_rel_path": "artifacts/phase13/after/01_after_wave1_idle.png",
+      "sha256": "b457a9e2b4a350ab05d808e8ac13240a0bc6b8776588373edaea88b9be8979ef",
+      "map": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+      "state": "WAVE1_PLAYER_TURN_IDLE",
+      "camera": {
+        "loc": [
+          0.0,
+          960.0,
+          210.0
+        ],
+        "rot": [
+          0.0,
+          -4.0,
+          -90.0
+        ],
+        "fov": 46.0
+      },
+      "metrics": {
+        "width": 2560,
+        "height": 1528,
+        "mean_luma": 0.306,
+        "std_luma": 0.2077,
+        "edge_energy": 0.05251,
+        "mean_saturation": 0.2282,
+        "neon_pixel_ratio": 1e-05,
+        "rgb_hist_8": [
+          [
+            1.9251,
+            1.8387,
+            1.5672,
+            1.0959,
+            0.6459,
+            0.5729,
+            0.2215,
+            0.1329
+          ],
+          [
+            1.7499,
+            1.9736,
+            1.5492,
+            1.1958,
+            0.7171,
+            0.5578,
+            0.2204,
+            0.0363
+          ],
+          [
+            2.2106,
+            2.0112,
+            1.5765,
+            1.043,
+            0.715,
+            0.2836,
+            0.1322,
+            0.0279
+          ]
+        ],
+        "thumb_mean_rgb": [
+          0.311,
+          0.3107,
+          0.2723
+        ]
+      }
+    },
+    "fox_observe_baseline": {
+      "rel_path": "artifacts/phase14/visual_baseline/screenshots/fox_observe_baseline.png",
+      "source_rel_path": "artifacts/phase13/after/02_fox_observe_telegraph.png",
+      "sha256": "89eb75f25555e8481c3651a3e3b8e4eacb43487dd2c1720e83ed77aed81d8b2d",
+      "map": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+      "state": "WAVE1_FOX_OBSERVE_CAST_PEAK",
+      "camera": {
+        "loc": [
+          0.0,
+          960.0,
+          210.0
+        ],
+        "rot": [
+          0.0,
+          -4.0,
+          -90.0
+        ],
+        "fov": 46.0
+      },
+      "metrics": {
+        "width": 2560,
+        "height": 1528,
+        "mean_luma": 0.3091,
+        "std_luma": 0.2108,
+        "edge_energy": 0.05345,
+        "mean_saturation": 0.2275,
+        "neon_pixel_ratio": 1e-05,
+        "rgb_hist_8": [
+          [
+            1.9231,
+            1.8222,
+            1.5646,
+            1.0798,
+            0.6357,
+            0.5815,
+            0.2613,
+            0.1317
+          ],
+          [
+            1.7534,
+            1.9282,
+            1.5377,
+            1.2135,
+            0.7151,
+            0.5535,
+            0.2596,
+            0.0388
+          ],
+          [
+            2.2119,
+            1.9512,
+            1.5854,
+            1.0661,
+            0.7087,
+            0.2848,
+            0.1621,
+            0.0298
+          ]
+        ],
+        "thumb_mean_rgb": [
+          0.3136,
+          0.314,
+          0.2754
+        ]
+      }
+    },
+    "fox_fire_lunge_baseline": {
+      "rel_path": "artifacts/phase14/visual_baseline/screenshots/fox_fire_lunge_baseline.png",
+      "source_rel_path": "artifacts/phase13/after/03_fox_fire_prep_orbs.png",
+      "sha256": "f6859a76a971bd51cf0bea65211a827042e68ab1e7812a31d836314037b16c6e",
+      "map": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+      "state": "WAVE1_FOX_FIRE_LUNGE_ORBS",
+      "camera": {
+        "loc": [
+          0.0,
+          960.0,
+          210.0
+        ],
+        "rot": [
+          0.0,
+          -4.0,
+          -90.0
+        ],
+        "fov": 46.0
+      },
+      "metrics": {
+        "width": 2560,
+        "height": 1528,
+        "mean_luma": 0.3251,
+        "std_luma": 0.222,
+        "edge_energy": 0.04723,
+        "mean_saturation": 0.2126,
+        "neon_pixel_ratio": 0.0,
+        "rgb_hist_8": [
+          [
+            1.8676,
+            1.8028,
+            1.4852,
+            1.1089,
+            0.7025,
+            0.6164,
+            0.2996,
+            0.117
+          ],
+          [
+            1.6713,
+            1.7893,
+            1.5025,
+            1.1881,
+            0.7905,
+            0.617,
+            0.3483,
+            0.093
+          ],
+          [
+            2.0918,
+            1.8407,
+            1.5352,
+            1.0149,
+            0.7927,
+            0.389,
+            0.273,
+            0.0627
+          ]
+        ],
+        "thumb_mean_rgb": [
+          0.3213,
+          0.333,
+          0.2968
+        ]
+      }
+    },
+    "fox_death_dissolve_baseline": {
+      "rel_path": "artifacts/phase14/visual_baseline/screenshots/fox_death_dissolve_baseline.png",
+      "source_rel_path": "artifacts/phase13/after/07a_fox_death_kneel.png",
+      "sha256": "25dc21745223c4607ce5a9ecd85e2d35b57185a4ba9b7a75c7786138727e1ffb",
+      "map": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+      "state": "WAVE1_FOX_DEATH_DISSOLVE",
+      "camera": {
+        "loc": [
+          0.0,
+          960.0,
+          210.0
+        ],
+        "rot": [
+          0.0,
+          -4.0,
+          -90.0
+        ],
+        "fov": 46.0
+      },
+      "metrics": {
+        "width": 2560,
+        "height": 1528,
+        "mean_luma": 0.3045,
+        "std_luma": 0.2048,
+        "edge_energy": 0.05003,
+        "mean_saturation": 0.2191,
+        "neon_pixel_ratio": 1e-05,
+        "rgb_hist_8": [
+          [
+            1.9504,
+            1.8616,
+            1.5685,
+            1.1107,
+            0.6609,
+            0.5918,
+            0.1615,
+            0.0947
+          ],
+          [
+            1.7302,
+            1.9695,
+            1.5413,
+            1.2173,
+            0.7481,
+            0.5812,
+            0.182,
+            0.0304
+          ],
+          [
+            2.1632,
+            1.9999,
+            1.5531,
+            1.0827,
+            0.7487,
+            0.3244,
+            0.0967,
+            0.0314
+          ]
+        ],
+        "thumb_mean_rgb": [
+          0.3046,
+          0.3106,
+          0.2757
+        ]
+      }
+    }
+  }
+}

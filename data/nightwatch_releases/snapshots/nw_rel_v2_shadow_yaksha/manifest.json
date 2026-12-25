@@ -1,0 +1,77 @@
+{
+  "release_id": "nw_rel_v2_shadow_yaksha",
+  "game_id": "nightwatch_action_roguelite",
+  "schema_version": "nightwatch-action-v2",
+  "created_at_utc": "2026-12-17T13:23:24.166295+00:00",
+  "approved_by": "phase6_automated_gate_pending_human_playtest",
+  "file_hashes": {
+    "action_enemies.json": "d3980a4a43fb0c6067b36c8087c6c37759e28e64dbd8f652027e1a9ae602b570",
+    "investigation_quest.json": "b41a2f5b495d7a03655f38c8242fc4e4aaafd6ef5443c250f0539e4514c35baf",
+    "relics_and_upgrades.json": "b994f83e12decd299cacca2e3e5020092ea728441cf3770bbdf47632911eca9e"
+  },
+  "assets_provenance": {
+    "hero_sheet": {
+      "sheet_id": "NW_HeroSheet_4x2",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_hero_spritesheet_final_1797513596254.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_HeroSheet.png",
+      "cols": 4,
+      "rows": 2,
+      "frame_count": 8,
+      "width": 2048,
+      "height": 1024,
+      "is_power_of_two": true,
+      "total_fg_ratio": 0.2775,
+      "frame_fg_ratios": [
+        0.2554,
+        0.2605,
+        0.239,
+        0.2837,
+        0.2564,
+        0.3157,
+        0.3421,
+        0.2672
+      ],
+      "empty_frames": [],
+      "sha256": "b3bbf547f61a542d9f813d810e3e74bad079f5ec8d4ea7f49115f3ae63ecafc6",
+      "processing_ms": 2074.51,
+      "passed": true
+    },
+    "yaksha_sheet": {
+      "sheet_id": "NW_ShadowYakshaSheet_4x1",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_shadow_yaksha_spritesheet_1797513453270.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_ShadowYakshaSheet.png",
+      "cols": 4,
+      "rows": 1,
+      "frame_count": 4,
+      "width": 2048,
+      "height": 512,
+      "is_power_of_two": true,
+      "total_fg_ratio": 0.1412,
+      "frame_fg_ratios": [
+        0.1298,
+        0.1454,
+        0.1654,
+        0.1244
+      ],
+      "empty_frames": [],
+      "sha256": "d7c9cc1bd82487cd3717549d2113480a861c2e0cc3beda2b3788b31090312354",
+      "processing_ms": 1095.64,
+      "passed": true
+    },
+    "alley_ground": {
+      "asset_id": "T_NW_AlleyGround",
+      "asset_origin": "ORIGINAL_AIGC_NANO_BANANA",
+      "source_path": "C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_alley_ground_tile_1797513452073.jpg",
+      "output_path": "D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/NightWatchArt/T_NW_AlleyGround.png",
+      "width": 1024,
+      "height": 1024,
+      "is_power_of_two": true,
+      "sha256": "3d77a2f43a6d5709f29c7f6a1c262c0c2074bcd25e53d7396c5619cab44c3f47",
+      "processing_ms": 286.02,
+      "passed": true
+    },
+    "sfx_count": 8
+  }
+}

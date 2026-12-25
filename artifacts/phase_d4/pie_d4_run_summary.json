@@ -1,0 +1,143 @@
+{
+  "status": "PASS",
+  "reason": "Completed all 4 Phase D4 16:9 captures & telemetry",
+  "duration_sec": 28.5,
+  "captured": {
+    "d4_01_wave1_16x9_studio_hud": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d4\\screenshots\\d4_01_wave1_16x9_studio_hud.png",
+      "width": 1600,
+      "height": 903,
+      "bytes": 2519135
+    },
+    "d4_02_wave1_16x9_hover_arc": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d4\\screenshots\\d4_02_wave1_16x9_hover_arc.png",
+      "width": 1600,
+      "height": 903,
+      "bytes": 2498511
+    },
+    "d4_04_water_16x9_tidal_vfx": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d4\\screenshots\\d4_04_water_16x9_tidal_vfx.png",
+      "width": 1600,
+      "height": 903,
+      "bytes": 2460795
+    },
+    "d4_03_wave5_16x9_boss_6cards": {
+      "path": "D:\\Workspace\\AegisForge\\artifacts\\phase_d4\\screenshots\\d4_03_wave5_16x9_boss_6cards.png",
+      "width": 1600,
+      "height": 903,
+      "bytes": 2545517
+    }
+  },
+  "hand_rects_wave5": [
+    [
+      270.24,
+      640.63,
+      171.57,
+      257.35
+    ],
+    [
+      447.83,
+      637.87,
+      171.57,
+      257.35
+    ],
+    [
+      625.42,
+      635.86,
+      171.57,
+      257.35
+    ],
+    [
+      803.01,
+      635.86,
+      171.57,
+      257.35
+    ],
+    [
+      980.6,
+      637.87,
+      171.57,
+      257.35
+    ],
+    [
+      1158.19,
+      640.63,
+      171.57,
+      257.35
+    ]
+  ],
+  "frame_metrics": {
+    "samples": 922,
+    "avg_fps": 57.15,
+    "avg_frame_ms": 17.497,
+    "p50_frame_ms": 16.669,
+    "p95_frame_ms": 17.136,
+    "sampling_sec": 16.13
+  },
+  "events": [
+    {
+      "t": 0.0,
+      "msg": "Registered Phase D4 16:9 UI Audit Slate callback"
+    },
+    {
+      "t": 6.25,
+      "msg": "PlaySettings config warn: LevelEditorPlaySettings: Failed to find property 'last_executed_play_mode_type' for attribute 'last_executed_play_mode_type' on 'LevelEditorPlaySettings'"
+    },
+    {
+      "t": 6.25,
+      "msg": "Sent Alt+P to UE editor hwnd=394652"
+    },
+    {
+      "t": 9.95,
+      "msg": "Active PIE viewport verified: 1600x903"
+    },
+    {
+      "t": 13.76,
+      "msg": "Requested 16:9 GPU shot 'd4_01_wave1_16x9_studio_hud' vp=[1600, 903]"
+    },
+    {
+      "t": 14.4,
+      "msg": "Captured 'd4_01_wave1_16x9_studio_hud' -> 1600x903 (2519135 bytes)"
+    },
+    {
+      "t": 16.42,
+      "msg": "Requested 16:9 GPU shot 'd4_02_wave1_16x9_hover_arc' vp=[1600, 903]"
+    },
+    {
+      "t": 16.65,
+      "msg": "Captured 'd4_02_wave1_16x9_hover_arc' -> 1600x903 (2498511 bytes)"
+    },
+    {
+      "t": 17.5,
+      "msg": "Played water card idx=2 on 荒祠狐魅"
+    },
+    {
+      "t": 17.84,
+      "msg": "Capturing sweeping water tidal VFX PEAK t=0.34s fx_age=0.100s fx=2"
+    },
+    {
+      "t": 17.84,
+      "msg": "Requested 16:9 GPU shot 'd4_04_water_16x9_tidal_vfx' vp=[1600, 903]"
+    },
+    {
+      "t": 18.07,
+      "msg": "Captured 'd4_04_water_16x9_tidal_vfx' -> 1600x903 (2460795 bytes)"
+    },
+    {
+      "t": 20.94,
+      "msg": "Entered BOSS node L9_N0 (wave_idx=4)"
+    },
+    {
+      "t": 24.14,
+      "msg": "Requested 16:9 GPU shot 'd4_03_wave5_16x9_boss_6cards' vp=[1600, 903]"
+    },
+    {
+      "t": 24.38,
+      "msg": "Captured 'd4_03_wave5_16x9_boss_6cards' -> 1600x903 (2545517 bytes)"
+    },
+    {
+      "t": 26.73,
+      "msg": "Requested PIE end play without saving map"
+    }
+  ]
+}

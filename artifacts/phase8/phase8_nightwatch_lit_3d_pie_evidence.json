@@ -1,0 +1,60 @@
+{
+  "status": "PASSED",
+  "note": "All 4 Phase 8 PBR Lit 3D + Native Enemy Pawns UE 5.9 PIE milestones verified.",
+  "game_id": "nightwatch_action_roguelite",
+  "execution_mode": "UE5_PBR_LIT_3D_NATIVE_CHARACTERS_GUI_PIE_D3D12",
+  "human_playtest_performed": false,
+  "automation_note": "Event-driven PIE verification in real UE 5.9 D3D12 PBR Lit 3D world (not manual human playtest).",
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "map_path": "/Game/NightWatch/Maps/L_NightWatch_Alley",
+  "duration_sec": 6.72,
+  "captured_shots": {
+    "01_p8_pbr_lit_3d_alley_blood_mask": "D:\\Workspace\\AegisForge\\artifacts\\phase8\\screenshots\\01_p8_pbr_lit_3d_alley_blood_mask.png",
+    "02_p8_pbr_lit_3d_boss_phase2_combat": "D:\\Workspace\\AegisForge\\artifacts\\phase8\\screenshots\\02_p8_pbr_lit_3d_boss_phase2_combat.png"
+  },
+  "milestones": {
+    "pbr_lit_alley_native_hero_and_enemy_pawns_loaded": {
+      "release_id": "nw_rel_v4_blood_mask",
+      "hero_character": "NightWatchHeroCharacter",
+      "native_enemy_pawns_spawned": 5,
+      "enemies": [
+        "NW_ENM_WanderingGhost",
+        "NW_ENM_LanternScout",
+        "NW_ENM_ShadowYaksha",
+        "NW_ENM_PaperPuppet",
+        "NW_ENM_BloodMask"
+      ],
+      "sfx_loaded": 10
+    },
+    "blood_mask_guard_shatter_crit_and_gate_unlock": {
+      "crits_landed": 2,
+      "seal_gate_open": true,
+      "boss_spawned": true
+    },
+    "boss_phase2_victory_and_run_telemetry": {
+      "final_phase": "VICTORY",
+      "soul_shards": 22,
+      "crits_landed": 2,
+      "skill_uses": 1
+    },
+    "clean_reset_verified": true
+  },
+  "run_telemetry": {
+    "attacks_attempted": 3,
+    "attacks_hit": 3,
+    "crits_landed": 2,
+    "dodges_used": 1,
+    "dodges_avoided_hit": 0,
+    "skill_uses": 1,
+    "hits_taken": 3,
+    "dmg_by_enemy": {
+      "NW_ENM_WanderingGhost": 20,
+      "NW_BOSS_AOE_DETONATION": 22
+    },
+    "death_cause": null
+  },
+  "release_id": "nw_rel_v4_blood_mask",
+  "manifest_sha256": "600a63a3f99489a9927d4016d31bbb6fe22741ad9543da69e097f068490f2510",
+  "native_hero_character_class": "NightWatchHeroCharacter",
+  "native_enemy_pawns_spawned": 5
+}

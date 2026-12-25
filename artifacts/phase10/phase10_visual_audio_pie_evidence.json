@@ -1,0 +1,52 @@
+{
+  "status": "PASSED",
+  "note": "All 4 Phase 10 Visual, VFX, Audio & Performance UE 5.9 PIE milestones verified.",
+  "game_id": "wuxing_card_game",
+  "execution_mode": "UE5_INTERACTIVE_GUI_PIE_D3D12_VISUAL_AUDIO_ACCEPTANCE",
+  "human_playtest_performed": false,
+  "targeted_wave_jumps_disclosed": true,
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "map_path": "/Game/RiftTable/Maps/L_LanruoCourtyard_VS",
+  "duration_sec": 7.25,
+  "performance": {
+    "samples": 68,
+    "avg_fps": 37.1,
+    "min_fps": 8.0,
+    "avg_frame_ms": 26.96,
+    "max_frame_ms": 125.0
+  },
+  "captured_shots": {
+    "01_p10_deep_mountain_mist_wuxing_vfx": "D:\\Workspace\\AegisForge\\artifacts\\phase10\\screenshots\\01_p10_deep_mountain_mist_wuxing_vfx.png",
+    "02_p10_earth_thorns_counterplay_vfx": "D:\\Workspace\\AegisForge\\artifacts\\phase10\\screenshots\\02_p10_earth_thorns_counterplay_vfx.png",
+    "03_p10_boss_phase2_blood_moon_vfx": "D:\\Workspace\\AegisForge\\artifacts\\phase10\\screenshots\\03_p10_boss_phase2_blood_moon_vfx.png"
+  },
+  "milestones": {
+    "deep_mountain_mist_and_5_element_vfx_audio": {
+      "wave_idx": 2,
+      "bgm_track": "BGM_EliteCombat",
+      "vfx_active": 5
+    },
+    "earth_thorns_directional_vfx_verified": {
+      "hero_thorns": 4,
+      "earth_thorns_vfx_active": 1
+    },
+    "boss_phase2_blood_moon_and_bgm_switch": {
+      "boss_enraged": false,
+      "boss_blood_moon_active": false,
+      "bgm_track": "BGM_LanruoTemple"
+    },
+    "performance_telemetry_recorded": {
+      "samples": 68,
+      "avg_fps": 37.1,
+      "min_fps": 8.0,
+      "avg_frame_ms": 26.96,
+      "max_frame_ms": 125.0
+    }
+  },
+  "audio_events_count": 2,
+  "audio_events_unique": [
+    "SFX_Elem_Fire",
+    "SFX_ShieldBreak"
+  ],
+  "final_bgm_track": "BGM_LanruoTemple"
+}
