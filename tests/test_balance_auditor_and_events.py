@@ -16,7 +16,7 @@ from apps.forge_backend.services.card_art_renderer import CARD_CATALOG
 
 
 def test_liaozhai_events_schema_has_4_events_with_3_choices_each() -> None:
-    p = Path("D:/Workspace/AegisForge/data/liaozhai_events.json")
+    p = Path(__file__).resolve().parents[1] / "data" / "liaozhai_events.json"
     assert p.is_file()
     data = json.loads(p.read_text(encoding="utf-8"))
     events = data["events"]
@@ -31,9 +31,7 @@ def test_liaozhai_events_schema_has_4_events_with_3_choices_each() -> None:
 def test_liaozhai_systems_24_cards_archetypes_map_and_shop() -> None:
     import importlib.util
 
-    mod_path = Path(
-        "D:/Workspace/AegisForge/ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/aegis_tools/liaozhai_systems.py"
-    )
+    mod_path = Path(__file__).resolve().parents[1] / "ue5_rift_echoes" / "Plugins" / "AegisForgeTools" / "Content" / "Python" / "aegis_tools" / "liaozhai_systems.py"
     spec = importlib.util.spec_from_file_location("liaozhai_systems", mod_path)
     assert spec is not None and spec.loader is not None
     ls = importlib.util.module_from_spec(spec)
@@ -41,7 +39,7 @@ def test_liaozhai_systems_24_cards_archetypes_map_and_shop() -> None:
 
     # 1. 24-card differentiated catalog + PNG assets on disk
     assert len(CARD_CATALOG) == 24
-    raw_dir = Path("D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/TabletopArt")
+    raw_dir = Path(__file__).resolve().parents[1] / "ue5_rift_echoes" / "RawAssets" / "TabletopArt"
     for card in CARD_CATALOG:
         assert (raw_dir / f"T_{card['card_id']}.png").is_file()
     cat_map = {c["card_id"]: c for c in CARD_CATALOG}
