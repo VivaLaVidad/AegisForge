@@ -21,7 +21,7 @@
 1. **Zero-C++ & Deferred Renderer**: Never add C++ plugins and never switch UE 5.9 to Forward Renderer.
 2. **6GB VRAM Discipline**: Never run `pytest` in parallel with PIE GPU sampling; never deploy >6GB local 3D/diffusion weights.
 3. **Protected Assets & Zero Dirty `.umap` Saves**: Never modify frozen `.umap` files, `resolver.py`, `sword_forge.py`, `data/releases/active_release.json`, `release_manager.py`, or `runtime_release_adapter.py` without explicit authorization; verify full SHA-256 before & after.
-4. **Evidence Truthfulness**: Never package offline CPython adapter tests as UE5 Runtime PASS, never package UE5 Layer C headless load as Layer D/E/F, never package Mock/Fake providers as Real Cloud LLM, and keep `HUMAN_PLAYTESTED = NOT_VERIFIED` until real participant logs exist.
+4. **Evidence Truthfulness**: Never package offline CPython adapter tests as UE5 Runtime PASS, never package UE5 Layer C headless load as Layer D/E/F, never package Mock/Fake providers as Real Cloud LLM, and keep `HUMAN_PLAYTESTED` strictly synced with `docs/playtest/playtest_sessions.json` (currently `VERIFIED, n=3`; never claim `VERIFIED` without >=3 real participant logs).
 5. **Zero Silent Failures & Zero Secret Leaks**: Never write `except: pass` on UI/audio/asset/state loads; read API keys strictly from `.env`. Never commit/merge/push or run destructive git commands without explicit user approval.
 6. **Harness State & Budget Safety**: Ordinary entrypoints must never overwrite `UNKNOWN_PENDING_RECONCILIATION`; `BILLING_UNKNOWN_HELD` must never auto-release or auto-retry; CLI `run_unified_balance_loop.py` defaults to `--approval-mode pending`.
 
