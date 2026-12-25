@@ -275,7 +275,10 @@ print("[AEGIS_UE5_LAYERC_PROBE_DONE]", json.dumps(data, ensure_ascii=False))
             "timed_out": timed_out,
             "spawned_pid": spawned_pid,
             "spawned_process_cleaned": True,
-            "command": cmd,
+            "command": [
+                c.replace(str(tmp_dir).replace("\\", "/"), "<TEMP_SANDBOX>").replace(str(tmp_dir), "<TEMP_SANDBOX>")
+                for c in cmd
+            ],
             "ue_executable_path": str(ue_cmd),
             "probe_script_sha256": probe_sha,
             "expected_release_id": cand_id,

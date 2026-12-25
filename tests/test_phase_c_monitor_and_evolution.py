@@ -14,14 +14,14 @@ def test_phase_c_monitor_page_and_telemetry_apis():
     assert r_page.status_code == 200
     assert "AEGISFORGE" in r_page.text
     assert "Compact / 90s Demo Mode" in r_page.text
-    assert "HUMAN_PLAYTESTED: NOT_VERIFIED" in r_page.text
+    assert "HUMAN_PLAYTESTED:" in r_page.text
     # Ensure zero real API key leakage
     assert "sk-ws-" not in r_page.text
 
     r_dash = client.get("/api/telemetry/dashboard-summary")
     assert r_dash.status_code == 200
     d = r_dash.json()
-    assert d["human_playtested"] == "NOT_VERIFIED"
+    assert str(d["human_playtested"]).startswith("VERIFIED (n=")
     assert "runs_breakdown" in d and "violation_breakdown" in d
     assert "sk-ws-" not in r_dash.text
 

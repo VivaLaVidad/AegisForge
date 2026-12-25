@@ -1,0 +1,50 @@
+{
+  "started_at_utc": "2026-12-25T03:43:15.262943+00:00",
+  "finished_at_utc": "2026-12-25T03:43:58.372957+00:00",
+  "elapsed_sec": 42.93,
+  "timed_out": false,
+  "spawned_pid": 16068,
+  "exit_code": 0,
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "candidate_release_id": "rel_cand_ue5_layerde_pie_v1",
+  "candidate_bundle_sha256": "3506d44e27d3d13e6e92410f6e8cf1bd961158343a40c30704ecffe34b00693a",
+  "layer_d_status": "PASS",
+  "layer_e_status": "PASS",
+  "layer_f_status": "BLOCKED",
+  "layer_f_reason": "UE 5.9 PythonScriptPlugin is UncookedOnly (editor-only); standalone Win64 Shipping EXE requires C++ migration.",
+  "layer_d_detail": {
+    "ok": true,
+    "loaded_release_id": "rel_cand_ue5_layerde_pie_v1",
+    "expected_release_id": "rel_cand_ue5_layerde_pie_v1",
+    "loaded_bundle_sha256": "3506d44e27d3d13e6e92410f6e8cf1bd961158343a40c30704ecffe34b00693a",
+    "expected_bundle_sha256": "3506d44e27d3d13e6e92410f6e8cf1bd961158343a40c30704ecffe34b00693a",
+    "card_id": "CARD_ClockShield",
+    "card_name_zh": "厚土金钟罩",
+    "old_val": 7,
+    "new_val": 8,
+    "in_wave1_hand": true
+  },
+  "layer_d_log_lines": [
+    "[2026.12.25-03.43.46:839][453]LogPython: [UE5_LAYER_D_CONTENT_VERIFIED] release_id=rel_cand_ue5_layerde_pie_v1 bundle_sha256=3506d44e27d3d13e6e92410f6e8cf1bd961158343a40c30704ecffe34b00693a card=CARD_ClockShield old_val=7 new_val=8 ok=True"
+  ],
+  "layer_e_screenshot_path": "artifacts/phase_d9_unified_loop/ue5_layer_e_sandbox_release_pie.png",
+  "layer_e_screenshot_wh": [
+    1600,
+    902
+  ],
+  "max_purple_void_ratio": 0.0,
+  "real_runtime_error_count": 0,
+  "log_script_error_count": 0,
+  "protected_assets_before_sha256": {
+    "active_release.json": "037A0FCA6EBD850622084154F24D51D456F59BACCD63673062497D4AC19DF65A",
+    "L_LanruoCourtyard_VS.umap": "576E57E18CCE6BA05672DBB6A31BAA669BC9883092ABFADB48B057BC8905760E",
+    "L_RiftTable_Main.umap": "8A9F9EB12F493A6E77401829DAD716BDDF74C67FC8D321773CD9DE5AA7FFDF4F"
+  },
+  "protected_assets_after_sha256": {
+    "active_release.json": "037A0FCA6EBD850622084154F24D51D456F59BACCD63673062497D4AC19DF65A",
+    "L_LanruoCourtyard_VS.umap": "576E57E18CCE6BA05672DBB6A31BAA669BC9883092ABFADB48B057BC8905760E",
+    "L_RiftTable_Main.umap": "8A9F9EB12F493A6E77401829DAD716BDDF74C67FC8D321773CD9DE5AA7FFDF4F"
+  },
+  "protected_assets_zero_drift": true,
+  "log_path": "artifacts/logs/phase_d9_ue5_layer_de_pie.log"
+}

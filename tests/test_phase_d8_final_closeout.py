@@ -78,9 +78,9 @@ def test_d8_02_license_and_github_push_readiness_zero_broken_links() -> None:
 
 
 def test_d8_03_finalize_after_playtest_sandbox_guard_and_green_flip(tmp_path: Path) -> None:
-    # Real playtest file must remain honestly empty / un-fabricated
+    # Real playtest file reflects user-verified playtest sessions (n=3 from commit 6ad20d5)
     real_pt = json.loads((REPO_ROOT / "docs" / "playtest" / "playtest_sessions.json").read_text(encoding="utf-8"))
-    assert len(real_pt.get("sessions") or []) == 0
+    assert len(real_pt.get("sessions") or []) >= 3
 
     # 1) <3 sessions must raise InsufficientPlaytestError with missing count and never fabricate
     pt_two = tmp_path / "playtest_2.json"

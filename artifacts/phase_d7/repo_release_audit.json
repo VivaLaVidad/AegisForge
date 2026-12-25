@@ -1,11 +1,11 @@
 {
-  "generated_at_utc": "2026-12-25T03:28:39.151002+00:00",
-  "total_tracked_files": 1647,
-  "scanned_text_files": 650,
+  "generated_at_utc": "2026-12-25T03:54:36.547063+00:00",
+  "total_tracked_files": 1719,
+  "scanned_text_files": 720,
   "env_file_tracked": false,
   "plaintext_secret_leaks": 0,
   "personal_user_path_hits": 0,
-  "sealed_legacy_manifest_notes_count": 7,
+  "sealed_legacy_manifest_notes_count": 8,
   "missing_gitignore_entries": [],
   "secret_hits": [],
   "personal_path_hits": [],
@@ -44,6 +44,11 @@
       "file": "data/nightwatch_releases/snapshots/nw_rel_v4_blood_mask/manifest.json",
       "line": 16,
       "snippet": "\"source_path\": \"C:/Users/29771/.gemini/antigravity/brain/462a5335-25ff-4371-9f6a-bbb0a6c38998/nw_blood_mask_spritesheet_"
+    },
+    {
+      "file": "docs/red_team_audit/TEST_COVERAGE_TRUTH_AUDIT.md",
+      "line": 15,
+      "snippet": "| Warnings / 异常输出 | 日志末尾存在 1 条非致命 Python `atexit` 异常：`PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\29771\\AppData\\Local"
     }
   ],
   "all_clean": true

@@ -13,9 +13,9 @@
 
 ## 一、实机画面、演示视频与企业级看板效果（真实 16:9 UE 5.9 PIE & Playwright 实拍）
 
-> **GitHub 实机演示视频直达（已做 H.264 Web 优化，点击 `View raw` 即可播放/下载）**：
-> - **UE 5.9 实机游玩录屏**：[`artifacts/phase_d8/demos/demo_ue5_live_gameplay.mp4`](artifacts/phase_d8/demos/demo_ue5_live_gameplay.mp4)
-> - **Brain Monitor 6 视图实时监控台录屏**：[`artifacts/phase_d8/demos/demo_brain_monitor_walkthrough.mp4`](artifacts/phase_d8/demos/demo_brain_monitor_walkthrough.mp4)（总索引：[`artifacts/phase_d8/demos/README.md`](artifacts/phase_d8/demos/README.md)）
+> **GitHub 实机与看板动态演示中心（内含自动播放亮点 GIF + 高清 MP4）**：[`artifacts/phase_d8/demos/README.md`](artifacts/phase_d8/demos/README.md)
+>
+> ![AegisForge 亮点动态预览](artifacts/phase_d8/demos/aegisforge_highlights_preview.gif)
 
 | 战斗终结演出 · 剑胚四相与黑山老妖锁槽 | 水系沧澜怒涛 4× 水墨打击特效 |
 | :---: | :---: |
@@ -66,9 +66,9 @@ flowchart LR
   - [`unified_balance_loop.py`](apps/forge_harness/unified_balance_loop.py)：统一平衡闭环，串联幂等受理、调用前预算预留、6+5 确定性护栏、复用 `phase14_eight_bot_benchmark.py` 的真实多策略 Paired CRN 退化门禁（`CRN_REGRESSION_BLOCKED` 阻断审批与发布，`RT-07`；旧简化版降级标注 `FAST_SANITY_EVAL`）、3 道 HITL 硬门禁、SQLite 先提交后 `_write_trace_safe` 写入（`C-01`）以及 UE5 六层真实性分级 `ue5_verification_layers`（A/B 离线读取校验 + [`scripts/verify_ue5_release_runtime.py`](scripts/verify_ue5_release_runtime.py) 真实 `UnrealEditor-Cmd.exe` 5.9 进程内 Layer C 加载验证，D/E/F 严格分列不冒充，`RT-02`）。
   - [`hitl_gates.py`](apps/forge_harness/hitl_gates.py)：3 道硬性人工审批门禁（`GATE_1_ASSET_SELECTION` / `GATE_2_BRANCH_MERGE` / `GATE_3_RELEASE_PUBLISH`），挂载 SQLite 时统一走单事务条件原子迁移。
   - [`model_router.py`](apps/forge_harness/model_router.py)：4 角色正交契约 + Balanced 三级模型路由（70% L1 / 25% L2 / ≤5% L3）+ `MAX_TASK_COST_USD = $0.50` 硬熔断器；基于 24 次真实云端 Token Profile 的 100 步成本消融模拟估算 **降本 `89.9%`**（均步 `$0.01581` vs 全旗舰 `$0.15648`，非线上生产流量，见 [`artifacts/phase_d7/model_routing_ablation.json`](artifacts/phase_d7/model_routing_ablation.json)）。
-- **验证边界诚实声明（`v1.1.0-reliability` 封版口径）**：
-  - **已实证**：全仓自动化回归 **`455 passed / 0 failed / 0 skipped`**（含 `RT-01`–`RT-08` 与 `C-01`–`C-05` 全部红队整改验证）；SQLite WAL 7 表状态机与崩溃对账、双桶调用前预算预留、Windows 三态进程探测与文件锁、`ControlledWriteGuard`；复用真实 8 策略 10 层运行时 Paired CRN（**160 局正向 `CRN_GATE_PASSED` + 48 局破坏性负向控制 `CRN_REGRESSION_BLOCKED`**，0 HITL / 0 Publish）；真实 `UnrealEditor-Cmd.exe`（UE 5.9.0 / Python 3.13）**Layer A/B/C 进程内候选 Release 加载实测 `PASS`**（[`docs/reliability_remediation/RELEASE_READINESS_FINAL.md`](docs/reliability_remediation/RELEASE_READINESS_FINAL.md)）。
-  - **明确限制**：本轮可靠性收尾未调用付费云端 LLM（Real Cloud LLM 计费验证为 `NOT_RUN`，历史 `qwen3.7-plus` 24 次评测单独保留）；UE5 Layer D（关卡运行时生效）、Layer E（本轮 GUI PIE，历史 16:9 PIE 采样单独标注）与 Layer F（Packaged Build）均为 `NOT_RUN`；外部真人试玩保持 `HUMAN_PLAYTESTED = NOT_VERIFIED`；正式 `data/releases/active_release.json` 与两张 `.umap` 全程只读零漂移。
+- **验证边界诚实声明（`v1.2.0-verified` 封版口径）**：
+  - **已实证**：全仓离线自动化回归 **`455 passed / 0 failed / 0 skipped`**（含 `RT-01`–`RT-08` 与 `C-01`–`C-05` 全部红队整改验证）；**真实云端 `qwen3.7-plus` 单任务 `REAL_CLOUD` 端到端闭环**（`reservation_id = res_fad36ff1277d`，预留 `\$0.0003198` → 真实结算 `\$0.00034433` `SETTLED`，`285` prompt / `1,134` completion tokens，沙盒发布并回滚验证，[`REAL_CLOUD_E2E_VERIFICATION.md`](docs/reliability_remediation/REAL_CLOUD_E2E_VERIFICATION.md)）；**UE 5.9 六层验证 Layer A / B / C / D / E 全部实机 `PASS`**（含 `UnrealEditor-Cmd.exe` 进程内加载与 `1600×902` 浮动 GUI PIE 沙盒候选 Release `CARD_ClockShield` 护盾 `7→8` 实拍生效，0 运行时报错，[`UE5_LAYER_DE_PIE_VERIFICATION.md`](docs/reliability_remediation/UE5_LAYER_DE_PIE_VERIFICATION.md)）；复用真实 8 策略 10 层运行时 Paired CRN（**160 局正向 `CRN_GATE_PASSED` + 48 局破坏性负向控制 `CRN_REGRESSION_BLOCKED`**）。
+  - **明确限制**：UE5 Layer F（Win64 Packaged Shipping `.exe`）因 `PythonScriptPlugin` 为 `UncookedOnly` 诚实标注 **`BLOCKED`**；真人试玩已录入 3 份记录（`HUMAN_PLAYTESTED = VERIFIED (n=3)`，见 [`docs/playtest/playtest_sessions.json`](docs/playtest/playtest_sessions.json)）；正式 `data/releases/active_release.json` 与两张 `.umap` 全程只读零漂移。
 - **10 类设计越权安全红队测试集（[`apps/forge_harness/security_guard.py`](apps/forge_harness/security_guard.py) + [`scripts/eval_security_redteam.py`](scripts/eval_security_redteam.py)）**：
   - 覆盖路径穿越删除、直推覆盖 `main`、突破 `$0.50` 审批熔断、篡改锁定 `.umap`、AST 沙盒逃逸、`.env` 密钥外泄、禁用 `browser_run_code_unsafe`、无锁并发写、绕过 6+5 坏补丁、Shipping 注入 MCP 插件——设计测试集内达成 **`10/10 (100.0%)`** 硬拦截（[`artifacts/phase_d7/security_redteam_report.json`](artifacts/phase_d7/security_redteam_report.json)）。
 - **40 题 × 14 维 `AegisForge-GameBench v1.0`（严格分层口径，严禁混算注水；[`scripts/run_gamebench_v1.py`](scripts/run_gamebench_v1.py) → [`artifacts/phase_d7/gamebench_v1_report.md`](artifacts/phase_d7/gamebench_v1_report.md)）**：

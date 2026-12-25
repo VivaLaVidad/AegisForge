@@ -8,7 +8,7 @@
   "command": [
     "D:\\Epic Games\\UE_5.9\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe",
     "D:/Workspace/AegisForge/ue5_rift_echoes/RiftEchoes.uproject",
-    "-ExecutePythonScript=C:/Users/29771/AppData/Local/Temp/aegis_ue5_layerc_22qgug2l/ue5_layerc_probe.py",
+    "-ExecutePythonScript=<TEMP_SANDBOX>/ue5_layerc_probe.py",
     "-unattended",
     "-nopause",
     "-nosplash",

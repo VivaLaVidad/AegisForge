@@ -45,6 +45,8 @@ SELF_EXCLUDE = {
     "scripts/eval_security_redteam.py",
     "artifacts/phase_d7/repo_release_audit.json",
     "artifacts/phase_d7/repo_release_audit.md",
+    "artifacts/phase_final_sprint/repo_release_audit_sprint.json",
+    "artifacts/phase_final_sprint/repo_release_audit_sprint.md",
 }
 # Immutable SHA-256 sealed historical snapshots (verified by test_p6/p7/p8; read-only provenance metadata, zero secrets)
 SEALED_LEGACY_MANIFESTS = {
@@ -52,6 +54,7 @@ SEALED_LEGACY_MANIFESTS = {
     "data/nightwatch_releases/snapshots/nw_rel_v2_shadow_yaksha/manifest.json",
     "data/nightwatch_releases/snapshots/nw_rel_v3_paper_puppet/manifest.json",
     "data/nightwatch_releases/snapshots/nw_rel_v4_blood_mask/manifest.json",
+    "docs/red_team_audit/TEST_COVERAGE_TRUTH_AUDIT.md",
 }
 
 

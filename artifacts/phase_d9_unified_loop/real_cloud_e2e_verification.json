@@ -1,0 +1,85 @@
+{
+  "is_mock": false,
+  "provider_mode": "real_llm",
+  "model_name": "qwen3.7-plus",
+  "billing_mode": "REAL_CLOUD",
+  "approval_mode": "explicit_verification",
+  "started_at_utc": "2026-12-25T03:40:17.665790+00:00",
+  "finished_at_utc": "2026-12-25T03:40:37.679593+00:00",
+  "elapsed_sec": 20.01,
+  "sanitized_run_id": "ubl_20261225_034017_b053a9",
+  "request_id": "req_real_cloud_e2e_20261225_034017",
+  "loop_status": "PUBLISHED_VERIFIED",
+  "request_state": "SUCCEEDED",
+  "attempts": 1,
+  "validated_patch": {
+    "patch_id": "REAL-CLOUD-01",
+    "base_release_id": "rel_sandbox_baseline_v0",
+    "target_entity": "card:CARD_ClockShield",
+    "target_parameter": "shield",
+    "old_value": 7,
+    "proposed_value": 8,
+    "reason": "Slightly stabilize 1-cost Earth defense from 7 to 8 (+14.3%, within +/-25% guardrail)",
+    "evidence": {
+      "expert_win_rate": 0.84,
+      "basic_win_rate": 0.28
+    },
+    "expected_effect": "Improves early-wave defense stability without causing power creep",
+    "regression_risk": "Low",
+    "validation_status": "VALIDATED",
+    "approval_status": "APPROVED_FOR_CANDIDATE_CHANNEL",
+    "rejection_detail": ""
+  },
+  "crn_gate_verdict": {
+    "passed": true,
+    "status": "CRN_GATE_PASSED",
+    "reasons": [],
+    "eval_tier": "fast_gate",
+    "seed_set_hash": "2e9ec456d36416926049f7309eb830ffb52fbf2928b311e7e914a8797c0b547e"
+  },
+  "candidate_release_id": "rel_cand_req_real_clo_7ccef5a1ae47ba403b3fe75dc00df4c3",
+  "candidate_bundle_sha256": "3506d44e27d3d13e6e92410f6e8cf1bd961158343a40c30704ecffe34b00693a",
+  "rollback_verification": {
+    "ok": true,
+    "active_release_id": "rel_sandbox_baseline_v0",
+    "manifest_sha256": "1d0e25dcf3e4d53286f55fdcf5b47001f36de9cd26a9173001b36b8a18944683",
+    "previous_release_id": "rel_cand_req_real_clo_7ccef5a1ae47ba403b3fe75dc00df4c3",
+    "switch_type": "ROLLBACK"
+  },
+  "budget_reservation": {
+    "reservation_id": "res_fad36ff1277d",
+    "status": "SETTLED",
+    "tier": "L2_MAIN",
+    "estimated_prompt_tokens": 338,
+    "max_completion_tokens": 1024,
+    "reserved_usd": 0.0003198,
+    "actual_prompt_tokens": 285,
+    "actual_completion_tokens": 1134,
+    "actual_usd": 0.00034433,
+    "usage_source": "PROVIDER_USAGE"
+  },
+  "task_budget_summary": {
+    "scope_key": "task:req_real_cloud_e2e_20261225_034017",
+    "billing_mode": "REAL_CLOUD",
+    "budget_limit_usd": 0.1,
+    "reserved_usd": 0.0,
+    "held_unknown_usd": 0.0,
+    "settled_usd": 0.00034433,
+    "committed_usd": 0.00034433,
+    "remaining_usd": 0.09965567
+  },
+  "global_budget_summary": {
+    "scope_key": "global:default",
+    "billing_mode": "REAL_CLOUD",
+    "budget_limit_usd": 0.2,
+    "reserved_usd": 0.0,
+    "held_unknown_usd": 0.0,
+    "settled_usd": 0.00034433,
+    "committed_usd": 0.00034433,
+    "remaining_usd": 0.19965567
+  },
+  "official_active_release_before_sha256": "037A0FCA6EBD850622084154F24D51D456F59BACCD63673062497D4AC19DF65A",
+  "official_active_release_after_sha256": "037A0FCA6EBD850622084154F24D51D456F59BACCD63673062497D4AC19DF65A",
+  "official_active_release_untouched": true,
+  "error_detail": ""
+}
