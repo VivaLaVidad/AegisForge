@@ -16,7 +16,7 @@ from apps.forge_backend.agents.pact_forge_dsl import (
 from apps.forge_backend.schemas.datatables import DataTableBundle
 from apps.roguelike_sim_core.engine import run_crn_paired_ab
 
-SEED_PATH = Path("D:/Workspace/AegisForge/data/seed_datatables/default_bundle.json")
+SEED_PATH = Path(__file__).resolve().parents[1] / "data" / "seed_datatables" / "default_bundle.json"
 
 
 def test_pact_forge_catalog_has_exact_18_orthogonal_static_primitives() -> None:
