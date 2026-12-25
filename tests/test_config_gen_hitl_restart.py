@@ -21,8 +21,9 @@ from apps.forge_backend.rag.onnx_embedder import DeterministicHashEmbedder
 from apps.forge_backend.schemas.datatables import DataTableBundle
 from apps.forge_backend.services.governance import GovernanceTransactionService
 
-SEED_PATH = Path("D:/Workspace/AegisForge/data/seed_datatables/default_bundle.json")
-DOCS_DIR = Path("D:/Workspace/AegisForge/docs_gdd")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SEED_PATH = REPO_ROOT / "data" / "seed_datatables" / "default_bundle.json"
+DOCS_DIR = REPO_ROOT / "docs_gdd"
 
 
 async def _setup_env(tmp_path: Path):
