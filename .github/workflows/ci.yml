@@ -22,6 +22,8 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -34,10 +36,20 @@ jobs:
           git config --global user.name "AegisForge CI"
           git config --global user.email "ci@aegisforge.local"
 
-      - name: Install package and dev dependencies
+      - name: Install package, dev, and CPU BGE embedding dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu -e ".[dev,embeddings]" huggingface-hub
+
+      - name: Cache BAAI/bge-small-zh-v1.5 snapshot for real BGE RAG tests
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: hf-bge-small-zh-v1.5-v1
+
+      - name: Ensure BAAI/bge-small-zh-v1.5 weights are present in HF cache
+        run: |
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('BAAI/bge-small-zh-v1.5', allow_patterns=['config.json', 'tokenizer.json', 'model.safetensors'])"
 
       - name: Run full 455-test regression suite
         run: |
