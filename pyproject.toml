@@ -36,7 +36,7 @@ dev = [
 # Real BGE embeddings (falls back to DeterministicHashEmbedder when absent)
 embeddings = [
   "torch>=2.2",
-  "tokenizers>=0.19",
+  "tokenizers>=0.19,<1.0",
   "safetensors>=0.4",
 ]
 # Optional PostgreSQL / pgvector storage and official MCP SDK adapters
