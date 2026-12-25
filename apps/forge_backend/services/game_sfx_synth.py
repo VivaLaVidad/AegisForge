@@ -306,5 +306,5 @@ def generate_all_game_sfx(output_dir: str | Path) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    res = generate_all_game_sfx("D:/Workspace/AegisForge/ue5_rift_echoes/RawAssets/Audio")
+    res = generate_all_game_sfx(str(Path(__file__).resolve().parents[3] / "ue5_rift_echoes" / "RawAssets" / "Audio"))
     print(f"Generated {len(res)} warm-mastered Guofeng audio assets: {sorted(res.keys())}")
