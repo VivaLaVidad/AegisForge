@@ -13,7 +13,7 @@ from apps.forge_backend.voice_asr_vad.fast_interrupt import (
     VoiceFastInterruptRouter,
 )
 
-SEED_PATH = Path("D:/Workspace/AegisForge/data/seed_datatables/default_bundle.json")
+SEED_PATH = Path(__file__).resolve().parents[1] / "data" / "seed_datatables" / "default_bundle.json"
 
 
 @pytest.mark.parametrize(
