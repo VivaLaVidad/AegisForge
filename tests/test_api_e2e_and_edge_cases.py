@@ -24,7 +24,7 @@ from apps.forge_backend.voice_asr_vad.fast_interrupt import VoiceFastInterruptRo
 from fastapi import HTTPException
 from sqlalchemy import select
 
-SEED_PATH = Path("D:/Workspace/AegisForge/data/seed_datatables/default_bundle.json")
+SEED_PATH = Path(__file__).resolve().parents[1] / "data" / "seed_datatables" / "default_bundle.json"
 
 
 def test_invalid_jwt_token_raises_401() -> None:
