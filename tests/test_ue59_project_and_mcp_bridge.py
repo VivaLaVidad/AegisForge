@@ -16,8 +16,9 @@ from apps.forge_backend.mcp.ue5_adapter import (
 )
 from apps.forge_backend.schemas.datatables import DataTableBundle
 
-UE_ROOT = Path("D:/Workspace/AegisForge/ue5_rift_echoes")
-SEED_PATH = Path("D:/Workspace/AegisForge/data/seed_datatables/default_bundle.json")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+UE_ROOT = REPO_ROOT / "ue5_rift_echoes"
+SEED_PATH = REPO_ROOT / "data" / "seed_datatables" / "default_bundle.json"
 
 
 def test_ue59_uproject_enforces_zero_compiler_target_allow_list() -> None:
