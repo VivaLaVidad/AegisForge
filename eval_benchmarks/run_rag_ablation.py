@@ -9,7 +9,7 @@ from typing import Any
 from apps.forge_backend.rag.chunker import load_gdd_directory
 from apps.forge_backend.rag.hybrid_retriever import GDDHybridRetriever, RetrievalMode
 
-ROOT = Path(r"D:\Workspace\AegisForge")
+ROOT = Path(__file__).resolve().parents[1]
 DOCS_DIR = ROOT / "docs_gdd"
 DATASET_PATH = ROOT / "eval_benchmarks" / "dataset_rag_15.json"
 REPORT_PATH = ROOT / "eval_benchmarks" / "reports" / "rag_ablation_report.json"
