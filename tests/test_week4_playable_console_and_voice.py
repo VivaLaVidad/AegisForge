@@ -18,8 +18,9 @@ from apps.forge_backend.voice_asr_vad.dual_track_cpu_voice import (
     QuietToShoutEnergyGate,
 )
 
-UE_CONTENT = Path("D:/Workspace/AegisForge/ue5_rift_echoes/Content/AegisForge")
-UE_RECEIPT = Path("D:/Workspace/AegisForge/data/ue59_headless_receipt.json")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+UE_CONTENT = REPO_ROOT / "ue5_rift_echoes" / "Content" / "AegisForge"
+UE_RECEIPT = REPO_ROOT / "data" / "ue59_headless_receipt.json"
 
 
 def test_ue59_actually_baked_copper_forge_5x7_umap_and_sculpted_assets_on_disk() -> None:
@@ -41,7 +42,7 @@ def test_ue59_actually_baked_copper_forge_5x7_umap_and_sculpted_assets_on_disk()
 
 
 def test_default_engine_ini_boots_straight_into_copper_forge_5x7_map() -> None:
-    ini = Path("D:/Workspace/AegisForge/ue5_rift_echoes/Config/DefaultEngine.ini").read_text(
+    ini = (REPO_ROOT / "ue5_rift_echoes" / "Config" / "DefaultEngine.ini").read_text(
         encoding="utf-8"
     )
     assert "EditorStartupMap=/Game/RiftTable/Maps/L_RiftTable_Main.L_RiftTable_Main" in ini
