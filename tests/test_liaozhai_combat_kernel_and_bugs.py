@@ -199,7 +199,7 @@ def test_bug2_regression_wave1_guaranteed_draw_works_for_all_3_archetypes() -> N
     Replaces non-existent `CARD_BrassBastion` so all 3 starter archetypes guarantee
     1 real shield card + 1 real attack card at the top of the Wave 1 draw pile.
     """
-    py_dir = str(Path("D:/Workspace/AegisForge/ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python"))
+    py_dir = str(Path(__file__).resolve().parents[1] / "ue5_rift_echoes" / "Plugins" / "AegisForgeTools" / "Content" / "Python")
     if py_dir not in sys.path:
         sys.path.insert(0, py_dir)
     from aegis_tools.liaozhai_systems import ARCHETYPES
@@ -218,9 +218,7 @@ def test_bug1_regression_judge_forge_bless_allows_outside_combat_and_runs_before
     Verify `JUDGE_FORGE_BLESS` invokes `trigger_live_aigc_card_forge(allow_outside_combat=True)`
     and `trigger_live_aigc_card_forge` supports `allow_outside_combat=True`.
     """
-    src = Path(
-        "D:/Workspace/AegisForge/ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/aegis_tools/rift_table_game.py"
-    ).read_text(encoding="utf-8")
+    src = (Path(__file__).resolve().parents[1] / "ue5_rift_echoes" / "Plugins" / "AegisForgeTools" / "Content" / "Python" / "aegis_tools" / "rift_table_game.py").read_text(encoding="utf-8")
     tree = ast.parse(src)
     # Confirm method signature supports allow_outside_combat
     found_sig = False
@@ -250,10 +248,8 @@ def test_cross_end_single_source_of_truth_wiring() -> None:
     """Confirm both UE5 runtime (`rift_table_game.py`) and CRN auditor (`balance_auditor.py`)
     import and call `apps.liaozhai_combat_kernel.resolver`.
     """
-    ue_src = Path(
-        "D:/Workspace/AegisForge/ue5_rift_echoes/Plugins/AegisForgeTools/Content/Python/aegis_tools/rift_table_game.py"
-    ).read_text(encoding="utf-8")
-    aud_src = Path("D:/Workspace/AegisForge/apps/forge_backend/services/balance_auditor.py").read_text(
+    ue_src = (Path(__file__).resolve().parents[1] / "ue5_rift_echoes" / "Plugins" / "AegisForgeTools" / "Content" / "Python" / "aegis_tools" / "rift_table_game.py").read_text(encoding="utf-8")
+    aud_src = (Path(__file__).resolve().parents[1] / "apps" / "forge_backend" / "services" / "balance_auditor.py").read_text(
         encoding="utf-8"
     )
     assert "from apps.liaozhai_combat_kernel.resolver import" in ue_src
