@@ -1,0 +1,54 @@
+name: Deploy AegisForge Interactive Console to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy-pages:
+    name: Assemble Zero-CDN Showcase & Deploy Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Assemble static site bundle from verified artifacts
+        run: |
+          mkdir -p _site/media
+          cp site/index.html _site/index.html
+          touch _site/.nojekyll
+          cp artifacts/phase_d8/demos/demo_ue5_live_gameplay.mp4 _site/media/
+          cp artifacts/phase_d8/demos/demo_brain_monitor_walkthrough.mp4 _site/media/
+          cp artifacts/phase_d5/screenshots/d5_04_water_16x9_tidal_vfx.png _site/media/
+          cp artifacts/phase_d5/screenshots/d5_03_sword_ultimate_and_boss_seal.png _site/media/
+          cp artifacts/phase_d5/screenshots/d5_06_map_scroll_16x9.png _site/media/
+          cp artifacts/phase_d5/screenshots/monitor_live_verified.png _site/media/
+          cp artifacts/phase_d5/screenshots/monitor_balance_heatmap.png _site/media/
+          cp artifacts/phase_d9_unified_loop/ue5_layer_e_sandbox_release_pie.png _site/media/
+          ls -lh _site/ _site/media/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
