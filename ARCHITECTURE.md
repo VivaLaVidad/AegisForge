@@ -95,3 +95,5 @@ flowchart LR
    - Export verified candidate releases as immutable `DataTable` / JSON bundles consumed by a lightweight cooked **C++ `UGameplaySubsystem`** (or UnLua / Puerts TypeScript runtime), allowing standard `Win64 Shipping` builds with zero editor plugin dependencies.
 2. **Path B — Out-of-Process Sidecar / Cloud Inference (For Live AI Director & Dynamic NPCs)**:
    - If runtime LLM/Agent inference (e.g., `roguelike_director.py`) is required in shipped builds, run the Python service as an isolated sidecar or cloud microservice communicating over HTTP/WebSocket DTOs so the UE GameThread never blocks on inference latency.
+
+> **Full C++20 Shipping Blueprint**: See [`docs/design/UE5_CPP_SHIPPING_MIGRATION_BLUEPRINT.md`](docs/design/UE5_CPP_SHIPPING_MIGRATION_BLUEPRINT.md) for the concrete `UGameInstanceSubsystem` header/API contract, `DataTable` / `PrimaryDataAsset` immutable export schema, and `Sidecar` DTO boundary.
