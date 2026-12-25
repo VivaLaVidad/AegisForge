@@ -54,6 +54,9 @@ voice = [
   "sounddevice",
 ]
 
+[tool.setuptools.packages.find]
+include = ["apps*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
