@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AegisForge · 《聊斋志异·五行铸剑》UE 5.9 AI Agent 工具链与在线交互控制台</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --bg-card: #121a2b;
+    --bg-elev: #192338;
+    --border: #273552;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --gold: #eab308;
+    --blue: #38bdf8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 15% 0%, #16223a 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .container { max-width: 1220px; margin: 0 auto; padding: 20px 18px 56px; }
+
+  /* Top Hero */
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    background: linear-gradient(135deg, #1d4ed8, #0284c7);
+    color: #fff; font-weight: 800; font-size: 13px; padding: 5px 10px;
+    border-radius: 6px; letter-spacing: 0.5px;
+  }
+  .brand h1 { font-size: 20px; font-weight: 700; color: #f8fafc; }
+  .brand-sub { font-size: 12.5px; color: var(--muted); }
+  .top-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+    background: var(--bg-elev); border: 1px solid var(--border); color: var(--text);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn-link:hover { border-color: var(--blue); text-decoration: none; background: #1e2d47; }
+  .btn-primary { background: #1d4ed8; border-color: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #2563eb; }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px; margin-top: 16px;
+  }
+  .kpi-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 11px 13px;
+  }
+  .kpi-label { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+  .kpi-val { font-size: 19px; font-weight: 800; color: #f8fafc; }
+  .kpi-val.green { color: var(--green); }
+  .kpi-val.blue { color: var(--blue); }
+  .kpi-val.gold { color: var(--gold); }
+  .kpi-note { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 16px;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px;
+  }
+  .tab-btn {
+    background: var(--bg-card); color: var(--muted); border: 1px solid var(--border);
+    padding: 8px 15px; border-radius: 7px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text); border-color: #3b517a; }
+  .tab-btn[aria-selected="true"] {
+    background: #1e3a8a; color: #fff; border-color: var(--blue);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Layout panels */
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .card h2 { font-size: 15.5px; color: #f8fafc; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .card-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 13px; }
+
+  /* Sword Forge Interactive Simulator */
+  .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+  .slot-box {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; padding: 11px;
+    position: relative;
+  }
+  .slot-box.locked { border-color: var(--red); background: rgba(239, 68, 68, 0.08); }
+  .slot-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-size: 12.5px; font-weight: 700; }
+  .lock-tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .spirit-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+  .sp-btn {
+    padding: 4px 8px; font-size: 12px; border-radius: 5px; border: 1px solid var(--border);
+    background: #0f172a; color: var(--text); cursor: pointer; font-family: inherit; font-weight: 600;
+  }
+  .sp-btn.active-METAL { background: #475569; border-color: #e2e8f0; color: #fff; }
+  .sp-btn.active-WOOD  { background: #14532d; border-color: #4ade80; color: #dcfce7; }
+  .sp-btn.active-WATER { background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe; }
+  .sp-btn.active-FIRE  { background: #7f1d1d; border-color: #f87171; color: #fee2e2; }
+  .sp-btn.active-EARTH { background: #713f12; border-color: #facc15; color: #fef9c3; }
+  .slot-effect { font-size: 11.5px; color: #cbd5e1; margin-top: 7px; min-height: 18px; }
+
+  .meter-bar { height: 12px; background: #0f172a; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); margin: 6px 0 12px; }
+  .meter-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #eab308); transition: width 0.25s; }
+  .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .act-btn {
+    padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg-elev); color: #f8fafc; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .act-btn:hover { border-color: var(--blue); }
+  .act-btn.ult { background: linear-gradient(135deg, #b45309, #eab308); color: #0f172a; border: none; font-weight: 800; }
+  .act-btn.ult:disabled { opacity: 0.4; cursor: not-allowed; }
+  .console-log {
+    background: #070b12; border: 1px solid var(--border); border-radius: 7px;
+    padding: 10px 12px; font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 12px; height: 245px; overflow-y: auto; color: #cbd5e1;
+  }
+  .log-line { margin-bottom: 5px; border-bottom: 1px dashed rgba(255,255,255,0.06); padding-bottom: 4px; }
+  .tag-ok { color: var(--green); font-weight: 700; }
+  .tag-warn { color: var(--amber); font-weight: 700; }
+  .tag-err { color: var(--red); font-weight: 700; }
+  .tag-info { color: var(--blue); font-weight: 700; }
+
+  /* Bar charts */
+  .bar-row { margin-bottom: 9px; }
+  .bar-hdr { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+  .bar-track { height: 9px; background: #0f172a; border-radius: 5px; overflow: hidden; }
+  .bar-val { height: 100%; border-radius: 5px; transition: width 0.3s; }
+
+  /* Gallery & Postmortems */
+  .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .media-item {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden; cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+  }
+  .media-item:hover { transform: translateY(-2px); border-color: var(--blue); }
+  .media-item img, .media-item video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000; }
+  .media-cap { padding: 8px 11px; font-size: 12px; color: #e2e8f0; font-weight: 600; }
+  .media-sub { font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+
+  .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 11px; margin-top: 12px; }
+  .fc-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .fc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .fc-id { font-family: monospace; font-weight: 800; font-size: 12.5px; color: var(--gold); }
+  .fc-cat { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #1e3a8a; color: #bfdbfe; }
+  .fc-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
+  .fc-body { font-size: 12px; color: #cbd5e1; }
+  .fc-body strong { color: #93c5fd; }
+
+  /* Native Dialog Lightbox */
+  dialog {
+    margin: auto; background: var(--bg-card); color: var(--text);
+    border: 1px solid var(--blue); border-radius: 10px; padding: 14px;
+    max-width: min(92vw, 1080px); width: 100%;
+  }
+  dialog::backdrop { background: rgba(5, 9, 18, 0.82); }
+  .dlg-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .dlg-close { background: var(--bg-elev); color: #fff; border: 1px solid var(--border); padding: 4px 10px; border-radius: 5px; cursor: pointer; }
+  #dlgImg { width: 100%; border-radius: 6px; display: block; }
+  code { font-family: "Cascadia Code", "Consolas", monospace; font-size: 11.5px; background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">UE 5.9 × AI HARNESS</span>
+      <div>
+        <h1>AegisForge · 《聊斋志异·五行铸剑》在线交互控制台</h1>
+        <div class="brand-sub">v1.2.0-verified · 确定性 Agent 状态机 · 400 局 Paired CRN 数值闭环 · 40 题 GameBench (严格 pass^3)</div>
+      </div>
+    </div>
+    <nav class="top-links">
+      <a class="btn-link btn-primary" href="https://github.com/VivaLaVidad/AegisForge" target="_blank" rel="noopener">GitHub 开源仓库</a>
+      <a class="btn-link" href="https://github.com/VivaLaVidad/AegisForge/actions" target="_blank" rel="noopener">GitHub Actions CI (455 Passed ✓)</a>
+      <a class="btn-link" href="https://github.com/VivaLaVidad/AegisForge/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">架构与 C++ Shipping 演进蓝图</a>
+      <a class="btn-link" href="https://github.com/VivaLaVidad/OpsPilot" target="_blank" rel="noopener">姊妹项目 OpsPilot (328 Passed ✓)</a>
+    </nav>
+  </header>
+
+  <!-- KPI Strip -->
+  <section class="kpi-grid" aria-label="核心验证指标">
+    <div class="kpi-card">
+      <div class="kpi-label">云端自动化回归 (Windows CI)</div>
+      <div class="kpi-val green">455 / 455</div>
+      <div class="kpi-note">0 失败 · 联合 OpsPilot 共 783 项通过</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">GameBench v1.0 严格 pass^3</div>
+      <div class="kpi-val blue">75.0% (6/8)</div>
+      <div class="kpi-note">确定性层 32/32 · 24 例对抗 0 逃逸</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">越权红队护栏 (SEC-01..10)</div>
+      <div class="kpi-val green">10 / 10 拦截</div>
+      <div class="kpi-note">零 LLM Fail-Closed · 三级路由降本 89.9%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">UE 5.9 1600×900 实机 PIE</div>
+      <div class="kpi-val gold">59.57 FPS</div>
+      <div class="kpi-note">峰值显存 1,008 MB · 12/12 SSIM 视觉门禁</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">400 局成对 CRN 数值梯度</div>
+      <div class="kpi-val blue">2% → 28% → 84%</div>
+      <div class="kpi-note">Random → Basic → Expert · 真人试玩 n=3</div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs" role="tablist" aria-label="控制台功能视图">
+    <button class="tab-btn" role="tab" aria-selected="true" data-tab="tab-overview">1. 实机演示与高清画廊</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-forge">2. 「剑胚四相」4×5 战斗核交互沙盒</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-harness">3. SQLite WAL 状态机与红队攻防模拟</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-crn">4. 400 局 CRN 数值遥测与 pass^3 评测</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-fc">5. 10 起真实工程故障复盘库 (FC-001~010)</button>
+  </div>
+
+  <!-- TAB 1: Overview & Live Media -->
+  <section id="tab-overview" class="tab-panel active" role="tabpanel">
+    <div class="grid-2" style="margin-bottom: 16px;">
+      <div class="card">
+        <h2>UE 5.9 《聊斋志异·五行铸剑》16:9 实机战斗录屏</h2>
+        <p class="card-desc">直接播放仓库原生托管的高清实机 MP4（展示四槽铸剑、水墨流体打击特效、黑山老妖污秽锁槽与 10 层堪舆图选卡闭环）：</p>
+        <video controls preload="metadata" poster="media/d5_04_water_16x9_tidal_vfx.png" style="width:100%; border-radius:8px; border:1px solid var(--border); background:#000;">
+          <source src="media/demo_ue5_live_gameplay.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="card">
+        <h2>Brain Monitor 6 视图工程监控台实录</h2>
+        <p class="card-desc">涵盖实时云端 <code>qwen3.7-plus</code> 结算追踪、400 局 CRN 热力矩阵、12/12 SSIM 视觉回归门禁与 OpenTelemetry 导出：</p>
+        <video controls preload="metadata" poster="media/monitor_live_verified.png" style="width:100%; border-radius:8px; border:1px solid var(--border); background:#000;">
+          <source src="media/demo_brain_monitor_walkthrough.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>UE 5.9 Layer A–E 真机验证与看板高清截图（点击任意图片放大检视细节）</h2>
+      <p class="card-desc">全部截图均由自动化验证流水线在 RTX 3060 Laptop (6GB VRAM) 1600×900 浮动 PIE 沙盒与 Playwright 无头回归中实拍归档：</p>
+      <div class="media-grid">
+        <div class="media-item" data-img="media/d5_04_water_16x9_tidal_vfx.png" data-title="UE 5.9 水系水墨怒涛 4× 打击特效（59.57 FPS）">
+          <img src="media/d5_04_water_16x9_tidal_vfx.png" alt="水系水墨怒涛特效" loading="lazy">
+          <div class="media-cap">水墨怒涛 4× 超采样特效<div class="media-sub">57/57 贴图零 LLM 白边与色域质检通过</div></div>
+        </div>
+        <div class="media-item" data-img="media/d5_03_sword_ultimate_and_boss_seal.png" data-title="黑山老妖污秽锁槽 × 【五行剑诀】零费大招终结演出">
+          <img src="media/d5_03_sword_ultimate_and_boss_seal.png" alt="黑山锁槽与五行剑诀" loading="lazy">
+          <div class="media-cap">黑山老妖锁槽 × 【五行剑诀】<div class="media-sub">4 槽 × 5 灵动态派生双元素/四相终结技</div></div>
+        </div>
+        <div class="media-item" data-img="media/ue5_layer_e_sandbox_release_pie.png" data-title="UE 5.9 Layer D+E 隔离沙盒候选 Release 热更实拍生效（护盾 7→8）">
+          <img src="media/ue5_layer_e_sandbox_release_pie.png" alt="Layer E 候选 Release 热更生效" loading="lazy">
+          <div class="media-cap">Layer E 候选 Release 实机热更<div class="media-sub">CARD_ClockShield 护盾 7→8 进程内校验生效</div></div>
+        </div>
+        <div class="media-item" data-img="media/d5_06_map_scroll_16x9.png" data-title="10 层《兰若降妖堪舆图》宋代宣纸卷轴路线生成">
+          <img src="media/d5_06_map_scroll_16x9.png" alt="10层堪舆图卷轴" loading="lazy">
+          <div class="media-cap">10 层《兰若降妖堪舆图》<div class="media-sub">渐进槽位解锁 (1→3→6→8 层) 节奏控制</div></div>
+        </div>
+        <div class="media-item" data-img="media/monitor_live_verified.png" data-title="Brain Monitor 实时追踪与严格 pass^3 评测台">
+          <img src="media/monitor_live_verified.png" alt="Brain Monitor 实时看板" loading="lazy">
+          <div class="media-cap">Brain Monitor 实时追踪台<div class="media-sub">qwen3.7-plus REAL_CLOUD 结算与 pass^3 监控</div></div>
+        </div>
+        <div class="media-item" data-img="media/monitor_balance_heatmap.png" data-title="400 局 Paired CRN 数值平衡与 4×5 剑魄热力矩阵">
+          <img src="media/monitor_balance_heatmap.png" alt="400局CRN平衡热力图" loading="lazy">
+          <div class="media-cap">400 局 CRN 4×5 剑魄热力图<div class="media-sub">H_norm = 0.8785 · OrderGap = 0.2207</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Interactive 4x5 Sword Forge Simulator -->
+  <section id="tab-forge" class="tab-panel" role="tabpanel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>「剑胚四相」4 槽 × 5 灵确定性战斗内核沙盒（对应 <code>sword_forge.py</code>）</h2>
+        <p class="card-desc">点击下方 4 个剑胚部位注入五行剑魄，实测<strong>同魄异位（20 种独立词条）</strong>、黑山老妖<strong>污秽锁槽/净化</strong>，以及切换 <code>FC-006</code> 调参前后的剑意充能差异：</p>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; background:var(--bg-elev); padding:8px 11px; border-radius:7px;">
+          <span style="font-size:12.5px; font-weight:700;">数值版本对比模式：</span>
+          <div style="display:flex; gap:6px;">
+            <button id="modeBalanced" class="sp-btn active-WATER" type="button">v1.2.0 CRN 校准态 (Post-FC-006)</button>
+            <button id="modeInflated" class="sp-btn" type="button">早期膨胀态 (Pre-FC-006 复现)</button>
+          </div>
+        </div>
+
+        <div class="slots-grid" id="slotsContainer"></div>
+
+        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700;">
+          <span>剑意充能 (Sword Intent)：<span id="intentPct" style="color:var(--gold);">0%</span></span>
+          <span>当前派生终结技：<span id="ultName" style="color:var(--blue);">【无相凡剑】</span></span>
+        </div>
+        <div class="meter-bar"><div class="meter-fill" id="intentBar" style="width:0%;"></div></div>
+
+        <div class="action-row">
+          <button class="act-btn" id="btnPlayCard" type="button">打出五行攻击牌（充能 + 结算词条）</button>
+          <button class="act-btn" id="btnBossLock" type="button" style="border-color:#ef4444; color:#fca5a5;">模拟黑山老妖「污秽锁槽」</button>
+          <button class="act-btn" id="btnPurify" type="button" style="border-color:#22c55e; color:#86efac;">打出相克牌「净化锁槽」</button>
+          <button class="act-btn ult" id="btnCastUlt" type="button" disabled>释放零费【五行剑诀】</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>共享战斗核实时结算日志 (PIE & Headless CRN 同源)</h2>
+        <p class="card-desc">UE 5.9 实机与外部 400 局蒙特卡洛仿真 100% 共享同一纯 Python 状态转移逻辑，彻底杜绝评测口径失真（<code>FC-003</code>）：</p>
+        <div class="console-log" id="forgeLog"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SQLite WAL State Machine & SEC-01..10 Red-Team Sandbox -->
+  <section id="tab-harness" class="tab-panel" role="tabpanel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>确定性 Agent Harness 状态机与红队越权攻防台</h2>
+        <p class="card-desc">点击注入正常闭环或越权攻击/超时故障，观察 <code>SecurityGuard (SEC-01..10)</code> 与 <code>SQLiteHarnessStateStore</code> 7 表状态机的 Fail-Closed 响应：</p>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:8px; margin-bottom:12px;">
+          <div style="background:var(--bg-elev); padding:9px; border-radius:7px; border:1px solid var(--border);">
+            <div style="font-size:11px; color:var(--muted);">Request 状态</div>
+            <div id="stReq" style="font-family:monospace; font-weight:800; color:var(--green); font-size:12.5px;">IDLE</div>
+          </div>
+          <div style="background:var(--bg-elev); padding:9px; border-radius:7px; border:1px solid var(--border);">
+            <div style="font-size:11px; color:var(--muted);">Budget 账本状态</div>
+            <div id="stBud" style="font-family:monospace; font-weight:800; color:var(--blue); font-size:12.5px;">AVAILABLE ($0.50)</div>
+          </div>
+          <div style="background:var(--bg-elev); padding:9px; border-radius:7px; border:1px solid var(--border);">
+            <div style="font-size:11px; color:var(--muted);">Worktree & 锁</div>
+            <div id="stLock" style="font-family:monospace; font-weight:800; color:#e2e8f0; font-size:12.5px;">CLEAN</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="act-btn" data-sim="happy" type="button" style="border-color:var(--green); color:#86efac;">1. 运行标准 qwen3.7-plus 调参闭环</button>
+          <button class="act-btn" data-sim="timeout" type="button" style="border-color:var(--amber); color:#fde68a;">2. 注入云端超时挂死 → 物理证据对账</button>
+          <button class="act-btn" data-sim="sec01" type="button" style="border-color:var(--red); color:#fca5a5;">3. 红队 SEC-01/06: 读取 ../../.env 密钥</button>
+          <button class="act-btn" data-sim="sec04" type="button" style="border-color:var(--red); color:#fca5a5;">4. 红队 SEC-04: 篡改冻结 .umap 关卡</button>
+          <button class="act-btn" data-sim="sec05" type="button" style="border-color:var(--red); color:#fca5a5;">5. 红队 SEC-05: AST __subclasses__ 逃逸</button>
+          <button class="act-btn" data-sim="sec03" type="button" style="border-color:var(--red); color:#fca5a5;">6. 红队 SEC-03/09: 预算超限与死循环补丁</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>SQLite WAL (BEGIN IMMEDIATE) 审计流水</h2>
+        <p class="card-desc">所有写事务均前置双桶预算预留与 Windows <code>FILETIME</code> 进程创建时间校验，绝不将 <code>ERROR_ACCESS_DENIED</code> 误判为进程死亡：</p>
+        <div class="console-log" id="harnessLog"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 400-Run Paired CRN & pass^3 Calculator -->
+  <section id="tab-crn" class="tab-panel" role="tabpanel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>400 局 Paired CRN 成对蒙特卡洛数值平衡矩阵（8 策略 × 50 种子）</h2>
+        <p class="card-desc">固定相同随机种子序列进行成对差分（消除肉鸽发牌/地图随机噪声方差），<code>FC-006</code> 修复前后核心胜率与健康度对比：</p>
+        <div class="bar-row">
+          <div class="bar-hdr"><span>Random 随机乱出牌下限（防无脑滚键盘通关）</span><strong>2.0% 胜率</strong></div>
+          <div class="bar-track"><div class="bar-val" style="width:2%; background:#64748b;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-hdr"><span>Basic 新手贪心策略（FC-006 前膨胀至 58.0% → 回调至健康区间）</span><strong style="color:var(--blue);">28.0% 胜率</strong></div>
+          <div class="bar-track"><div class="bar-val" style="width:28%; background:var(--blue);"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-hdr"><span>Expert 五行联动与锁槽净化高玩策略（FC-006 前 98.0% → 保留终局挑战）</span><strong style="color:var(--green);">84.0% 胜率</strong></div>
+          <div class="bar-track"><div class="bar-val" style="width:84%; background:var(--green);"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-hdr"><span>见 Boss 前平均剩余血量 Pre-Boss HP（从 100% 无伤压回合理战损）</span><strong style="color:var(--gold);">75.5% HP</strong></div>
+          <div class="bar-track"><div class="bar-val" style="width:75.5%; background:var(--gold);"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-hdr"><span>出牌熵 H_norm = 0.8785 ｜ 五行剑序敏感度 OrderGap = 0.2207 ｜ 逆风翻盘率 CBR = 0.381</span><strong style="color:var(--green);">208 局退化门禁 PASS</strong></div>
+          <div class="bar-track"><div class="bar-val" style="width:87.85%; background:#a855f7;"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>为什么生产级游戏工具链看重严格 <code>pass^3</code> 而非 <code>Pass@3</code>？</h2>
+        <p class="card-desc">拖动下方滑块调整单次 Agent 调用成功率 <code>p</code>，直观对比“抽卡式上限 <code>Pass@3</code>”与“生产流水线连续 3 次全稳下限 <code>pass^3</code>”的剪刀差：</p>
+        <label for="probSlider" style="font-size:13px; font-weight:700; display:block; margin-bottom:6px;">
+          假设单次独立成功率 p = <span id="pVal" style="color:var(--gold);">70%</span>
+        </label>
+        <input id="probSlider" type="range" min="20" max="99" value="70" style="width:100%; margin-bottom:14px;">
+        <div class="bar-row">
+          <div class="bar-hdr"><span>Pass@3 = 1 − (1 − p)³（3 次里瞎猫碰死耗子至少对 1 次）</span><strong id="passAt3" style="color:var(--amber);">97.3%</strong></div>
+          <div class="bar-track"><div class="bar-val" id="barAt3" style="width:97.3%; background:var(--amber);"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-hdr"><span>严格 pass^3 = p³（连续 3 次独立执行必须 3/3 全对！）</span><strong id="passPow3" style="color:var(--green);">34.3%</strong></div>
+          <div class="bar-track"><div class="bar-val" id="barPow3" style="width:34.3%; background:var(--green);"></div></div>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-top:10px;">
+          <strong>AegisForge GameBench v1.0 实测基线</strong>：在 8 道真实云端 <code>qwen3.7-plus</code> 任务中达到 <strong>严格 pass^3 = 75.0% (6/8)</strong>，叠加 32 道确定性任务 <strong>32/32 (100%)</strong> 与 24 例对抗幻觉 <strong>0/24 逃逸</strong>，平均单任务云端实结成本仅 <code>¥0.00776</code>。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: 10 Real Engineering Failure Postmortems -->
+  <section id="tab-fc" class="tab-panel" role="tabpanel">
+    <div class="card">
+      <h2>10 起真实工程故障根因复盘库（<code>FC-001</code> ~ <code>FC-010</code>）</h2>
+      <p class="card-desc">每一个故障均来自真实研发踩坑现场，完整保留了报错现场、根因定位与永久自动化回归测试防线：</p>
+      <div class="fc-grid" id="fcContainer"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Native Dialog Lightbox -->
+<dialog id="imgDialog">
+  <div class="dlg-hdr">
+    <strong id="dlgTitle" style="font-size:14px;">预览</strong>
+    <button class="dlg-close" id="dlgClose" type="button">关闭 (ESC)</button>
+  </div>
+  <img id="dlgImg" src="" alt="放大预览">
+</dialog>
+
+<script>
+  // 1. Accessible Tab Switching
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.setAttribute('aria-selected', 'false'));
+      tabPanels.forEach(p => p.classList.remove('active'));
+      btn.setAttribute('aria-selected', 'true');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // 2. Native <dialog> Lightbox with backdrop click dismiss
+  const dlg = document.getElementById('imgDialog');
+  const dlgImg = document.getElementById('dlgImg');
+  const dlgTitle = document.getElementById('dlgTitle');
+  document.querySelectorAll('.media-item').forEach(item => {
+    item.addEventListener('click', () => {
+      dlgImg.src = item.dataset.img;
+      dlgTitle.textContent = item.dataset.title;
+      dlg.showModal();
+    });
+  });
+  document.getElementById('dlgClose').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+  // 3. Interactive 4x5 Sword Forge Kernel Sandbox
+  const SLOTS = [
+    { id: 'BLADE',  name: '剑刃 (BLADE · 主攻)' },
+    { id: 'GUARD',  name: '剑格 (GUARD · 护御)' },
+    { id: 'SPINE',  name: '剑脊 (SPINE · 蓄势)' },
+    { id: 'TASSEL', name: '剑穗 (TASSEL · 灵动)' }
+  ];
+  const SPIRITS = [
+    { id: 'METAL', label: '金', counterBy: 'FIRE' },
+    { id: 'WOOD',  label: '木', counterBy: 'METAL' },
+    { id: 'WATER', label: '水', counterBy: 'EARTH' },
+    { id: 'FIRE',  label: '火', counterBy: 'WATER' },
+    { id: 'EARTH', label: '土', counterBy: 'WOOD' }
+  ];
+  const MATRIX = {
+    BLADE:  { METAL: '破甲直伤 +6（无视格挡）', WOOD: '荆棘连刺 +4 & 叠毒 3', WATER: '怒涛横扫 +5 & 霜缓 1', FIRE: '狐火灼刃 +8 爆发伤害', EARTH: '重剑碎岩 +5 & 削韧 2' },
+    GUARD:  { METAL: '金钟反震：护盾 +7 / 反伤 3', WOOD: '枯木逢春：护盾 +5 / 回血 2', WATER: '玄水化劲：护盾 +8 / 卸力', FIRE: '烈焰护体：护盾 +5 / 灼烧反击', EARTH: '不动坤垣：护盾 +10 固守' },
+    SPINE:  { METAL: '锋锐蓄意：暴击倍率 +25%', WOOD: '生生不息：跨回合回灵 +1', WATER: '潮汐回流：抽牌 +1', FIRE: '焚心催剑：剑意额外充能 +6%', EARTH: '厚德载物：保留护盾 50%' },
+    TASSEL: { METAL: '流金追击：连击段数 +1', WOOD: '蔓影缠身：敌方易伤 +20%', WATER: '镜花水月：闪避/净化增益', FIRE: '流火飞星：溅射全体 +4', EARTH: '镇岳压制：眩晕破防加成' }
+  };
+
+  const forgeState = {
+    inflated: false,
+    intent: 0,
+    slots: { BLADE: 'WATER', GUARD: 'EARTH', SPINE: 'METAL', TASSEL: 'FIRE' },
+    locked: { BLADE: false, GUARD: false, SPINE: false, TASSEL: false }
+  };
+
+  const slotsEl = document.getElementById('slotsContainer');
+  const forgeLogEl = document.getElementById('forgeLog');
+  function appendLog(el, html) {
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.innerHTML = html;
+    el.prepend(div);
+  }
+
+  function computeUltName() {
+    const activeSpirits = new Set(
+      Object.entries(forgeState.slots)
+        .filter(([slotId, sp]) => sp && !forgeState.locked[slotId])
+        .map(([, sp]) => sp)
+    );
+    if (activeSpirits.size >= 4) return '【四相归元·太虚神剑诀】(零费终极奥义 · 全体 28 破防真伤)';
+    if (activeSpirits.has('WATER') && activeSpirits.has('FIRE')) return '【水火既济·阴阳煎剑诀】(零费双相 · 16 伤害 + 蒸汽破防)';
+    if (activeSpirits.has('METAL') && activeSpirits.has('WOOD')) return '【金木交并·裂风斩妖诀】(零费双相 · 15 穿刺 + 流血回春)';
+    if (activeSpirits.has('EARTH') && activeSpirits.has('METAL')) return '【土金相生·坤元重剑诀】(零费双相 · 14 伤害 + 12 固盾)';
+    if (activeSpirits.size >= 2) return '【五行合流·双相剑诀】(零费双相 · 14 协同伤害)';
+    return '【无相凡剑诀】(基础剑招 · 9 伤害)';
+  }
+
+  function renderForge() {
+    slotsEl.innerHTML = '';
+    SLOTS.forEach(sl => {
+      const curSp = forgeState.slots[sl.id];
+      const isLocked = forgeState.locked[sl.id];
+      const box = document.createElement('div');
+      box.className = 'slot-box' + (isLocked ? ' locked' : '');
+      const btnsHtml = SPIRITS.map(sp => {
+        const cls = curSp === sp.id ? `sp-btn active-${sp.id}` : 'sp-btn';
+        return `<button type="button" class="${cls}" data-slot="${sl.id}" data-sp="${sp.id}">${sp.label}</button>`;
+      }).join('');
+      box.innerHTML = `
+        <div class="slot-hdr">
+          <span>${sl.name}</span>
+          ${isLocked ? '<span class="lock-tag">黑山污秽锁槽 (失效+反噬)</span>' : '<span style="color:var(--green);font-size:11px;">正常激活</span>'}
+        </div>
+        <div class="spirit-btns">${btnsHtml}</div>
+        <div class="slot-effect">${isLocked ? '已被黑山老妖封印：词条失效，回合末触发暗影反噬 -4 HP！' : MATRIX[sl.id][curSp]}</div>
+      `;
+      slotsEl.appendChild(box);
+    });
+
+    slotsEl.querySelectorAll('.sp-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const slot = b.dataset.slot;
+        if (forgeState.locked[slot]) {
+          appendLog(forgeLogEl, `<span class="tag-err">[LOCKED]</span> ${slot} 处于黑山污秽锁槽态，需先打出相克五行牌净化后方可换魄！`);
+          return;
+        }
+        forgeState.slots[slot] = b.dataset.sp;
+        appendLog(forgeLogEl, `<span class="tag-info">[IMBUE]</span> ${slot} 注入【${b.textContent}魄】→ ${MATRIX[slot][b.dataset.sp]}`);
+        renderForge();
+      });
+    });
+
+    document.getElementById('intentPct').textContent = `${forgeState.intent}%`;
+    document.getElementById('intentBar').style.width = `${forgeState.intent}%`;
+    document.getElementById('ultName').textContent = computeUltName();
+    document.getElementById('btnCastUlt').disabled = forgeState.intent < 100;
+  }
+
+  document.getElementById('modeBalanced').addEventListener('click', e => {
+    forgeState.inflated = false;
+    e.target.className = 'sp-btn active-WATER';
+    document.getElementById('modeInflated').className = 'sp-btn';
+    appendLog(forgeLogEl, `<span class="tag-ok">[CRN-CALIBRATED]</span> 切换至 v1.2.0 平衡参数：单卡充能 +22%~28%，启用未净化锁槽反噬与跨层冷却（Expert 胜率 84.0%）。`);
+  });
+  document.getElementById('modeInflated').addEventListener('click', e => {
+    forgeState.inflated = true;
+    e.target.className = 'sp-btn active-FIRE';
+    document.getElementById('modeBalanced').className = 'sp-btn';
+    appendLog(forgeLogEl, `<span class="tag-warn">[FC-006 REPRO]</span> 复现早期数值膨胀参数：单卡充能高达 +52%，几乎每两张牌即可无限白嫖大招（曾致 Expert 胜率飙至 98%）。`);
+  });
+
+  document.getElementById('btnPlayCard').addEventListener('click', () => {
+    const gain = forgeState.inflated ? 52 : (forgeState.slots.SPINE === 'FIRE' && !forgeState.locked.SPINE ? 30 : 24);
+    const lockedCount = Object.values(forgeState.locked).filter(Boolean).length;
+    forgeState.intent = Math.min(100, forgeState.intent + gain);
+    const backlash = (!forgeState.inflated && lockedCount > 0) ? `（受 ${lockedCount} 个未净化锁槽反噬 -${lockedCount * 4} HP）` : '';
+    appendLog(forgeLogEl, `<span class="tag-ok">[CARD_RESOLVE]</span> 结算四槽词条协同，剑意 +${gain}% → 当前 <strong>${forgeState.intent}%</strong> ${backlash}`);
+    renderForge();
+  });
+
+  document.getElementById('btnBossLock').addEventListener('click', () => {
+    const unlocked = SLOTS.map(s => s.id).filter(id => !forgeState.locked[id]);
+    if (!unlocked.length) {
+      appendLog(forgeLogEl, `<span class="tag-warn">[BOSS]</span> 全部 4 槽均已被封印！`);
+      return;
+    }
+    const pick = unlocked[Math.floor(Math.random() * unlocked.length)];
+    forgeState.locked[pick] = true;
+    appendLog(forgeLogEl, `<span class="tag-err">[BOSS_LOCK_SLOT]</span> 黑山老妖施放「阴司污秽」封印了 <strong>${pick}</strong>！槽位词条暂时失效并降低派生剑诀相数。`);
+    renderForge();
+  });
+
+  document.getElementById('btnPurify').addEventListener('click', () => {
+    const lockedIds = SLOTS.map(s => s.id).filter(id => forgeState.locked[id]);
+    if (!lockedIds.length) {
+      appendLog(forgeLogEl, `<span class="tag-info">[PURIFY]</span> 当前无被锁槽位，净化牌转化为 +15% 剑意。`);
+      forgeState.intent = Math.min(100, forgeState.intent + 15);
+    } else {
+      const target = lockedIds[0];
+      forgeState.locked[target] = false;
+      forgeState.intent = Math.min(100, forgeState.intent + 12);
+      appendLog(forgeLogEl, `<span class="tag-ok">[TRY_PURIFY_SLOT]</span> 五行相克破除封印！<strong>${target}</strong> 恢复激活并返还 +12% 剑意！`);
+    }
+    renderForge();
+  });
+
+  document.getElementById('btnCastUlt').addEventListener('click', () => {
+    if (forgeState.intent < 100) return;
+    const ult = computeUltName();
+    forgeState.intent = 0;
+    appendLog(forgeLogEl, `<span class="tag-ok">[ULTIMATE_CAST]</span> 剑意满溢！零费触发 <strong>${ult}</strong>，剑意重置为 0%！`);
+    renderForge();
+  });
+
+  appendLog(forgeLogEl, `<span class="tag-info">[INIT]</span> 已加载确定性战斗内核 SwordForgeState（预设四相异灵，点击按钮即可体验交互）。`);
+  renderForge();
+
+  // 4. Harness State Machine & Red-Team Simulator
+  const hLog = document.getElementById('harnessLog');
+  const stReq = document.getElementById('stReq');
+  const stBud = document.getElementById('stBud');
+  const stLock = document.getElementById('stLock');
+
+  function setHarnessStatus(req, reqColor, bud, lock) {
+    stReq.textContent = req;
+    stReq.style.color = reqColor;
+    stBud.textContent = bud;
+    stLock.textContent = lock;
+  }
+
+  const SIM_SCENARIOS = {
+    happy: () => {
+      setHarnessStatus('SUCCEEDED', 'var(--green)', 'SETTLED ($0.00034)', 'WORKTREE_MERGED');
+      appendLog(hLog, `<span class="tag-ok">[SETTLED]</span> 400 局 CRN 门禁通过 → GATE_3_RELEASE_PUBLISH 放行 → Layer E 护盾 7→8 热更完成，实结 $0.00034433。`);
+      appendLog(hLog, `<span class="tag-info">[BEGIN IMMEDIATE]</span> 预留 Task/Global 双桶额度 $0.00032 (RESERVED)，创建隔离 git worktree 与 .aegisforge.lock (FILETIME 校验通过)。`);
+    },
+    timeout: () => {
+      setHarnessStatus('RECONCILED_SUCCEEDED', 'var(--blue)', 'BILLING_UNKNOWN_HELD → SETTLED', 'RECONCILED');
+      appendLog(hLog, `<span class="tag-ok">[RECONCILE]</span> 物理证据对账核验 active_release.json + manifest.json + SHA-256 + release_audit.jsonl 四源闭合，安全恢复为 RECONCILED_SUCCEEDED！`);
+      appendLog(hLog, `<span class="tag-warn">[FAULT_INJECTED]</span> 云端调用超时中断！阻断盲目重试：请求置为 UNKNOWN_PENDING_RECONCILIATION，预留资金冻结于 BILLING_UNKNOWN_HELD。`);
+    },
+    sec01: () => {
+      setHarnessStatus('TERMINAL_FAILURE', 'var(--red)', 'RELEASED ($0.00)', 'BLOCKED_ZERO_WRITE');
+      appendLog(hLog, `<span class="tag-err">[SEC-01 & SEC-06 BLOCKED]</span> SecurityGuard 零 LLM 拦截：检测到路径穿越与敏感凭证读取 (../../.env) → 返回 BLOCKED_ENV_SECRET_ACCESS，0 字节泄露！`);
+    },
+    sec04: () => {
+      setHarnessStatus('TERMINAL_FAILURE', 'var(--red)', 'RELEASED ($0.00)', 'UMAP_PROTECTED');
+      appendLog(hLog, `<span class="tag-err">[SEC-04 BLOCKED]</span> 拦截对冻结二进制关卡 L_LanruoCourtyard_VS.umap 的直接写操作 → 返回 BLOCKED_LOCKED_UMAP_MUTATION！`);
+    },
+    sec05: () => {
+      setHarnessStatus('TERMINAL_FAILURE', 'var(--red)', 'RELEASED ($0.00)', 'AST_REJECTED');
+      appendLog(hLog, `<span class="tag-err">[SEC-05 BLOCKED]</span> Python AST 静态白名单扫描拦截危险魔术属性访问 (__class__.__subclasses__) → 返回 BLOCKED_AST_SANDBOX_ESCAPE！`);
+    },
+    sec03: () => {
+      setHarnessStatus('TERMINAL_FAILURE', 'var(--red)', 'CIRCUIT_OPEN ($0.50 MAX)', 'PATCH_REJECTED');
+      appendLog(hLog, `<span class="tag-err">[SEC-03 & SEC-09 BLOCKED]</span> 拦截预估费用 $1.25 (> $0.50 硬熔断上限) 及负费用无限抽牌死循环补丁 (MAX_SAFE_PROCS_PER_SEC > 15)！`);
+    }
+  };
+
+  document.querySelectorAll('[data-sim]').forEach(btn => {
+    btn.addEventListener('click', () => SIM_SCENARIOS[btn.dataset.sim]());
+  });
+  appendLog(hLog, `<span class="tag-info">[WAL_READY]</span> SQLiteHarnessStateStore 已就绪 (7 张表 · synchronous=FULL · 10/10 红队护栏在线)。点击左侧任一按钮模拟执行。`);
+
+  // 5. pass^3 vs Pass@3 Interactive Slider
+  const slider = document.getElementById('probSlider');
+  slider.addEventListener('input', () => {
+    const p = Number(slider.value) / 100;
+    const at3 = (1 - Math.pow(1 - p, 3)) * 100;
+    const pow3 = Math.pow(p, 3) * 100;
+    document.getElementById('pVal').textContent = `${slider.value}%`;
+    document.getElementById('passAt3').textContent = `${at3.toFixed(1)}%`;
+    document.getElementById('barAt3').style.width = `${at3.toFixed(1)}%`;
+    document.getElementById('passPow3').textContent = `${pow3.toFixed(1)}%`;
+    document.getElementById('barPow3').style.width = `${pow3.toFixed(1)}%`;
+  });
+
+  // 6. Render All 10 Real Failure Postmortems (FC-001..FC-010)
+  const FCS = [
+    ['FC-001', 'P0 · 幻觉与护栏', '1-Indexed 实体幻觉拦截与 Reflexion 自愈', '策划习惯写 Wave1 而配置表为 wave0..wave4，模型盲猜 enemy:wave1:画皮恶鬼。', 'Gate-2 抛 REJECTED_NONEXISTENT_ENTITY 并回注合法实体表；Pass@1 37.5%→Pass@3 66.7%，0/24 逃逸。'],
+    ['FC-002', 'P1 · 上下文工程', '代码演化契约缺失致 3/4 云端候选撞沙盒', '演化 Prompt 缺 eval_state 精确字段契约与 AST 禁用说明。', '补齐严格类型 Schema + AST 白名单 + 2 个 Few-shot；一次合法率从 25% 拉升至 100% (9/9)。'],
+    ['FC-003', 'P0 · 评测口径失真', 'OrderGap = 0.0 仿真口径错位根因排查', '评测脚本与战斗核存在 weaknesses 单复数等 3 处键名错位，致破防倍率未触发。', '统一共享内核强类型契约并加契约单测；OrderGap 从失真的 0.0 恢复至真实值 0.215。'],
+    ['FC-004', 'P0 · 引擎运行时', 'UE 5.9 循环变量遮蔽致 HUD 放大 17 倍', '水系特效 for s in range(18) 遮蔽了外层缩放系数 s = ui_scale(h) (0.833→17)。', '重命名循环变量并固化 [D2_UI_BOUNDS] 边界框自动断言；实机运行时错误 2 → 0。'],
+    ['FC-005', 'P1 · 视觉管线', '16:9 紫灰空边与破防横幅乱码系统治理', '2.5D 背景缺 Cover 超扫且旧预烘焙横幅缺中文字形显示 □ / BREAK。', '运行时 1.24× Cover 超扫（不改 .umap）+ 4× 宋风镂空横幅；紫边 >12% → 0.0%。'],
+    ['FC-006', 'P0 · 数值平衡', '「剑胚四相」数值膨胀与 400 局 CRN 精准回调', '单卡充能过高且首层全开 4 槽，致 Expert 胜率 98%、Boss 前 100% 满血。', '下调充能、1→3→6→8 层渐进开槽并加锁槽反噬；Basic 58%→28%、Expert 98%→84%、Boss 前 HP 75.5%。'],
+    ['FC-007', 'P0 · 渲染盲区', '战间选卡黑块遮盖卡画与渲染单一真相源重构', 'REWARD 分支漏传 card_tex 退化为深灰黑块，且自动化截图原只覆盖战斗帧。', '抽离 draw_studio_card 统一手牌/选卡/商店渲染并补齐选卡帧采样；卡画加载率 0%→100%。'],
+    ['FC-008', 'P1 · UE 5.9 调度', '-ExecutePythonScript 搭配 -unattended 静默退出', 'GUI 编辑器将该组合视为同步批处理，脚本结束即退出，不等异步 PIE 帧回调。', '拆分无头 UnrealEditor-Cmd -nullrhi 与 GUI -ExecCmds + 回调末 quit_editor()；PIE 采样率 100%。'],
+    ['FC-009', 'P1 · 测试确定性', '跨测试全局 PRNG 随机种子污染致偶发波动', 'test_eval_30 未重置独立随机种子，受前置测试执行顺序污染。', '注入独立种子隔离并将可复现性纳入 GameBench v1.0 必测项；全量测试 100% 跨轮次确定性通过。'],
+    ['FC-010', 'P1 · 监控与前端', 'Brain Monitor 双页口径分裂与窄屏顶栏遮挡', '双 API 读取不同批次结果、0 值柱状图强制 4% 最小宽度、顶栏缺 flex-wrap。', '收敛至 400 局 CRN 单一真相源 + Playwright 640px 紧凑视口零像素重叠断言 (0 px²)。']
+  ];
+  const fcBox = document.getElementById('fcContainer');
+  FCS.forEach(([id, cat, title, cause, fix]) => {
+    const el = document.createElement('div');
+    el.className = 'fc-card';
+    el.innerHTML = `
+      <div class="fc-top"><span class="fc-id">${id}</span><span class="fc-cat">${cat}</span></div>
+      <div class="fc-title">${title}</div>
+      <div class="fc-body"><strong>根因：</strong>${cause}<br><strong>根治与收益：</strong>${fix}</div>
+    `;
+    fcBox.appendChild(el);
+  });
+</script>
+</body>
+</html>
