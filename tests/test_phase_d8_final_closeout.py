@@ -152,7 +152,7 @@ def test_d8_04_interview_kit_docs_consistent_with_authoritative_jsons() -> None:
         str(bal["fun_metrics"]["H_norm_card_play_entropy"]),
         str(bal["fun_metrics"]["OrderGap_wuxing_sword_sequence"]),
         str(bal["fun_metrics"]["expert_cbr"]),
-        "HUMAN_PLAYTESTED: NOT_VERIFIED",
+        "HUMAN_PLAYTESTED = VERIFIED (n=3)",
         f"¥{pk['avg_cost_per_task_cny']:.5f}",
     ):
         assert expected_token in cheat_txt, f"Missing authoritative value {expected_token} in cheatsheet"
