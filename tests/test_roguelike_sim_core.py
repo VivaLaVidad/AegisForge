@@ -7,7 +7,7 @@ from pathlib import Path
 from apps.forge_backend.schemas.datatables import DataTableBundle
 from apps.roguelike_sim_core.engine import run_monte_carlo_balance_sim
 
-SEED_PATH = Path("D:/Workspace/AegisForge/data/seed_datatables/default_bundle.json")
+SEED_PATH = Path(__file__).resolve().parents[1] / "data" / "seed_datatables" / "default_bundle.json"
 
 
 def _load_seed() -> DataTableBundle:
