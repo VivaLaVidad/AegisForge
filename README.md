@@ -2,6 +2,8 @@
 
 > **2026 游戏 AI 工程化标杆项目：UE 5.9 零 C++「剑胚四相」宋代水墨卡牌原型 × 确定性 Agent Harness 控制平面（Git Worktree 隔离 / Lockfile / GameThread 串行锁 / 3 道 HITL 硬门禁 / 70-25-5 三级模型路由与 \$0.50 硬熔断）× 40 题 14 维 GameBench v1.0 × 10/10 安全越权红队**
 
+[![CI](https://github.com/VivaLaVidad/AegisForge/actions/workflows/ci.yml/badge.svg)](https://github.com/VivaLaVidad/AegisForge/actions/workflows/ci.yml)
+[![Live Console](https://img.shields.io/badge/Interactive_Console-GitHub_Pages-0284C7?logo=github)](https://vivalavidad.github.io/AegisForge/)
 ![UE 5.9](https://img.shields.io/badge/Unreal%20Engine-5.9%20Zero--C%2B%2B-0E1128)
 ![Real-LLM](https://img.shields.io/badge/Cloud%20LLM%20pass%5E3-75.0%25%20(6%2F8%20%C2%B7%200%25%20Leak)-1F6FEB)
 ![Det-Harness](https://img.shields.io/badge/Deterministic%20Harness-32%2F32%20(100%25)-2DA44E)
@@ -13,6 +15,10 @@
 
 ## 一、实机画面、演示视频与企业级看板效果（真实 16:9 UE 5.9 PIE & Playwright 实拍）
 
+> **零安装在线交互控制台（浏览器直接体验 4×5 铸剑战斗核、状态机/红队攻防与实机视频）**：[`https://vivalavidad.github.io/AegisForge/`](https://vivalavidad.github.io/AegisForge/)
+>
+> **系统架构与 UE 5.9 C++20 Shipping 生产演进蓝图**：[`ARCHITECTURE.md`](ARCHITECTURE.md) · [`docs/design/UE5_CPP_SHIPPING_MIGRATION_BLUEPRINT.md`](docs/design/UE5_CPP_SHIPPING_MIGRATION_BLUEPRINT.md) · [`SECURITY.md`](SECURITY.md)
+>
 > **GitHub 实机与看板动态演示中心（内含自动播放亮点 GIF + 高清 MP4）**：[`artifacts/phase_d8/demos/README.md`](artifacts/phase_d8/demos/README.md)
 >
 > ![AegisForge 亮点动态预览](artifacts/phase_d8/demos/aegisforge_highlights_preview.gif)
