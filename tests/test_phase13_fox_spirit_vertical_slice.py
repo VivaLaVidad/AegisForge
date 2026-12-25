@@ -33,6 +33,15 @@ def _sha256(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def _resolve_repo_path(raw: str) -> Path:
+    norm = raw.replace("\\", "/")
+    for prefix in ("D:/Workspace/AegisForge/", "D:/Workspace/AegisForge"):
+        if norm.startswith(prefix):
+            rel = norm[len(prefix) :].lstrip("/")
+            return REPO_ROOT / rel if rel else REPO_ROOT
+    return Path(raw)
+
+
 def test_p13_character_and_vfx_assets_manifest_and_pot_integrity() -> None:
     manifest_p = ART_P13 / "assets_qa_manifest.json"
     assert manifest_p.is_file()
@@ -44,16 +53,16 @@ def test_p13_character_and_vfx_assets_manifest_and_pot_integrity() -> None:
     assert data["atlas"]["total_frames"] == 16
     assert len(data["frames"]) == 16
 
-    atlas_p = Path(data["atlas"]["path"])
+    atlas_p = _resolve_repo_path(data["atlas"]["path"])
     assert atlas_p.is_file()
     assert _sha256(atlas_p) == data["atlas"]["sha256"]
 
-    vfx_p = Path(data["vfx_assets"]["foxfire_atlas"]["path"])
+    vfx_p = _resolve_repo_path(data["vfx_assets"]["foxfire_atlas"]["path"])
     assert vfx_p.is_file()
     assert data["vfx_assets"]["foxfire_atlas"]["size"] == [2048, 1024]
     assert _sha256(vfx_p) == data["vfx_assets"]["foxfire_atlas"]["sha256"]
 
-    tail_p = Path(data["spirit_tail_layer"]["path"])
+    tail_p = _resolve_repo_path(data["spirit_tail_layer"]["path"])
     assert tail_p.is_file()
     assert _sha256(tail_p) == data["spirit_tail_layer"]["sha256"]
 
@@ -165,4 +174,4 @@ def test_p13_real_ue5_pie_evidence_and_comparison_artifacts_exist() -> None:
     assert (ART_P13 / "comparison_before_vs_after.png").is_file()
     assert (ART_P13 / "video" / "phase13_fox_spirit_combat.gif").is_file()
     for name, spath in ev["captured_shots"].items():
-        assert Path(spath).is_file(), f"Missing PIE shot: {name}"
+        assert _resolve_repo_path(spath).is_file(), f"Missing PIE shot: {name}"
