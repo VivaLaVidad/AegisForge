@@ -31,7 +31,7 @@ from apps.forge_backend.services.governance import (
     MerchantBargainProposal,
 )
 
-SEED_PATH = Path("D:/Workspace/AegisForge/data/seed_datatables/default_bundle.json")
+SEED_PATH = Path(__file__).resolve().parents[1] / "data" / "seed_datatables" / "default_bundle.json"
 
 
 def test_password_hashing_and_jwt_roundtrip() -> None:
